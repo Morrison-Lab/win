@@ -244,11 +244,11 @@
 <span class="header-section-number">2</span> 7.2 Confounding and Exchangeability (pp.&nbsp;93-95)</h1>
 
 </section><section class="slide level2"><p>When <strong>marginal exchangeability</strong> <span class="math inline">\(Y^a \perp\!\!\!\perp A\)</span> holds, as in a marginally randomized experiment, the average causal effect is identified without adjustment:</p>
-<p><span class="math display">\[{\mathbb{E}\mathopen{}\left[Y^{a=1}\right]\mathclose{}} - {\mathbb{E}\mathopen{}\left[Y^{a=0}\right]\mathclose{}} = {\mathbb{E}\mathopen{}\left[Y \mid A = 1\right]\mathclose{}} - {\mathbb{E}\mathopen{}\left[Y \mid A = 0\right]\mathclose{}}\]</span></p>
+<p><span id="eqn-f99465a0" class="equation-anchor-auto"><span class="math display">\[{\mathbb{E}\mathopen{}\left[Y^{a=1}\right]\mathclose{}} - {\mathbb{E}\mathopen{}\left[Y^{a=0}\right]\mathclose{}} = {\mathbb{E}\mathopen{}\left[Y \mid A = 1\right]\mathclose{}} - {\mathbb{E}\mathopen{}\left[Y \mid A = 0\right]\mathclose{}}\]</span></span></p>
 <p>When only <strong>conditional exchangeability</strong> <span class="math inline">\(Y^a \perp\!\!\!\perp A \mid L\)</span> holds, as in a conditionally randomized experiment, the average causal effect is identified by adjusting for <span class="math inline">\(L\)</span> via standardization or IP weighting, and the conditional effects <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^{a=1} \mid L = l\right]\mathclose{}} - {\mathbb{E}\mathopen{}\left[Y^{a=0} \mid L = l\right]\mathclose{}}\)</span> are identified by stratification.</p>
 <div id="thm-standardization-ch7" class="theorem">
 <p><span class="theorem-title"><strong>Theorem 1 (Standardization Under Conditional Exchangeability)</strong></span> Under conditional exchangeability <span class="math inline">\(Y^a \perp\!\!\!\perp A \mid L\)</span>, positivity, and consistency,</p>
-<p><span class="math display">\[{\mathbb{E}\mathopen{}\left[Y^a\right]\mathclose{}} = \sum_l {\mathbb{E}\mathopen{}\left[Y \mid L = l, A = a\right]\mathclose{}} \Pr[L = l]\]</span></p>
+<p><span id="eqn-41b14f60" class="equation-anchor-auto"><span class="math display">\[{\mathbb{E}\mathopen{}\left[Y^a\right]\mathclose{}} = \sum_l {\mathbb{E}\mathopen{}\left[Y \mid L = l, A = a\right]\mathclose{}} \Pr[L = l]\]</span></span></p>
 </div>
 <div class="proof">
 <p><span class="proof-title"><em>Proof</em>. </span><span class="math display">\[\begin{align}
@@ -747,7 +747,7 @@
 </div>
 <div class="callout-content">
 <p>In Figure 7.14, unmeasured <span class="math inline">\(U\)</span> confounds <span class="math inline">\(A\)</span> and <span class="math inline">\(Y\)</span>, and <span class="math inline">\(M\)</span> fully mediates the effect of <span class="math inline">\(A\)</span> on <span class="math inline">\(Y\)</span> and shares no unmeasured causes with <span class="math inline">\(A\)</span> or <span class="math inline">\(Y\)</span>. Standardization and IP weighting cannot be used because <span class="math inline">\(U\)</span> is unavailable, but Pearl (1995) showed that <span class="math inline">\(\Pr[Y^a = 1]\)</span> is identified by the <strong>front door formula</strong></p>
-<p><span class="math display">\[\Pr[Y^a = 1] = \sum_m \Pr[M = m \mid A = a] \sum_{a'} \Pr[Y = 1 \mid M = m, A = a'] \Pr[A = a']\]</span></p>
+<p><span id="eqn-9e718076" class="equation-anchor-auto"><span class="math display">\[\Pr[Y^a = 1] = \sum_m \Pr[M = m \mid A = a] \sum_{a'} \Pr[Y = 1 \mid M = m, A = a'] \Pr[A = a']\]</span></span></p>
 <p>(Pearl’s “backdoor formula” is what the book calls standardization or the point-treatment g-formula.)</p>
 <p><em>Proof.</em></p>
 <ol type="1">
@@ -1118,6 +1118,97 @@ function alignEquationAnchorsWithDefault() {
   });
 }
 
+function markCollapseTogglesExpanded(collapseEl) {
+  const toggleTargets = [];
+  if (collapseEl.id) {
+    toggleTargets.push("#" + collapseEl.id);
+  }
+
+  const genericCollapseClasses = new Set(["collapse", "show", "collapsing", "callout-collapse", "navbar-collapse"]);
+  collapseEl.classList.forEach(function (className) {
+    if (!genericCollapseClasses.has(className)) {
+      toggleTargets.push("." + className);
+    }
+  });
+
+  document.querySelectorAll("[data-bs-target], [href]").forEach(function (toggle) {
+    if (
+      toggleTargets.includes(toggle.getAttribute("data-bs-target")) ||
+      toggleTargets.includes(toggle.getAttribute("href"))
+    ) {
+      toggle.classList.remove("collapsed");
+      toggle.setAttribute("aria-expanded", "true");
+    }
+  });
+}
+
+function expandCollapsedAncestors(target) {
+  if (!target) {
+    return;
+  }
+
+  const collapsedAncestors = [];
+  let current = target.parentElement;
+  while (current) {
+    if (current.classList && current.classList.contains("collapse") && !current.classList.contains("show")) {
+      collapsedAncestors.unshift(current);
+    }
+    current = current.parentElement;
+  }
+
+  collapsedAncestors.forEach(function (collapseEl) {
+    if (window.bootstrap && window.bootstrap.Collapse) {
+      window.bootstrap.Collapse.getOrCreateInstance(collapseEl, { toggle: false }).show();
+    } else {
+      collapseEl.classList.add("show");
+      collapseEl.style.height = "";
+    }
+
+    markCollapseTogglesExpanded(collapseEl);
+  });
+}
+
+// Version 1.0.0 numbered unlabeled equations `eq-anchor-1`, `eq-anchor-2`, ...
+// in page order. A link saved from then still lands on the Nth unlabeled
+// equation, which is the one it named if no equation was added above it.
+function legacyCounterTarget(id) {
+  const match = id.match(/^eq-anchor-(\d+)$/);
+  if (!match) {
+    return null;
+  }
+
+  const autoTargets = document.querySelectorAll(".equation-anchor-auto[id]");
+  return autoTargets[Number(match[1]) - 1] || null;
+}
+
+function revealEquationHashTarget() {
+  if (!window.location.hash) {
+    return;
+  }
+
+  const rawId = window.location.hash.slice(1);
+  let id = rawId;
+  try {
+    id = decodeURIComponent(rawId);
+  } catch (error) {
+    // A malformed percent-escape: look the hash up as written.
+  }
+  if (!id) {
+    return;
+  }
+
+  const target = document.getElementById(id) || legacyCounterTarget(id);
+  if (!target) {
+    return;
+  }
+
+  expandCollapsedAncestors(target);
+
+  window.setTimeout(function () {
+    target.scrollIntoView({ block: "center" });
+  }, 400);
+}
+
 function ensureEquationAnchorStyles() {
   if (document.getElementById("equation-anchor-styles")) {
     return;
@@ -1159,8 +1250,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
   document.querySelectorAll(".math.display").forEach(function (mathEl) {
     // For labeled equations, Quarto wraps the math display span in an eq-* span.
-    // For unlabeled equations, use the parent element (typically a <p>).
-    const labeledContainer = mathEl.closest("[id^='eq-']");
+    // For unlabeled equations, the Lua filter wraps it in a span whose id is
+    // a hash of the equation's TeX, so the id survives reordering.
+    // Only output this filter did not process falls back to the parent element.
+    const labeledContainer =
+      mathEl.closest("[id^='eq-']") || mathEl.closest(".equation-anchor-auto[id]");
     const target = labeledContainer || mathEl.parentElement;
 
     if (!target) {
@@ -1190,9 +1284,14 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   alignEquationAnchorsWithDefault();
+  revealEquationHashTarget();
 });
 
-window.addEventListener("load", alignEquationAnchorsWithDefault);
+window.addEventListener("load", function () {
+  alignEquationAnchorsWithDefault();
+  revealEquationHashTarget();
+});
+window.addEventListener("hashchange", revealEquationHashTarget);
 </script></section></section>
 </div>
   <div class="quarto-auto-generated-content" style="display: none;">
