@@ -132,16 +132,12 @@ When working on this repository in RStudio, the project is configured with:
 - UTF-8 encoding
 - 2 spaces for tabs (following tidyverse style)
 
-### GitHub Copilot Instructions
+### Instructions for AI agents
 
-This repository includes comprehensive GitHub Copilot instructions in `.github/copilot-instructions.md` to help Copilot provide better assistance with:
-- Project-specific development setup and workflows
-- Quarto multi-format rendering requirements
-- R package structure and conventions
-- Build, test, and lint commands
-- Common issues and solutions
-
-Copilot will automatically use these instructions when working on this repository.
+`.github/copilot-instructions.md` holds the conventions specific to this repository:
+setup, output formats, checks to run before committing, and how the notes are written.
+`AGENTS.md` points every agent at the lab's cross-project rules in
+[Morrison-Lab/ai-config](https://github.com/Morrison-Lab/ai-config) and at that file.
 
 ### Building and Checking the Package
 
