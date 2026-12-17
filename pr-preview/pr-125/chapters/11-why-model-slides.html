@@ -163,7 +163,7 @@
 </section>
 <section class="slide level2">
 
-<p>Part I of the book was mostly conceptual, with calculations simple enough to do by hand. Part II requires computers to fit regression models such as linear and logistic models. This chapter contrasts the <strong>nonparametric estimators</strong> used in Part I with the <strong>parametric (model-based) estimators</strong> used in Part II, reviews <strong>smoothing</strong>, and briefly introduces the <strong>bias-variance trade-off</strong> behind every modeling decision. The need for models arises whether the goal is causal inference or, say, prediction, so the chapter sets causal considerations aside until Chapter 12.</p>
+<p>Part I of the book was mostly conceptual, with calculations simple enough to do by hand. Part II needs a computer to fit regression models, for example linear and logistic regression. This chapter contrasts the <strong>nonparametric estimators</strong> used in Part I with the <strong>parametric (model-based) estimators</strong> used in Part II, reviews <strong>smoothing</strong>, and briefly introduces the <strong>bias-variance trade-off</strong> behind every modeling decision. The need for models arises whether the goal is causal inference or, say, prediction, so the chapter sets causal considerations aside until Chapter 12.</p>
 <aside class="notes">
 <p>This chapter is based on <span class="citation" data-cites="hernan2020causal">Hernán and Robins (<a href="#/references" role="doc-biblioref" onclick="">2020, chap. 11</a>, pp.&nbsp;153-161)</span>.</p>
 <p><strong>Important context</strong>: Most examples in Part II use real data that can be downloaded from the book’s website, together with code in R, SAS, Stata, and Python. The book assumes a working knowledge of linear and logistic regression; the “code” margin notes point to the program (e.g., Program 11.1) that reproduces each analysis.</p>
@@ -186,85 +186,87 @@
 </section>
 <section id="example-hiv-treatment-and-cd4-count" class="slide level2 scrollable">
 <h2>Example: HIV Treatment and CD4 Count</h2>
-<p>Consider 16 individuals infected with HIV, randomly sampled from a large, possibly hypothetical <strong>super-population</strong> (the target population). Unlike in Part I, they are not viewed as representatives of a billion identical individuals.</p>
+<div id="exm-hiv-cd4-study" class="theorem example">
+<p><span class="theorem-title"><strong>Example 1 (Sixteen Individuals with HIV)</strong></span> Consider 16 individuals infected with HIV, drawn at random from a large (possibly hypothetical) target population, called the <strong>super-population</strong> (see <a href="../chapters/01-introduction.html#def-super-population-ch1">Chapter 1</a>). Unlike in Part I, they are not viewed as representatives of a billion identical individuals.</p>
 <ul>
 <li>Treatment <span class="math inline">\(A\)</span>: antiretroviral therapy, assigned at baseline and maintained</li>
 <li>Outcome <span class="math inline">\(Y\)</span>: CD4 cell count (cells/mm³) at the end of the study</li>
 </ul>
-<p><strong>Estimand</strong>: the population parameter <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = a\right]\mathclose{}}\)</span>.</p>
-<aside class="notes">
-<p>As in Chapter 10, an <strong>estimator</strong> <span class="math inline">\({\mathop{\hat{\mathbb{E}}}\nolimits\mathopen{}\left[Y|A = a\right]\mathclose{}}\)</span> is a function of the data used to estimate <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = a\right]\mathclose{}}\)</span>, and an <strong>estimate</strong> is the number obtained by applying the estimator to a particular data set.</p>
-<p>Informally, a <strong>consistent</strong> estimator is one for which “the larger the sample size, the closer the estimate to the population value.”</p>
-<p>Two candidate estimators of <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = a\right]\mathclose{}}\)</span>:</p>
+<p>The book uses a separate 16-person data set for each of Figures 11.1-11.3, one for each way of coding the treatment in the examples below.</p>
+<p><strong>Estimand</strong>: the population parameter <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = a\right]\mathclose{}}\)</span>, the mean outcome among individuals in the super-population with treatment level <span class="math inline">\(a\)</span>.</p>
+</div>
+<p>As in <a href="../chapters/01-introduction.html#def-estimator-ch1">Chapter 1</a>, an <strong>estimator</strong> <span class="math inline">\({\mathop{\hat{\mathbb{E}}}\nolimits\mathopen{}\left[Y|A = a\right]\mathclose{}}\)</span> is a function of the data used to estimate <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = a\right]\mathclose{}}\)</span>, and an <strong>estimate</strong> is the number obtained by applying the estimator to a particular data set. Informally, a <a href="../chapters/01-introduction.html#def-consistent-estimator"><strong>consistent</strong> estimator</a> is one whose estimates get closer to the population value as the sample size grows.</p>
+<div id="exm-two-candidate-estimators" class="theorem example">
+<p><span class="theorem-title"><strong>Example 2 (A Consistent and an Inconsistent Estimator)</strong></span> In <a href="#/exm-hiv-cd4-study" class="quarto-xref">Example&nbsp;1</a>, two candidate estimators of <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = a\right]\mathclose{}}\)</span> are:</p>
 <ol type="1">
-<li>the sample average of <span class="math inline">\(Y\)</span> among individuals with <span class="math inline">\(A = a\)</span> (consistent);</li>
-<li>the value of <span class="math inline">\(Y\)</span> for the first individual in the data set with <span class="math inline">\(A = a\)</span> (not consistent).</li>
+<li>the sample average of <span class="math inline">\(Y\)</span> among individuals with <span class="math inline">\(A = a\)</span>, which is consistent;</li>
+<li>the value of <span class="math inline">\(Y\)</span> for the first individual in the data set with <span class="math inline">\(A = a\)</span>, which is not consistent, because it uses one observation however large the sample is.</li>
 </ol>
 <p>We require consistency, so we use the sample average.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
+</div>
 </section>
 <section id="dichotomous-treatment-figure-11.1" class="slide level2">
 <h2>Dichotomous Treatment (Figure 11.1)</h2>
-<p><span class="math inline">\(A \in \{0, 1\}\)</span>, with 8 individuals in each group.</p>
+<div id="exm-dichotomous-cd4" class="theorem example">
+<p><span class="theorem-title"><strong>Example 3 (Two Treatment Levels)</strong></span> In the setting of <a href="#/exm-hiv-cd4-study" class="quarto-xref">Example&nbsp;1</a>, let <span class="math inline">\(A \in \{0, 1\}\)</span>, with 8 individuals in each group.</p>
 <ul>
 <li>Estimated mean in the treated: <span class="math inline">\({\mathop{\hat{\mathbb{E}}}\nolimits\mathopen{}\left[Y|A = 1\right]\mathclose{}} = 146.25\)</span></li>
 <li>Estimated mean in the untreated: <span class="math inline">\({\mathop{\hat{\mathbb{E}}}\nolimits\mathopen{}\left[Y|A = 0\right]\mathclose{}} = 67.50\)</span></li>
 </ul>
-<aside class="notes">
-<p>Under exchangeability of the treated and the untreated, the difference <span class="math inline">\(146.25 - 67.50 = 78.75\)</span> could be interpreted as an estimate of the average causal effect of <span class="math inline">\(A\)</span> on <span class="math inline">\(Y\)</span> in the target population. This chapter, however, is not about causal inference: the goal is only to motivate models for estimating population quantities such as <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = a\right]\mathclose{}}\)</span>, whether or not they have a causal interpretation.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
+</div>
+<div id="rem-not-causal-yet" class="proof remark">
+<p><span class="proof-title"><em>Remark 1</em> (Association, Not Yet Causation). </span>Under <a href="../chapters/02-randomized-experiments.html#def-exchangeability">exchangeability</a> of the treated and the untreated, together with <a href="../chapters/02-randomized-experiments.html#def-positivity-ch2">positivity</a> and <a href="../chapters/01-introduction.html#def-consistency-ch1">consistency</a>, the difference <span class="math inline">\(146.25 - 67.50 = 78.75\)</span> in <a href="#/exm-dichotomous-cd4" class="quarto-xref">Example&nbsp;3</a> could be read as an estimate of the average causal effect of <span class="math inline">\(A\)</span> on <span class="math inline">\(Y\)</span> in the target population. This chapter, however, is not about causal inference: the goal is only to motivate models for estimating population quantities such as <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = a\right]\mathclose{}}\)</span>, whether or not they have a causal interpretation.</p>
+</div>
 </section>
 <section id="polytomous-treatment-figure-11.2" class="slide level2">
 <h2>Polytomous Treatment (Figure 11.2)</h2>
-<p><span class="math inline">\(A \in \{1, 2, 3, 4\}\)</span> (none, low dose, medium dose, high dose), with 4 individuals per level.</p>
+<div id="exm-polytomous-cd4" class="theorem example">
+<p><span class="theorem-title"><strong>Example 4 (Four Treatment Levels)</strong></span> In the setting of <a href="#/exm-hiv-cd4-study" class="quarto-xref">Example&nbsp;1</a>, with a different set of 16 individuals, let <span class="math inline">\(A \in \{1, 2, 3, 4\}\)</span> (none, low dose, medium dose, high dose), with 4 individuals per level.</p>
 <ul>
 <li>Sample averages: 70.0, 80.0, 117.5, and 195.0 for <span class="math inline">\(A = 1, 2, 3, 4\)</span></li>
 </ul>
-<p>With fewer individuals per category, each sample average is still <strong>exactly unbiased</strong>, but it is less likely to be close to the population mean: the 95% confidence intervals are wider than in Figure 11.1.</p>
+</div>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Unbiased Does Not Mean Close</strong></p>
+</div>
+<div class="callout-content">
+<p>With fewer individuals per category, each sample average in <a href="#/exm-polytomous-cd4" class="quarto-xref">Example&nbsp;4</a> is still an <strong>exactly unbiased</strong> estimator of its population mean, but it is less likely to be close to that mean: its 95% confidence interval will tend to be wider than in <a href="#/exm-dichotomous-cd4" class="quarto-xref">Example&nbsp;3</a>.</p>
+</div>
+</div>
+</div>
 </section>
 <section id="treatment-dose-figure-11.3" class="slide level2">
 <h2>Treatment Dose (Figure 11.3)</h2>
-<p><span class="math inline">\(A\)</span> is a dose in mg/day taking integer values from 0 to 100.</p>
+<div id="exm-dose-cd4" class="theorem example">
+<p><span class="theorem-title"><strong>Example 5 (Dose from 0 to 100 mg/day)</strong></span> In the setting of <a href="#/exm-hiv-cd4-study" class="quarto-xref">Example&nbsp;1</a>, with yet another set of 16 individuals, let <span class="math inline">\(A\)</span> be a dose in mg/day taking integer values from 0 to 100.</p>
 <ul>
 <li>There are 101 possible treatment values but only 16 individuals</li>
 <li>Nobody in the study received, for example, <span class="math inline">\(A = 90\)</span></li>
 <li>The treatment-specific sample average is <strong>undefined</strong> for every dose that nobody received</li>
 </ul>
 <p><strong>Question</strong>: How can we estimate <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = 90\right]\mathclose{}}\)</span>?</p>
-<aside class="notes">
-<p>If <span class="math inline">\(A\)</span> were truly continuous, the sample average would be undefined for nearly all treatment levels: a continuous variable can be viewed as a categorical variable with uncountably many categories.</p>
-<p>The lesson is that we cannot always let the data “speak for themselves” to obtain a meaningful estimate. We often need to supplement the data with a model.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
+</div>
+<div id="rem-continuous-treatment" class="proof remark">
+<p><span class="proof-title"><em>Remark 2</em> (Continuous Treatments). </span>If <span class="math inline">\(A\)</span> were truly continuous, almost every treatment level would have nobody in the sample, so the sample average would be undefined almost everywhere: think of a continuous variable as a categorical one with uncountably many categories.</p>
+</div>
+<div class="callout callout-important callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Data Cannot Always Speak for Themselves</strong></p>
+</div>
+<div class="callout-content">
+<p><a href="#/exm-dose-cd4" class="quarto-xref">Example&nbsp;5</a> shows that letting the data “speak for themselves” does not always yield a meaningful estimate. Then a model has to fill the gap the data leave: an a priori restriction, made precise in <a href="#/def-model" class="quarto-xref">Definition&nbsp;4</a> below.</p>
+</div>
+</div>
+</div>
 </section></section>
 <section>
 <section id="parametric-estimators-of-the-conditional-mean-pp.-155-156" class="title-slide slide level1 center" data-number="2">
@@ -275,70 +277,76 @@
 
 <p>Suppose we knew that <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A\right]\mathclose{}}\)</span> changes linearly with <span class="math inline">\(A\)</span>: it starts at some value <span class="math inline">\(\theta_0\)</span> when <span class="math inline">\(A = 0\)</span> and changes by <span class="math inline">\(\theta_1\)</span> units per unit of <span class="math inline">\(A\)</span>:</p>
 <p><span id="eqn-696aba93" class="equation-anchor-auto"><span class="math display">\[{\mathbb{E}\mathopen{}\left[Y|A\right]\mathclose{}} = \theta_0 + \theta_1 A\]</span></span></p>
+<div id="def-parametric-conditional-mean-model" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 1 (Linear Mean Model; Parametric Conditional Mean Model)</strong></span> Let <span class="math inline">\(Y\)</span> be an outcome and <span class="math inline">\(A\)</span> a treatment.</p>
 <ul>
-<li>This restriction on the shape of <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A\right]\mathclose{}}\)</span> is a <strong>linear mean model</strong></li>
-<li><span class="math inline">\(\theta_0\)</span> (intercept) and <span class="math inline">\(\theta_1\)</span> (slope) are the <strong>parameters</strong> of the model</li>
-<li>A model that describes the conditional mean with a finite number of parameters is a <strong>parametric conditional mean model</strong></li>
+<li>A <strong>conditional mean model</strong> is a restriction on the shape of the conditional mean function <span class="math inline">\(a \mapsto {\mathbb{E}\mathopen{}\left[Y|A = a\right]\mathclose{}}\)</span>; the restricted shape is called the <strong>functional form</strong>.</li>
+<li>The <strong>linear mean model</strong> <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A\right]\mathclose{}} = \theta_0 + \theta_1 A\)</span> restricts that function to a straight line (“linear” also has a broader meaning, given in <a href="#/def-linear-model" class="quarto-xref">Definition&nbsp;10</a> below), with <strong>parameters</strong> <span class="math inline">\(\theta_0\)</span> (intercept) and <span class="math inline">\(\theta_1\)</span> (slope).</li>
+<li>A conditional mean model that describes the conditional mean function with a finite number of parameters is a <strong>parametric conditional mean model</strong>.</li>
+<li>A <strong>parametric estimator</strong> is an estimator based on a parametric conditional mean model, such as the predicted value from a fitted linear mean model.</li>
 </ul>
-<aside class="notes">
-<p>The restriction on the shape of the relation is known as the <strong>functional form</strong>. Some authors call it the “dose-response curve”; the book avoids that term because it suggests that the dose causally affects the response, which could be false in the presence of confounding.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
+</div>
+<div id="rem-dose-response-term" class="proof remark">
+<p><span class="proof-title"><em>Remark 3</em> (Why Not “Dose-Response Curve”?). </span>Some authors call the functional form the “dose-response curve”. The book avoids that term because it hints that the dose causes the response, and confounding can make that hint wrong.</p>
+</div>
 </section>
 <section id="estimation-by-ordinary-least-squares" class="slide level2 scrollable">
 <h2>Estimation by Ordinary Least Squares</h2>
+<div id="def-ols" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 2 (Residual, Least Squares Estimate, Predicted Value)</strong></span> Fix a parametric conditional mean model and a data set of <span class="math inline">\(n\)</span> individuals.</p>
+<ul>
+<li>For a candidate value of the parameters, the <strong>residual</strong> of individual <span class="math inline">\(i\)</span> is <span class="math inline">\(Y_i\)</span> minus the model’s mean at <span class="math inline">\(A_i\)</span>: the vertical distance from the data point to the curve with those parameter values.</li>
+<li>The <strong>ordinary least squares (OLS) estimates</strong> are the parameter values that minimize the sum of the <span class="math inline">\(n\)</span> squared residuals.</li>
+<li>The <strong>predicted value</strong> at <span class="math inline">\(A = a\)</span> is the model’s mean at <span class="math inline">\(a\)</span>, evaluated at the estimated parameters.</li>
+</ul>
+</div>
+<div id="alg-parametric-estimation" class="theorem algorithm">
+<p><span class="theorem-title"><strong>Algorithm 1 (Estimating a Conditional Mean with a Linear Model)</strong></span> To estimate <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = a\right]\mathclose{}}\)</span> under the linear mean model <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A\right]\mathclose{}} = \theta_0 + \theta_1 A\)</span>:</p>
 <ol type="1">
-<li>Estimate <span class="math inline">\(\theta_0\)</span> and <span class="math inline">\(\theta_1\)</span> by ordinary least squares (OLS): among all candidate lines, choose the one minimizing the sum of the 16 squared <strong>residuals</strong> (vertical distances from each point to the line).</li>
-<li>Use the estimates to compute the <strong>predicted value</strong> <span class="math inline">\({\mathop{\hat{\mathbb{E}}}\nolimits\mathopen{}\left[Y|A = a\right]\mathclose{}} = \hat\theta_0 + \hat\theta_1 a\)</span> for any <span class="math inline">\(a\)</span>.</li>
+<li>Estimate <span class="math inline">\(\theta_0\)</span> and <span class="math inline">\(\theta_1\)</span> by OLS (<a href="#/def-ols" class="quarto-xref">Definition&nbsp;2</a>): among all candidate lines, choose the one minimizing <span class="math inline">\(\sum_{i=1}^n(Y_i - \theta_0 - \theta_1 A_i)^2\)</span>.</li>
+<li>Report the predicted value <span class="math inline">\({\mathop{\hat{\mathbb{E}}}\nolimits\mathopen{}\left[Y|A = a\right]\mathclose{}} = \hat\theta_0 + \hat\theta_1 a\)</span>.</li>
 </ol>
+</div>
 <div id="exm-linear-model" class="theorem example">
-<p><span class="theorem-title"><strong>Example 1 (Linear Model for the Dose Data (Figure 11.4))</strong></span> The OLS estimates are <span class="math inline">\(\hat\theta_0 = 24.55\)</span> and <span class="math inline">\(\hat\theta_1 = 2.14\)</span> (Program 11.2). The predicted mean at <span class="math inline">\(A = 90\)</span> is</p>
-<p><span id="eqn-69a7653d" class="equation-anchor-auto"><span class="math display">\[
+<p><span class="theorem-title"><strong>Example 6 (Linear Model for the Dose Data (Figure 11.4))</strong></span> Apply <a href="#/alg-parametric-estimation" class="quarto-xref">alg.&nbsp;1</a> to the dose data of <a href="#/exm-dose-cd4" class="quarto-xref">Example&nbsp;5</a>. The OLS estimates are <span class="math inline">\(\hat\theta_0 = 24.55\)</span> and <span class="math inline">\(\hat\theta_1 = 2.14\)</span> (Program 11.2). The predicted mean at <span class="math inline">\(A = 90\)</span> is</p>
+<p><span id="eqn-7cf24d17" class="equation-anchor-auto"><span class="math display">\[
 \begin{aligned}
 {\mathop{\hat{\mathbb{E}}}\nolimits\mathopen{}\left[Y|A = 90\right]\mathclose{}}
 &amp;= \hat\theta_0 + 90 \hat\theta_1 \\
-&amp;= 24.55 + 90 \times 2.14 \\
-&amp;= 216.9
+&amp;\approx 216.9
 \end{aligned}
 \]</span></span></p>
-<p>Wald 95% confidence intervals, assuming homoscedastic residuals: <span class="math inline">\((-21.2, 70.3)\)</span> for <span class="math inline">\(\theta_0\)</span>, <span class="math inline">\((1.28, 2.99)\)</span> for <span class="math inline">\(\theta_1\)</span>, and <span class="math inline">\((172.1, 261.6)\)</span> for <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = 90\right]\mathclose{}}\)</span>.</p>
+<p>This uses the unrounded estimates; plugging in the rounded ones gives <span class="math inline">\(24.55 + 90 \times 2.14 = 217.15\)</span>.</p>
+<p>Wald 95% confidence intervals, assuming homoscedastic residuals (residual variance that does not depend on <span class="math inline">\(A\)</span>): <span class="math inline">\((-21.2, 70.3)\)</span> for <span class="math inline">\(\theta_0\)</span>, <span class="math inline">\((1.28, 2.99)\)</span> for <span class="math inline">\(\theta_1\)</span>, and <span class="math inline">\((172.1, 261.6)\)</span> for <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = 90\right]\mathclose{}}\)</span>.</p>
 </div>
-<aside class="notes">
-<p>Multiplying out the rounded estimates gives <span class="math inline">\(24.55 + 192.6 = 217.15\)</span>; the book’s 216.9 is consistent with the unrounded estimates.</p>
-<p>Because OLS uses all data points to find the best line, <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = 90\right]\mathclose{}}\)</span> is estimated by <strong>borrowing information</strong> from individuals whose treatment value is not 90.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
+<div id="def-borrowing-information" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 3 (Borrowing Information)</strong></span> An estimator of <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = a\right]\mathclose{}}\)</span> <strong>borrows information</strong> if it uses data from individuals whose treatment value is not <span class="math inline">\(a\)</span>.</p>
+</div>
+<p>In <a href="#/exm-linear-model" class="quarto-xref">Example&nbsp;6</a>, every one of the 16 individuals affects the fitted line, so the estimate of <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = 90\right]\mathclose{}}\)</span> borrows information from individuals with doses other than 90.</p>
 </section>
 <section id="what-is-a-model" class="slide level2">
 <h2>What Is a Model?</h2>
-<blockquote>
-<p>A model is “an a priori restriction on the joint distribution of the data” <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 155</a>)</span>.</p>
-</blockquote>
-<ul>
-<li>The linear model restricts <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A\right]\mathclose{}}\)</span> to be a straight line, so, for example, <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = 90\right]\mathclose{}}\)</span> must lie between <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = 80\right]\mathclose{}}\)</span> and <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = 100\right]\mathclose{}}\)</span></li>
-<li>Through its a priori restrictions, the model adds information to compensate for the lack of information in the data</li>
-</ul>
+<div id="def-model" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 4 (Model as an A Priori Restriction)</strong></span> A <strong>model</strong> is “an a priori restriction on the joint distribution of the data” <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 155</a>)</span>. A model is <strong>correctly specified</strong> if its restrictions hold for the true distribution in the target population, and <strong>misspecified</strong> otherwise.</p>
+</div>
+<div id="exm-linear-model-restriction" class="theorem example">
+<p><span class="theorem-title"><strong>Example 7 (What the Linear Model Assumes)</strong></span> The linear mean model of <a href="#/def-parametric-conditional-mean-model" class="quarto-xref">Definition&nbsp;1</a> restricts <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A\right]\mathclose{}}\)</span> to be a straight line, so, for example, <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = 90\right]\mathclose{}}\)</span> must lie between <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = 80\right]\mathclose{}}\)</span> and <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = 100\right]\mathclose{}}\)</span>. Through these a priori restrictions, the model adds information to compensate for the lack of information in the data of <a href="#/exm-dose-cd4" class="quarto-xref">Example&nbsp;5</a>.</p>
+</div>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>No Free Lunch</strong></p>
+</div>
+<div class="callout-content">
+<p>Parametric estimators let us estimate quantities that would otherwise be out of reach (e.g., <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = 90\right]\mathclose{}}\)</span> when nobody received <span class="math inline">\(A = 90\)</span>), but the inferences are correct only if the model is correctly specified (<a href="#/def-model" class="quarto-xref">Definition&nbsp;4</a>).</p>
+</div>
+</div>
+</div>
 <aside class="notes">
-<p><strong>No free lunch</strong>: parametric estimators let us estimate quantities that cannot be estimated otherwise (e.g., <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = 90\right]\mathclose{}}\)</span> when nobody received <span class="math inline">\(A = 90\)</span>), but the inferences are correct only if the model’s restrictions are correct, i.e., if the model is <strong>correctly specified</strong>.</p>
-<p>Much of the remainder of the book uses model-based causal inference, which relies on (approximately) no model misspecification. Since parametric models are rarely if ever perfectly specified, some misspecification is almost always expected; nonparametric estimators can partially address it.</p>
+<p>Much of the remainder of the book uses model-based causal inference, which relies on (approximately) no model misspecification. Because a parametric model is hardly ever exactly right, we should expect at least some misspecification; nonparametric estimators can partially address it.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -358,7 +366,8 @@
 </section>
 <section class="slide level2">
 
-<p>Return to the dichotomous treatment of Figure 11.1 and fit the same linear model <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A\right]\mathclose{}} = \theta_0 + \theta_1 A\)</span>:</p>
+<div id="exm-linear-model-dichotomous" class="theorem example">
+<p><span class="theorem-title"><strong>Example 8 (Linear Model for a Dichotomous Treatment)</strong></span> Return to the dichotomous treatment of <a href="#/exm-dichotomous-cd4" class="quarto-xref">Example&nbsp;3</a> and fit the same linear model <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A\right]\mathclose{}} = \theta_0 + \theta_1 A\)</span>:</p>
 <p><span id="eqn-9bc72724" class="equation-anchor-auto"><span class="math display">\[
 \begin{aligned}
 {\mathbb{E}\mathopen{}\left[Y|A = 0\right]\mathclose{}} &amp;= \theta_0 + 0 \times \theta_1 = \theta_0 \\
@@ -372,53 +381,79 @@
 {\mathop{\hat{\mathbb{E}}}\nolimits\mathopen{}\left[Y|A = 1\right]\mathclose{}} &amp;= \hat\theta_0 + \hat\theta_1 = 67.5 + 78.75 = 146.25
 \end{aligned}
 \]</span></span></p>
-<p>These are exactly the sample averages from Section 11.1, as expected.</p>
+<p>These are exactly the sample averages from <a href="#/exm-dichotomous-cd4" class="quarto-xref">Example&nbsp;3</a>.</p>
+</div>
+<p>The match in <a href="#/exm-linear-model-dichotomous" class="quarto-xref">Example&nbsp;8</a> is no coincidence:</p>
+<div id="prp-saturated-ols-sample-means" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1 (OLS with a Dichotomous Treatment Reproduces the Sample Averages)</strong></span> Let <span class="math inline">\(A_i \in \{0, 1\}\)</span> and <span class="math inline">\(Y_i\)</span>, <span class="math inline">\(i = 1, \ldots, n\)</span>, be data in which each treatment level occurs at least once, and let <span class="math inline">\({{\bar{Y}}_{a}}\)</span> be the sample average of <span class="math inline">\(Y\)</span> among individuals with <span class="math inline">\(A_i = a\)</span>. Then the OLS estimates for the linear mean model <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A\right]\mathclose{}} = \theta_0 + \theta_1 A\)</span> are unique and satisfy</p>
+<p><span id="eqn-69e4304c" class="equation-anchor-auto"><span class="math display">\[
+\hat\theta_0 = {{\bar{Y}}_{0}}, \qquad \hat\theta_0 + \hat\theta_1 = {{\bar{Y}}_{1}}.
+\]</span></span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>Let <span class="math inline">\(\mu_0 = \theta_0\)</span> and <span class="math inline">\(\mu_1 = \theta_0 + \theta_1\)</span>; the map <span class="math inline">\((\theta_0, \theta_1) \mapsto (\mu_0, \mu_1)\)</span> is one-to-one. Because <span class="math inline">\(A_i\)</span> is 0 or 1, the sum of squared residuals splits into two sums:</p>
+<p><span id="eqn-13be7c71" class="equation-anchor-auto"><span class="math display">\[
+\sum_{i=1}^n(Y_i - \theta_0 - \theta_1 A_i)^2
+= \sum_{i: A_i = 0} (Y_i - \mu_0)^2 + \sum_{i: A_i = 1} (Y_i - \mu_1)^2.
+\]</span></span></p>
+<p>The first sum involves only <span class="math inline">\(\mu_0\)</span> and the second only <span class="math inline">\(\mu_1\)</span>, so each can be minimized separately. A sum <span class="math inline">\(\sum_i (Y_i - \mu)^2\)</span> over a nonempty set of individuals is a strictly convex quadratic in <span class="math inline">\(\mu\)</span>, uniquely minimized at the average of those <span class="math inline">\(Y_i\)</span>. So the minimizing values are <span class="math inline">\(\hat{\mu}_0 = {{\bar{Y}}_{0}}\)</span> and <span class="math inline">\(\hat{\mu}_1 = {{\bar{Y}}_{1}}\)</span>, and mapping back gives <span class="math inline">\(\hat\theta_0 = {{\bar{Y}}_{0}}\)</span> and <span class="math inline">\(\hat\theta_0 + \hat\theta_1 = {{\bar{Y}}_{1}}\)</span>.</p>
+</div>
 </section>
 <section id="saturated-models" class="slide level2">
 <h2>Saturated Models</h2>
 <p>Rewrite the model as <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = 1\right]\mathclose{}} = {\mathbb{E}\mathopen{}\left[Y|A = 0\right]\mathclose{}} + \theta_1\)</span>. Since <span class="math inline">\(\theta_1\)</span> can be any number, this statement is always true: the “model” imposes <strong>no restriction</strong> on the two means.</p>
 <div id="def-saturated-model" class="theorem definition">
-<p><span class="theorem-title"><strong>Definition 1 (Saturated Model)</strong></span> A conditional mean “model” is <strong>saturated</strong> when it imposes no restrictions on the distribution of the data. This occurs whenever the number of parameters equals the number of unknown conditional means in the population (“the same number of unknowns on both sides of the equal sign”).</p>
+<p><span class="theorem-title"><strong>Definition 5 (Saturated Model)</strong></span> A conditional mean “model” is <strong>saturated</strong> when it imposes no restrictions on the distribution of the data. For the models in this chapter, this happens when the parameters can reproduce any values of the unknown conditional means, typically because there are as many parameters as unknown conditional means in the population (“the same number of unknowns on both sides of the equal sign” <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 156</a>)</span>).</p>
+</div>
+<div id="def-parsimonious-model" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 6 (Parsimonious Model)</strong></span> A model with few parameters that is used to estimate many population quantities is <strong>parsimonious</strong>.</p>
 </div>
 <div id="exm-saturated" class="theorem example">
-<p><span class="theorem-title"><strong>Example 2 (Saturated vs.&nbsp;Parsimonious)</strong></span> &nbsp;</p>
+<p><span class="theorem-title"><strong>Example 9 (Saturated vs.&nbsp;Parsimonious)</strong></span> &nbsp;</p>
 <ul>
 <li><span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A\right]\mathclose{}} = \theta_0 + \theta_1 A\)</span> with dichotomous <span class="math inline">\(A\)</span>: 2 parameters, 2 unknown means. <strong>Saturated.</strong></li>
-<li>The same model with <span class="math inline">\(A \in \{0, 1, \ldots, 100\}\)</span>: 2 parameters, 101 unknown means <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = 0\right]\mathclose{}}, \ldots, {\mathbb{E}\mathopen{}\left[Y|A = 100\right]\mathclose{}}\)</span>. It is unbiased only if all 101 means happen to lie on a straight line.</li>
+<li>The same model with <span class="math inline">\(A \in \{0, 1, \ldots, 100\}\)</span>: 2 parameters, 101 unknown means <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = 0\right]\mathclose{}}, \ldots, {\mathbb{E}\mathopen{}\left[Y|A = 100\right]\mathclose{}}\)</span>. <strong>Parsimonious</strong>: its estimates of the 101 means can all be unbiased only if those means lie on a straight line.</li>
 </ul>
 </div>
-<p>A model with few parameters used to estimate many population quantities is <strong>parsimonious</strong>.</p>
-<aside class="notes">
-<p>Strictly, a saturated “model” is not a model under the book’s definition, because it lets the data speak for themselves just as the sample average does. Because saturated models look like models, they are still ordinarily called models. Part I was titled “Causal inference without models” because it only used saturated models.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
+<div id="rem-saturated-not-model" class="proof remark">
+<p><span class="proof-title"><em>Remark 4</em> (A Saturated Model Is Not Really a Model). </span>Strictly, a saturated “model” is not a model under <a href="#/def-model" class="quarto-xref">Definition&nbsp;4</a>, because, like the sample average, it leaves the data to speak for themselves. Because saturated models look like models, they are still ordinarily called models. Part I was titled “Causal inference without models” because it only used saturated models.</p>
+</div>
 </section>
 <section id="nonparametric-estimators" class="slide level2">
 <h2>Nonparametric Estimators</h2>
+<p>A saturated model is one way to avoid restrictions altogether.</p>
 <div id="def-nonparametric-estimator" class="theorem definition">
-<p><span class="theorem-title"><strong>Definition 2 (Nonparametric Estimator)</strong></span> A <strong>nonparametric estimator</strong> of the conditional mean function produces estimates from the data <strong>without any a priori restrictions</strong> on that function.</p>
+<p><span class="theorem-title"><strong>Definition 7 (Nonparametric Estimator)</strong></span> A <strong>nonparametric estimator</strong> of the conditional mean function computes its estimates from the data alone, <strong>imposing no a priori restriction</strong> on the shape of that function.</p>
 </div>
+<div id="exm-nonparametric-estimators" class="theorem example">
+<p><span class="theorem-title"><strong>Example 10 (Nonparametric Estimators in Part I)</strong></span> &nbsp;</p>
 <ul>
-<li>Example: the sample average (equivalently, the saturated model) for a dichotomous treatment</li>
-<li>If <span class="math inline">\(A\)</span> has 101 levels and nobody has <span class="math inline">\(A = 90\)</span>, <strong>no nonparametric estimator</strong> of <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = 90\right]\mathclose{}}\)</span> exists</li>
-<li>Standardization, IP weighting, stratification, and matching in Part I were nonparametric estimators under a saturated model</li>
-<li>Most methods in Part II use estimators that are parametric for <strong>some part</strong> of the distribution of the data</li>
+<li>For a dichotomous treatment, the sample average (equivalently, by <a href="#/prp-saturated-ols-sample-means" class="quarto-xref">Proposition&nbsp;1</a>, the saturated model) is a nonparametric estimator of <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = a\right]\mathclose{}}\)</span>.</li>
+<li>Standardization, IP weighting, stratification, and matching in Part I were based on nonparametric estimators under a saturated model.</li>
 </ul>
+</div>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Sometimes No Nonparametric Estimator Exists</strong></p>
+</div>
+<div class="callout-content">
+<p>If <span class="math inline">\(A\)</span> has 101 levels and nobody has <span class="math inline">\(A = 90\)</span>, as in <a href="#/exm-dose-cd4" class="quarto-xref">Example&nbsp;5</a>, <strong>no nonparametric estimator</strong> of <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = 90\right]\mathclose{}}\)</span> exists. In contrast, most methods in Part II use estimators that are parametric for <strong>some part</strong> of how the data are distributed.</p>
+</div>
+</div>
+</div>
+<div id="def-identifiability-modeling-assumptions" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 8 (Identifiability Assumptions vs.&nbsp;Modeling Assumptions)</strong></span> &nbsp;</p>
+<ul>
+<li><strong>Identifiability assumptions</strong> are those we would need even with unlimited data to compute a parameter; formally, they make the parameter equal to exactly one function of the distribution of the observed data.</li>
+<li><strong>Modeling assumptions</strong> are the extra assumptions we need to <em>estimate</em> the parameter from a finite sample.</li>
+</ul>
+</div>
 <aside class="notes">
-<p><strong>Identifiability vs.&nbsp;modeling assumptions</strong> (margin note, p.&nbsp;157):</p>
-<ul>
-<li><strong>Identifiability assumptions</strong> are needed to compute the parameter even with an infinite amount of data; formally, they make the parameter a unique function of the joint distribution of the observed data.</li>
-<li><strong>Modeling assumptions</strong> are the additional assumptions needed to <em>estimate</em> the parameter because we do not have an infinite amount of data.</li>
-</ul>
+<p>The book makes this distinction in a margin note on p.&nbsp;157.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -439,14 +474,20 @@
 <p><strong>Fine Point 11.1: Fisher Consistency</strong></p>
 </div>
 <div class="callout-content">
-<p>The book’s nonparametric estimators coincide with what statistics calls <strong>Fisher consistent</strong> estimators <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 157</a>)</span>: estimators that, computed on the entire population instead of a sample, return the true value of the population parameter.</p>
+<p>The book’s notion of a nonparametric estimator (<a href="#/def-nonparametric-estimator" class="quarto-xref">Definition&nbsp;7</a>) matches a standard statistical concept, defined next <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 157</a>)</span>.</p>
+</div>
+</div>
+</div>
+<div id="def-fisher-consistent" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 9 (Fisher Consistent Estimator)</strong></span> An estimator of a population quantity is <strong>Fisher consistent</strong> if, when computed on the entire population instead of a sample, it returns the true value of that population quantity.</p>
+</div>
+<div id="rem-fisher-consistency" class="proof remark">
+<p><span class="proof-title"><em>Remark 5</em> (Fisher Consistency and Nonparametric Estimation). </span></p>
 <ul>
-<li>A Fisher consistent estimator lacks any model restrictions, but may not exist for many population quantities.</li>
+<li>A Fisher consistent estimator imposes no model restrictions, but for many population quantities none exists.</li>
 <li>When they exist, Fisher consistent estimators are the nonparametric maximum likelihood estimators under a saturated model.</li>
-<li>In the wider statistical literature, “nonparametric” sometimes also refers to estimators that are not Fisher consistent but impose only weak restrictions, such as kernel regression (see Technical Point 11.1 in <a href="#/sec-bias-variance" class="quarto-xref">Section&nbsp;5</a>).</li>
+<li>In the wider statistical literature, “nonparametric” is sometimes also applied to estimators that impose only weak restrictions without being Fisher consistent, such as kernel regression (<a href="#/def-kernel-regression" class="quarto-xref">Definition&nbsp;16</a>, in Technical Point 11.1 below).</li>
 </ul>
-</div>
-</div>
 </div>
 </section></section>
 <section>
@@ -457,31 +498,37 @@
 <section class="slide level2">
 
 <p>In <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A\right]\mathclose{}} = \theta_0 + \theta_1 A\)</span>, the single number <span class="math inline">\(\theta_1\)</span> forces the change in mean outcome per unit of dose to be the same over the whole range of <span class="math inline">\(A\)</span>.</p>
-<p>But the effect of one more unit could be larger at low doses and smaller at high doses. Linear models can be made more flexible:</p>
+<p>But the difference in mean outcome per unit of dose could be larger at low doses and smaller at high doses. Linear models can be made more flexible:</p>
 <p><span id="eqn-60606b39" class="equation-anchor-auto"><span class="math display">\[{\mathbb{E}\mathopen{}\left[Y|A\right]\mathclose{}} = \theta_0 + \theta_1 A + \theta_2 A^2\]</span></span></p>
-<aside class="notes">
-<p><strong>Two meanings of “linear”</strong>: a model is <em>linear</em> when the mean is a linear combination of parameters and functions of the covariates, even if those functions are nonlinear (powers, logarithms). So the model with <span class="math inline">\(A^2\)</span> is still a linear model, even though, whenever <span class="math inline">\(\theta_2 \neq 0\)</span>, <span class="math inline">\((\theta_0, \theta_1, \theta_2)\)</span> define a parabola rather than a straight line. <span class="math inline">\(\theta_1\)</span> is the parameter for the linear term <span class="math inline">\(A\)</span> and <span class="math inline">\(\theta_2\)</span> the parameter for the quadratic term <span class="math inline">\(A^2\)</span>.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
+<div id="def-linear-model" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 10 (Linear Model (Linear in the Parameters))</strong></span> A conditional mean model is <strong>linear</strong> when it has the form <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|X\right]\mathclose{}} = \sum_{j} \theta_j f_j(X)\)</span> for known functions <span class="math inline">\(f_j\)</span> of the covariates <span class="math inline">\(X\)</span>, even if the <span class="math inline">\(f_j\)</span> are nonlinear (powers, logarithms).</p>
+</div>
+<div id="exm-quadratic-linear-model" class="theorem example">
+<p><span class="theorem-title"><strong>Example 11 (A Parabola Is Still a Linear Model)</strong></span> The model <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A\right]\mathclose{}} = \theta_0 + \theta_1 A + \theta_2 A^2\)</span> is a linear model in the sense of <a href="#/def-linear-model" class="quarto-xref">Definition&nbsp;10</a>, even though, whenever <span class="math inline">\(\theta_2 \neq 0\)</span>, <span class="math inline">\((\theta_0, \theta_1, \theta_2)\)</span> define a parabola rather than a straight line. <span class="math inline">\(\theta_1\)</span> is the parameter for the linear term <span class="math inline">\(A\)</span> and <span class="math inline">\(\theta_2\)</span> the parameter for the quadratic term <span class="math inline">\(A^2\)</span>.</p>
+</div>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Two Meanings of Linear</strong></p>
+</div>
+<div class="callout-content">
+<p>“Linear” can mean “a straight line in the covariate” or “linear in the parameters” (<a href="#/def-linear-model" class="quarto-xref">Definition&nbsp;10</a>). The quadratic model of <a href="#/exm-quadratic-linear-model" class="quarto-xref">Example&nbsp;11</a> is linear in the second sense but not the first.</p>
+</div>
+</div>
+</div>
 <div id="exm-quadratic-model" class="theorem example">
-<p><span class="theorem-title"><strong>Example 3 (Quadratic Model for the Dose Data (Figure 11.5))</strong></span> OLS estimates (Program 11.3): <span class="math inline">\(\hat\theta_0 = -7.41\)</span>, <span class="math inline">\(\hat\theta_1 = 4.11\)</span>, <span class="math inline">\(\hat\theta_2 = -0.02\)</span>. The predicted mean at <span class="math inline">\(A = 90\)</span> is</p>
-<p><span id="eqn-0b0bbc3b" class="equation-anchor-auto"><span class="math display">\[
+<p><span class="theorem-title"><strong>Example 12 (Quadratic Model for the Dose Data (Figure 11.5))</strong></span> Fit the quadratic model of <a href="#/exm-quadratic-linear-model" class="quarto-xref">Example&nbsp;11</a> to the dose data of <a href="#/exm-dose-cd4" class="quarto-xref">Example&nbsp;5</a> by OLS. The estimates (Program 11.3) are <span class="math inline">\(\hat\theta_0 = -7.41\)</span>, <span class="math inline">\(\hat\theta_1 = 4.11\)</span>, <span class="math inline">\(\hat\theta_2 = -0.02\)</span>. The predicted mean at <span class="math inline">\(A = 90\)</span> is</p>
+<p><span id="eqn-091620ea" class="equation-anchor-auto"><span class="math display">\[
 \begin{aligned}
 {\mathop{\hat{\mathbb{E}}}\nolimits\mathopen{}\left[Y|A = 90\right]\mathclose{}}
 &amp;= \hat\theta_0 + 90 \hat\theta_1 + 90 \times 90 \, \hat\theta_2 \\
-&amp;= 197.1
+&amp;\approx 197.1
 \end{aligned}
 \]</span></span></p>
-<p>with Wald 95% confidence interval <span class="math inline">\((142.8, 251.5)\)</span> under homoscedasticity.</p>
+<p>using the unrounded estimates, with Wald 95% confidence interval <span class="math inline">\((142.8, 251.5)\)</span> under homoscedasticity.</p>
 </div>
 <aside class="notes">
 <p>The estimate 197.1 uses the unrounded coefficients. Plugging in the rounded values gives <span class="math inline">\(-7.41 + 369.9 - 162 = 200.49\)</span>; the discrepancy comes from rounding <span class="math inline">\(\hat\theta_2\)</span>, which is multiplied by <span class="math inline">\(8100\)</span>.</p>
@@ -499,35 +546,33 @@
 </section>
 <section id="more-parameters-less-smoothness" class="slide level2">
 <h2>More Parameters, Less Smoothness</h2>
+<div id="rem-more-parameters-wiggly" class="proof remark">
+<p><span class="proof-title"><em>Remark 6</em> (Curves Get Bumpier with More Parameters). </span>Consider adding cubic, quartic, …, up to 15th-degree terms to the model of <a href="#/exm-quadratic-model" class="quarto-xref">Example&nbsp;12</a> for the 16 individuals of <a href="#/exm-dose-cd4" class="quarto-xref">Example&nbsp;5</a>.</p>
 <ul>
-<li>Adding cubic, quartic, …, up to a 15th-degree term gives 16 parameters, as many as data points</li>
-<li>In general, more parameters means more inflection points: the curve becomes more “wiggly”</li>
-<li>The 2-parameter straight line is the <strong>smoothest</strong> model</li>
-<li>A model with as many parameters as data points is the <strong>least smooth</strong>: it <strong>interpolates</strong> the data, so every data point lies on the estimated curve</li>
+<li>A 15th-degree polynomial has 16 parameters, as many as data points.</li>
+<li>In general, more parameters means more inflection points: the curve becomes more “wiggly”.</li>
+<li>Among these polynomial models, the 2-parameter straight line is the <strong>smoothest</strong>.</li>
+<li>The <strong>least smooth</strong> has one parameter per data point. If the 16 doses are distinct, it <strong>interpolates</strong> the data: every data point lies on the estimated curve.</li>
 </ul>
+</div>
 </section>
 <section id="smoothing-as-borrowing-information" class="slide level2">
 <h2>Smoothing as Borrowing Information</h2>
-<p><strong>Smoothing</strong> results from estimating <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = a\right]\mathclose{}}\)</span> by borrowing information from individuals with <span class="math inline">\(A \neq a\)</span>. All parametric estimators smooth to some degree.</p>
+<div id="def-smoothing" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 11 (Smoothing)</strong></span> <strong>Smoothing</strong> is estimating <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = a\right]\mathclose{}}\)</span> by borrowing information (<a href="#/def-borrowing-information" class="quarto-xref">Definition&nbsp;3</a>) from individuals with <span class="math inline">\(A \neq a\)</span>.</p>
+</div>
+<p>Every parametric estimator based on a non-saturated model smooths to some degree.</p>
+<div id="exm-degrees-of-smoothing" class="theorem example">
+<p><span class="theorem-title"><strong>Example 13 (Degrees of Smoothing for the Dose Data)</strong></span> For the dose data of <a href="#/exm-dose-cd4" class="quarto-xref">Example&nbsp;5</a>:</p>
 <ul>
-<li>The 2-parameter model borrows information from all 16 individuals to estimate <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = 90\right]\mathclose{}}\)</span></li>
-<li>A model with as many parameters as individuals borrows no information at the observed values of <span class="math inline">\(A\)</span> (but does borrow, by interpolation, at unobserved values)</li>
-<li>Intermediate smoothing: use an intermediate number of parameters, or restrict which individuals contribute (e.g., fit the straight line only to individuals with doses 80 to 100; the wider the window, the more smoothing)</li>
+<li>The 2-parameter model borrows information from all 16 individuals to estimate <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = 90\right]\mathclose{}}\)</span>.</li>
+<li>With one parameter per individual, the model borrows no information at the observed values of <span class="math inline">\(A\)</span> (but does borrow, by interpolation, at unobserved values).</li>
+<li>Intermediate smoothing: use an intermediate number of parameters, or restrict which individuals contribute. For example, fit the straight line only to individuals with doses in a window around 90, such as 80 to 100; the wider the window, the more smoothing.</li>
 </ul>
-<aside class="notes">
-<p>With many covariates, the fitted “curves” are hyperdimensional surfaces, but the principle is the same: the fewer parameters in the model, the smoother the prediction (response) surface.</p>
-<p>The same reasoning applies to models for dichotomous outcomes, such as logistic models (Technical Point 11.1 in <a href="#/sec-bias-variance" class="quarto-xref">Section&nbsp;5</a>).</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
+</div>
+<div id="rem-smoothing-many-covariates" class="proof remark">
+<p><span class="proof-title"><em>Remark 7</em> (Smoothing with Many Covariates). </span>With many covariates, the fitted “curves” are hyperdimensional surfaces, but the principle is the same: fewer parameters give a smoother prediction (response) surface. Models for binary outcomes, such as the logistic models of Technical Point 11.1 below (<a href="#/exm-link-functions" class="quarto-xref">Example&nbsp;15</a>), smooth in the same way.</p>
+</div>
 </section></section>
 <section>
 <section id="sec-bias-variance" class="title-slide slide level1 center" data-number="5">
@@ -536,7 +581,13 @@
 </section>
 <section class="slide level2">
 
-<p>The two models give different estimates of <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = 90\right]\mathclose{}}\)</span>:</p>
+<p>The two models give different estimates of <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = 90\right]\mathclose{}}\)</span> (<a href="#/tbl-two-models" class="quarto-xref">Table&nbsp;1</a>):</p>
+<div id="tbl-two-models" class="quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-tbl">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-two-models-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Estimates of the mean CD4 count at dose 90 under the linear (<a href="#/exm-linear-model" class="quarto-xref">Example&nbsp;6</a>) and quadratic (<a href="#/exm-quadratic-model" class="quarto-xref">Example&nbsp;12</a>) models.
+</figcaption>
+<div aria-describedby="tbl-two-models-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top">
 <thead>
 <tr class="header">
@@ -558,36 +609,71 @@
 </tr>
 </tbody>
 </table>
+</div>
+</figure>
+</div>
 <p>Which is closer to the population mean?</p>
 </section>
 <section id="bias" class="slide level2">
 <h2>Bias</h2>
+<div id="prp-nested-models" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 2 (A Larger Model Is Correctly Specified Whenever a Smaller One Is)</strong></span> Let <span class="math inline">\(\mathcal{M}_1\)</span> and <span class="math inline">\(\mathcal{M}_2\)</span> be conditional mean models for <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A\right]\mathclose{}}\)</span> such that every mean function allowed by <span class="math inline">\(\mathcal{M}_1\)</span> is also allowed by <span class="math inline">\(\mathcal{M}_2\)</span> (that is, <span class="math inline">\(\mathcal{M}_1\)</span> is nested in <span class="math inline">\(\mathcal{M}_2\)</span>). If <span class="math inline">\(\mathcal{M}_1\)</span> is correctly specified (<a href="#/def-model" class="quarto-xref">Definition&nbsp;4</a>), then so is <span class="math inline">\(\mathcal{M}_2\)</span>.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span><span class="math inline">\(\mathcal{M}_1\)</span> is correctly specified, so the true function <span class="math inline">\(a \mapsto {\mathbb{E}\mathopen{}\left[Y|A = a\right]\mathclose{}}\)</span> is one that <span class="math inline">\(\mathcal{M}_1\)</span> allows. By assumption <span class="math inline">\(\mathcal{M}_2\)</span> allows it too, so <span class="math inline">\(\mathcal{M}_2\)</span> is correctly specified.</p>
+</div>
+<div id="exm-linear-vs-quadratic-bias" class="theorem example">
+<p><span class="theorem-title"><strong>Example 14 (Linear vs.&nbsp;Quadratic Model)</strong></span> The straight-line model is the quadratic model with <span class="math inline">\(\theta_2 = 0\)</span>, so <a href="#/prp-nested-models" class="quarto-xref">Proposition&nbsp;2</a> applies with <span class="math inline">\(\mathcal{M}_1\)</span> the straight-line and <span class="math inline">\(\mathcal{M}_2\)</span> the quadratic model.</p>
 <ul>
-<li>If the true relation is curvilinear, the 2-parameter model is misspecified, so its estimate is <strong>biased</strong></li>
-<li>If the true relation is a straight line, <strong>both</strong> models are correctly specified (the 3-parameter model with <span class="math inline">\(\theta_2 = 0\)</span>)</li>
-<li>So the 3-parameter model is less likely to be biased: the more parameters, the fewer restrictions, and the more protection against bias from model misspecification</li>
+<li>If the true relation is a straight line, <strong>both</strong> models are correctly specified.</li>
+<li>If the true relation is a parabola (<span class="math inline">\(\theta_2 \neq 0\)</span>), only the quadratic model is correctly specified, and the straight-line model’s estimate in <a href="#/tbl-two-models" class="quarto-xref">Table&nbsp;1</a> is in general <strong>biased</strong>.</li>
 </ul>
+</div>
+<div id="rem-more-parameters-less-bias" class="proof remark">
+<p><span class="proof-title"><em>Remark 8</em> (More Parameters, More Protection Against Bias). </span>When one model is nested in another, as in <a href="#/prp-nested-models" class="quarto-xref">Proposition&nbsp;2</a>, the larger model imposes fewer restrictions, so by <a href="#/prp-nested-models" class="quarto-xref">Proposition&nbsp;2</a> it is correctly specified in every case where the smaller one is. The book’s heuristic is that, in this sense, less restrictive models give more protection against bias from model misspecification.</p>
+</div>
 </section>
 <section id="variance" class="slide level2">
 <h2>Variance</h2>
-<ul>
-<li>Less smooth models have larger <strong>variance</strong>: here, the 95% CI from the 3-parameter model is much wider</li>
-<li>But when the 2-parameter estimate is biased, its nominal 95% CI is <strong>not calibrated</strong>: it does not cover <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = 90\right]\mathclose{}}\)</span> 95% of the time</li>
-</ul>
-<aside class="notes">
-<p><strong>The bias-variance trade-off</strong>: investigators must decide whether added protection against bias (e.g., more parameters) is worth the cost in variance. Formal procedures exist, but in practice models are often chosen by tradition, interpretability of the parameters, and software availability.</p>
-<p><strong>The book’s working convention</strong>: it usually assumes parametric models are correctly specified. This assumption is unrealistic, but it lets the book focus on problems specific to causal analysis; misspecification can affect any data analysis. Careful investigators question their models and run alternative analyses under model specifications compatible with expert knowledge, to assess the sensitivity of their estimates to model specification.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
+<p><a href="../chapters/10-random-variability.html">Chapter 10</a> defines when a nominal 95% confidence interval is <a href="../chapters/10-random-variability.html#def-valid-ci">calibrated</a>.</p>
+<div id="rem-variance-wider-intervals" class="proof remark">
+<p><span class="proof-title"><em>Remark 9</em> (Wider Intervals from More Parameters). </span>Among nested models, the less smooth one usually has larger <strong>variance</strong>. In <a href="#/tbl-two-models" class="quarto-xref">Table&nbsp;1</a>, the 95% CI from the 3-parameter model is 108.7 units wide, against 89.5 for the 2-parameter model.</p>
+</div>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>A Narrow Interval Around a Biased Estimate</strong></p>
+</div>
+<div class="callout-content">
+<p>When the 2-parameter estimate is biased, its nominal 95% CI is <strong>not <a href="../chapters/10-random-variability.html#def-valid-ci">calibrated</a></strong>: it does not cover <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = 90\right]\mathclose{}}\)</span> 95% of the time. A narrower interval is no comfort if it is centered in the wrong place.</p>
+</div>
+</div>
+</div>
+<div id="def-bias-variance-tradeoff" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 12 (Bias-Variance Trade-Off)</strong></span> The <strong>bias-variance trade-off</strong> is the choice investigators face between more protection against bias from model misspecification (e.g., more parameters) and the resulting cost in variance.</p>
+</div>
+<div id="rem-model-choice-practice" class="proof remark">
+<p><span class="proof-title"><em>Remark 10</em> (How Models Are Chosen in Practice). </span>Formal procedures exist to navigate the bias-variance trade-off (<a href="#/def-bias-variance-tradeoff" class="quarto-xref">Definition&nbsp;12</a>), but in practice models are often chosen by tradition, by how interpretable the parameters are, and by what software is available.</p>
+</div>
+<div id="rem-working-convention" class="proof remark">
+<p><span class="proof-title"><em>Remark 11</em> (The Book’s Working Convention). </span>The book usually assumes parametric models are correctly specified. This assumption is unrealistic, but it lets the book focus on problems specific to causal analysis; misspecification can affect any data analysis.</p>
+</div>
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Check Sensitivity to Model Specification</strong></p>
+</div>
+<div class="callout-content">
+<p>Question your models: rerun the analysis under alternative specifications compatible with expert knowledge, and see how much the estimates move.</p>
+</div>
+</div>
+</div>
 </section>
 <section class="slide level2">
 
@@ -600,14 +686,19 @@
 <p><strong>Fine Point 11.2: Model Dimensionality and Frequentist vs.&nbsp;Bayesian Intervals</strong></p>
 </div>
 <div class="callout-content">
+<p>Frequentist inference defines probability as frequency; Bayesian inference defines it as degree of belief. Chapter 10 covered frequentist confidence intervals; the boxes that follow define their Bayesian counterpart and compare the two <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 159</a>)</span>. Partly because it requires specifying a prior, Bayesian inference is used less often than frequentist inference.</p>
+</div>
+</div>
+</div>
+<div id="def-credible-interval" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 13 (Bayesian Credible Interval)</strong></span> A Bayesian 95% <strong>credible interval</strong> is an interval such that, given the observed data and a prior distribution for all unknown parameters, the estimand lies in it with probability 95%.</p>
+</div>
+<div id="rem-credible-vs-confidence" class="proof remark">
+<p><span class="proof-title"><em>Remark 12</em> (When Credible Intervals Are Confidence Intervals). </span></p>
 <ul>
-<li>Frequentist inference defines probability as frequency; Bayesian inference defines it as degree of belief.</li>
-<li>A Bayesian 95% <strong>credible interval</strong> means that, given the observed data, there is a 95% probability that the estimand lies in the interval. Partly because it requires specifying a prior, Bayesian inference is less commonly used.</li>
-<li>In <strong>low-dimensional</strong> parametric models with large samples, 95% credible intervals are also 95% confidence intervals: the data swamp reasonable priors.</li>
-<li>In <strong>high-dimensional</strong> or nonparametric models, a 95% credible interval may trap the estimand much less than 95% of the time: if the true parameter values are unlikely under the prior, the interval is pulled toward values the prior favors.</li>
+<li>In <strong>low-dimensional</strong> parametric models with large samples, 95% credible intervals are approximately 95% confidence intervals, because the data swamp any reasonable prior.</li>
+<li>In <strong>high-dimensional</strong> or nonparametric models, a 95% credible interval can cover the estimand far less often than 95% of the time. If the prior gives the true parameter values little weight, the interval is pulled toward values the prior favors.</li>
 </ul>
-</div>
-</div>
 </div>
 </section>
 <section class="slide level2">
@@ -621,23 +712,40 @@
 <p><strong>Technical Point 11.1: A Taxonomy of Commonly Used Models</strong></p>
 </div>
 <div class="callout-content">
-<p><strong>Conditional mean models</strong> (generalized linear models) have a linear predictor <span class="math inline">\(\sum_{i=0}^{p} \theta_i X_i\)</span> (with <span class="math inline">\(X_0 = 1\)</span>) and a <strong>link function</strong> <span class="math inline">\(g\{\cdot\}\)</span>:</p>
+<p>The linear models of this chapter belong to a larger family of conditional mean models (<a href="#/def-parametric-conditional-mean-model" class="quarto-xref">Definition&nbsp;1</a>). The boxes that follow define that family, give its common link functions, and describe two ways to relax its parametric form <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 161</a>)</span>.</p>
+</div>
+</div>
+</div>
+<div id="def-conditional-mean-model-link" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 14 (Conditional Mean Model with a Link Function)</strong></span> Let <span class="math inline">\(Y\)</span> be an outcome, <span class="math inline">\(X = (X_0, X_1, \ldots, X_p)\)</span> covariates with <span class="math inline">\(X_0 = 1\)</span>, and <span class="math inline">\(\theta = (\theta_0, \ldots, \theta_p)\)</span> unknown parameters. A <strong>conditional mean model with link function</strong> <span class="math inline">\(g\{\cdot\}\)</span>, a known invertible function, restricts <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|X\right]\mathclose{}}\)</span> through a linear predictor <span class="math inline">\(\sum_{i=0}^{p} \theta_i X_i\)</span>:</p>
 <p><span id="eqn-5db8169b" class="equation-anchor-auto"><span class="math display">\[g\{{\mathbb{E}\mathopen{}\left[Y|X\right]\mathclose{}}\} = \sum_{i=0}^{p} \theta_i X_i\]</span></span></p>
+</div>
+<div id="exm-link-functions" class="theorem example">
+<p><span class="theorem-title"><strong>Example 15 (Identity, Log, and Logit Links)</strong></span> In <a href="#/def-conditional-mean-model-link" class="quarto-xref">Definition&nbsp;14</a>:</p>
 <ul>
 <li><strong>Identity link</strong>: the linear models of this chapter</li>
-<li><strong>Log link</strong> (strictly positive outcomes, e.g., counts): <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|X\right]\mathclose{}} = {\operatorname{exp}\mathopen{}\left\{\sum_{i=0}^{p} \theta_i X_i\right\}\mathclose{}} &gt; 0\)</span></li>
+<li><strong>Log link</strong> (outcomes with a positive conditional mean, e.g., counts): <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|X\right]\mathclose{}} = {\operatorname{exp}\mathopen{}\left\{\sum_{i=0}^{p} \theta_i X_i\right\}\mathclose{}} &gt; 0\)</span></li>
 <li><strong>Logit link</strong> (dichotomous outcomes; logistic regression): <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|X\right]\mathclose{}} = {\operatorname{expit}\mathopen{}\left\{\sum_{i=0}^{p} \theta_i X_i\right\}\mathclose{}} \in (0, 1)\)</span></li>
 </ul>
-<p>For these canonical links, <span class="math inline">\(\theta\)</span> can be estimated by maximum likelihood under a normal, Poisson, or logistic working model, respectively; the estimates are consistent as long as the model for <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|X\right]\mathclose{}}\)</span> is correct. GEE models for repeated measures are another example <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 161</a>)</span>.</p>
-<p>A conditional mean model leaves the rest of the distribution of <span class="math inline">\(Y \mid X\)</span> and the distribution of <span class="math inline">\(X\)</span> unrestricted, so with continuous <span class="math inline">\(X\)</span> or <span class="math inline">\(Y\)</span> it is a <strong>semiparametric</strong> model for the joint distribution of <span class="math inline">\((X, Y)\)</span>.</p>
-<p>Relaxing the parametric form:</p>
-<ul>
-<li><strong>Kernel regression</strong> estimates <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|X = x\right]\mathclose{}}\)</span> by <span class="math inline">\(\sum_{i=1}^nw_h(x - X_i) Y_i \big/ \sum_{i=1}^nw_h(x - X_i)\)</span>, where the kernel <span class="math inline">\(w_h(z)\)</span> is positive, maximal at <span class="math inline">\(z = 0\)</span>, and decreases to 0 as <span class="math inline">\(|z|\)</span> grows, at a rate set by the <strong>bandwidth</strong> <span class="math inline">\(h\)</span></li>
-<li><strong>Generalized additive models</strong> replace <span class="math inline">\(\sum_i \theta_i X_i\)</span> by a sum of smooth functions <span class="math inline">\(\sum_i f_i(X_i)\)</span>, fitted by backfitting</li>
-</ul>
-<p>Kernel regression borrows information only from values of <span class="math inline">\(X\)</span> <strong>near</strong> <span class="math inline">\(x\)</span>, so it is “nonparametric” in a different sense from this chapter’s nonparametric estimators, which used only individuals with <span class="math inline">\(X\)</span> exactly equal to <span class="math inline">\(x\)</span>.</p>
 </div>
+<div id="rem-canonical-link-estimation" class="proof remark">
+<p><span class="proof-title"><em>Remark 13</em> (Estimation with Canonical Links). </span>The identity, log, and logit links of <a href="#/exm-link-functions" class="quarto-xref">Example&nbsp;15</a> are the <strong>canonical links</strong> of the normal, Poisson, and Bernoulli (logistic) distributions. With these links, <span class="math inline">\(\theta\)</span> can be estimated by maximum likelihood under the matching distribution, used only as a <strong>working model</strong>. With independent, identically distributed observations and standard regularity conditions, the estimates are consistent for <span class="math inline">\(\theta\)</span> as long as the model for <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|X\right]\mathclose{}}\)</span> is correct, even if <span class="math inline">\(Y \mid X\)</span> does not follow that distribution. GEE models for repeated measures are another example of a conditional mean model <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 161</a>)</span>.</p>
 </div>
+<div id="def-semiparametric-model" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 15 (Semiparametric Model)</strong></span> A model for a joint distribution is <strong>semiparametric</strong> if it describes some parts of the distribution with a finite number of parameters and leaves other parts unrestricted, where the unrestricted parts cannot be described by finitely many parameters.</p>
+</div>
+<div id="rem-conditional-mean-semiparametric" class="proof remark">
+<p><span class="proof-title"><em>Remark 14</em> (A Conditional Mean Model Is Semiparametric). </span>A conditional mean model with a link function (<a href="#/def-conditional-mean-model-link" class="quarto-xref">Definition&nbsp;14</a>) restricts only <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|X\right]\mathclose{}}\)</span>; it leaves the rest of the distribution of <span class="math inline">\(Y \mid X\)</span> and the distribution of <span class="math inline">\(X\)</span> unrestricted. If <span class="math inline">\(X\)</span> or <span class="math inline">\(Y\)</span> is continuous, those unrestricted parts cannot be described by finitely many parameters, so the model is semiparametric (<a href="#/def-semiparametric-model" class="quarto-xref">Definition&nbsp;15</a>) for the joint distribution of <span class="math inline">\((X, Y)\)</span>.</p>
+</div>
+<div id="def-kernel-regression" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 16 (Kernel Regression)</strong></span> Let <span class="math inline">\((X_i, Y_i)\)</span>, <span class="math inline">\(i = 1, \ldots, n\)</span>, be the data and <span class="math inline">\(x\)</span> a covariate value. Let <span class="math inline">\(w_h(z)\)</span> be a <strong>kernel</strong>: a positive function that is maximal at <span class="math inline">\(z = 0\)</span> and decreases to 0 as <span class="math inline">\(|z|\)</span> grows, at a rate set by the <strong>bandwidth</strong> <span class="math inline">\(h\)</span>. <strong>Kernel regression</strong> estimates <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|X = x\right]\mathclose{}}\)</span> by</p>
+<p><span id="eqn-94c33e91" class="equation-anchor-auto"><span class="math display">\[\sum_{i=1}^nw_h(x - X_i) Y_i \bigg/ \sum_{i=1}^nw_h(x - X_i).\]</span></span></p>
+</div>
+<div id="def-gam" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 17 (Generalized Additive Model)</strong></span> A <strong>generalized additive model</strong> replaces the linear predictor <span class="math inline">\(\sum_i \theta_i X_i\)</span> of <a href="#/def-conditional-mean-model-link" class="quarto-xref">Definition&nbsp;14</a> by a sum <span class="math inline">\(\sum_i f_i(X_i)\)</span> of unknown smooth (e.g., differentiable) functions <span class="math inline">\(f_i\)</span> of one covariate each. It can be fitted by <strong>backfitting</strong>: update each <span class="math inline">\(f_i\)</span> in turn by smoothing (e.g., by kernel regression) the part of the outcome the other terms leave unexplained, and repeat until the fit stops changing.</p>
+</div>
+<div id="rem-two-nonparametrics" class="proof remark">
+<p><span class="proof-title"><em>Remark 15</em> (Two Senses of Nonparametric). </span>Kernel regression (<a href="#/def-kernel-regression" class="quarto-xref">Definition&nbsp;16</a>) borrows information only from values of <span class="math inline">\(X\)</span> <strong>near</strong> <span class="math inline">\(x\)</span>, with “near” set by the bandwidth. So it is “nonparametric” in a different sense from <a href="#/def-nonparametric-estimator" class="quarto-xref">Definition&nbsp;7</a>, whose estimators used only individuals with <span class="math inline">\(X\)</span> exactly equal to <span class="math inline">\(x\)</span>.</p>
 </div>
 </section></section>
 <section>
@@ -649,7 +757,7 @@
 
 <ol type="1">
 <li><strong>Data cannot always speak for themselves</strong>: with sparse data, nonparametric (saturated) estimators of <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y|A = a\right]\mathclose{}}\)</span> can be imprecise or undefined.</li>
-<li><strong>Parametric models</strong> are a priori restrictions on the distribution of the data; they let us estimate otherwise inestimable quantities by borrowing information, but only correctly if the model is correctly specified.</li>
+<li><strong>Parametric models</strong> that are not saturated are a priori restrictions on the distribution of the data; they let us estimate otherwise inestimable quantities by borrowing information, but only correctly if the model is correctly specified.</li>
 <li><strong>Saturated models</strong> impose no restrictions; Part I’s methods were nonparametric estimators under saturated models.</li>
 <li><strong>Smoothing</strong>: fewer parameters, smoother fit, more borrowing of information.</li>
 <li><strong>Bias-variance trade-off</strong>: more flexible models protect against misspecification bias at the cost of variance.</li>
