@@ -136,8 +136,8 @@ When working on this repository in RStudio, the project is configured with:
 
 `.github/copilot-instructions.md` holds the conventions specific to this repository:
 setup, output formats, checks to run before committing, and how the notes are written.
-`AGENTS.md` points every agent at the lab's cross-project rules in
-[Morrison-Lab/ai-config](https://github.com/Morrison-Lab/ai-config) and at that file.
+`AGENTS.md` points every agent at that file
+and at the lab's [cross-project rules](https://github.com/Morrison-Lab/ai-config).
 
 ### Building and Checking the Package
 

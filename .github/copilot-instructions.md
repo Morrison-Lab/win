@@ -9,7 +9,8 @@ reading CI logs before diagnosing a failure, and the writing and coding style ru
 Prose follows [*Principles of Scientific Writing*](https://morrison-lab.github.io/psw/),
 and R code follows the [UCD-SERG lab manual](https://ucd-serg.github.io/lab-manual/)
 (tidyverse style).
-Follow those alongside this file; where they differ, the more specific rule here wins.
+Follow those alongside this file.
+Where they differ, the more specific rule here wins.
 
 ## What `win` is
 
@@ -153,8 +154,10 @@ See @def-consistency.
   (`check-duplicate-definitions.yml`).
   A real variant gets a `<!-- local-definition-ok: how it differs -->` marker.
 - Never nest a crossref div inside a callout.
-- `@` cross-references inside math do not resolve; cite them in the prose after the display.
-- Write `Algorithm [-@alg-x]` for "Algorithm 1"; a bare `@alg-x` renders "alg. 1".
+- `@` cross-references inside math do not resolve.
+  Cite them in the prose after the display.
+- Write `Algorithm [-@alg-x]` to get "Algorithm 1".
+  A bare `@alg-x` renders "alg. 1".
 
 ### Fine Points and Technical Points
 
@@ -181,7 +184,8 @@ A macro that is missing belongs in
 
 Cite with BibTeX keys from `references.bib` and page locators,
 e.g. `[@hernan2020causal, p. 8]`.
-Never invent a citation, URL or page number; check page numbers against the PDF.
+Never invent a citation, URL or page number.
+Check page numbers against the PDF.
 
 ### R code
 
