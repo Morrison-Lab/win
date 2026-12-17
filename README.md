@@ -17,7 +17,7 @@ To install this package from GitHub:
 install.packages("devtools")
 
 # Install the win package
-devtools::install_github("ucdavis/win")
+devtools::install_github("Morrison-Lab/win")
 ```
 
 The package uses `renv` for dependency management. After cloning the repository, restore dependencies with:
