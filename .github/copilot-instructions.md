@@ -157,7 +157,7 @@ See @def-consistency.
 - `@` cross-references inside math do not resolve.
   Cite them in the prose after the display.
 - Write `Algorithm [-@alg-x]` to get "Algorithm 1".
-  A bare `@alg-x` renders "alg. 1".
+  A bare `@alg-x` renders the abbreviation `alg.` before the number.
 
 ### Fine Points and Technical Points
 
