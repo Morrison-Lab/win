@@ -80,8 +80,10 @@ render only slides (`QUARTO_PROFILE=revealjs`, into `_slides/`) or only PDFs
 
 - Render what you changed, in every format, and check the output exists in `_site/`:
   `quarto render chapters/NN-name.qmd`.
-  After a change to `_quarto*.yml`, `_extensions/`, `styles.css`,
-  `references.bib` or the macros, run a full `quarto render`.
+  Run a full `quarto render` after a change to `_quarto*.yml`, `_extensions/`, `styles.css`,
+  `references.bib` or the macros,
+  and after renaming or removing a crossref id or heading anchor,
+  since other chapters may link to it.
   CI renders too, but it is the last check, not the first.
 - Render `--to docx` when you add or restructure divs or callouts:
   the DOCX build is the one that aborts on a crossref div nested in a callout.
