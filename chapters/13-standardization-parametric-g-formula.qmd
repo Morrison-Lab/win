@@ -196,6 +196,8 @@ outcome_fit <- lm(
   data = nhefs
 )
 predicted <- predict(outcome_fit, newdata = nhefs)
+# Least squares with an intercept: the mean prediction equals the mean outcome.
+stopifnot(isTRUE(all.equal(mean(predicted), mean(nhefs$wt82_71))))
 
 # The individual described below.
 example_person <- nhefs[nhefs$seqn == 24770, ]
@@ -337,6 +339,12 @@ boot_effects <- replicate(n_boot, {
 })
 boot_se <- sd(boot_effects)
 g_ci <- g_effect + c(-1, 1) * stats::qnorm(0.975) * boot_se
+
+# The interval from only the first 200 bootstrap samples, which the text
+# calls almost the same.
+n_boot_small <- 200
+g_ci_small <- g_effect + c(-1, 1) * stats::qnorm(0.975) * sd(boot_effects[seq_len(n_boot_small)])
+stopifnot(abs(g_ci_small - g_ci) < 0.15)
 ```
 :::
 
@@ -373,18 +381,18 @@ ipw_ci <- robust_ci(ipw_fit)
 ipw_effect <- ipw_ci[ipw_ci$term == "qsmk", ]
 # The text says the two methods give the same estimate to one decimal.
 stopifnot(fmt_num(ipw_effect$estimate) == fmt_num(g_effect))
+# The callout below says the two intervals differ, as the book's do.
+stopifnot(fmt_num(g_ci[1]) != fmt_num(ipw_effect$lower))
 ```
 
 ::: {.callout-warning title="Two Different Confidence Intervals"}
 The two intervals in the book belong to different methods.
-The bootstrap interval for the parametric g-formula is its own
-(here `r fmt_num(g_ci[1])` to `r fmt_num(g_ci[2])` kg;
-@hernan2020causal [Chapter 13, p. 179]).
-The other is for the IP weighted estimate with weights $SW^{A,C}$ in Chapter 12
-(here `r fmt_num(ipw_effect$lower)` to `r fmt_num(ipw_effect$upper)` kg;
-@hernan2020causal [Chapter 12, p. 174]).
-The summary in Section 13.5 states one interval for both methods together [@hernan2020causal, Chapter 13, p. 181];
-that interval matches the IP weighted one, not the g-formula's own.
+The book reports (2.6, 4.5) for the parametric g-formula, from the bootstrap [@hernan2020causal, Chapter 13, p. 179];
+the code here gives (`r fmt_num(g_ci[1])`, `r fmt_num(g_ci[2])`).
+It reports (2.5, 4.5) for the IP weighted estimate with weights $SW^{A,C}$ in Chapter 12 [@hernan2020causal, Chapter 12, p. 174];
+the code here gives (`r fmt_num(ipw_effect$lower)`, `r fmt_num(ipw_effect$upper)`).
+The summary in Section 13.5 states one interval, (2.5, 4.5), for both methods together [@hernan2020causal, Chapter 13, p. 181];
+that is the IP weighted interval, not the g-formula's own.
 :::
 :::
 
@@ -393,7 +401,9 @@ The **nonparametric bootstrap** estimates standard errors when analytic or large
 
 1. Draw a sample of size `r nrow(nhefs_all)` **with replacement** from the `r nrow(nhefs_all)` individuals (a bootstrap sample).
 2. Compute the effect estimate in the bootstrap sample with the same method (here, standardization).
-3. Repeat many times (the book, and the code here, use `r n_boot`).
+3. Repeat many times.
+   The book uses 1000 bootstrap samples [@hernan2020causal, Technical Point 13.1, p. 180];
+   the code here uses `r n_boot`.
 4. The standard deviation of the bootstrap estimates estimates the standard error;
    the 95% CI is the estimate $\pm 1.96 \times$ that standard error.
 
@@ -401,8 +411,11 @@ The **nonparametric bootstrap** estimates standard errors when analytic or large
 
 - When an estimator's limiting distribution is normal, Wald intervals with bootstrap standard errors are calibrated in large samples.
   For IP weighted MSM estimates, the bootstrap interval is calibrated, whereas the robust ("sandwich") variance from Chapter 12 often gives a conservative, wider interval.
-- Published analyses often use 200-500 bootstrap samples to save computation;
-  in this example that would have given an almost identical interval, but not necessarily in general.
+- Published analyses often use 200-500 bootstrap samples to save computation.
+  Here, the first `r n_boot_small` of the `r n_boot` bootstrap samples alone give
+  (`r fmt_num(g_ci_small[1])`, `r fmt_num(g_ci_small[2])`),
+  almost the same interval,
+  but that need not hold in general [@hernan2020causal, Technical Point 13.1, p. 180].
   The "bag of little bootstraps" (Kleiner et al. 2014) is a scalable alternative.
 - Wasserman (2004) introduces the theory behind the bootstrap.
 :::
