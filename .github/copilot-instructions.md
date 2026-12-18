@@ -194,6 +194,12 @@ Check page numbers against the PDF.
 Set a seed for anything random, use ggplot2 for figures,
 and size figures so they also work on slides and in print.
 
+Code that more than one chapter needs belongs in the package (`R/`, with tests in `tests/testthat/`),
+not in a chapter's setup chunk.
+A chapter loads it with `pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)`.
+Draw every causal diagram with `draw_dag()` (`R/draw_dag.R`),
+which marks conditioned nodes as squares and unmeasured nodes in gray.
+
 ## CI
 
 Every workflow except `lint-changed-files.yaml`, `check-spelling.yaml`,

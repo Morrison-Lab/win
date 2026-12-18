@@ -9,4 +9,5 @@
 #' @name win-package
 #' @aliases win
 #' @keywords internal
+#' @importFrom rlang .data
 "_PACKAGE"
