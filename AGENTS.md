@@ -9,4 +9,15 @@ the ai-config plugin), read
 before starting work, and follow it alongside this file.
 This file's own instructions add to those rules, and win only where they are
 more specific.
+
+Also follow [*Principles of Scientific Computing*](https://morrison-lab.github.io/psc/)
+(source: <https://github.com/Morrison-Lab/psc>) for code and, for prose,
+[*Principles of Scientific Writing*](https://morrison-lab.github.io/psw/)
+(source: <https://github.com/Morrison-Lab/psw>).
 <!-- ai-config:end -->
+
+## `win`'s own conventions
+
+Read [.github/copilot-instructions.md](.github/copilot-instructions.md)
+before working here: it holds what is specific to `win`
+(setup, output formats, checks to run before committing, and how the notes are written).
