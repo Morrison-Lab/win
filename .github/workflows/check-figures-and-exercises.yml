@@ -1,0 +1,63 @@
+# Report-mode checks for the figures and exercises that #143 adds
+# (Morrison-Lab/win#158). Each callee is diff-scoped: it reports only on lines a
+# pull request adds, as annotations, and with `fail: false` it never fails the
+# run. Switch a job to blocking (drop `fail: false`) once the figure and exercise
+# pull requests have run under it cleanly.
+name: Check figures and exercises
+
+on:
+  pull_request:
+    paths:
+      - '**.qmd'
+      - '.github/workflows/check-figures-and-exercises.yml'
+  workflow_dispatch:
+
+jobs:
+  exm-figures:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-exm-figures.yml@v3
+    with:
+      fail: false
+      # `**`, not `*`: gha's matcher stops a single `*` at a `/`.
+      paths-ignore: '_extensions/**,latex-macros/**'
+
+  visualization-figures:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-visualization-figures.yml@v3
+    with:
+      fail: false
+      paths-ignore: '_extensions/**,latex-macros/**'
+
+  figure-alt-text:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-figure-alt-text.yml@v3
+    with:
+      fail: false
+      paths-ignore: '_extensions/**,latex-macros/**'
+
+  exercise-ends-with-task:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-exercise-ends-with-task.yml@v3
+    with:
+      fail: false
+      paths-ignore: '_extensions/**,latex-macros/**'
+
+  exercise-question-paragraph:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-exercise-question-paragraph.yml@v3
+    with:
+      fail: false
+      paths-ignore: '_extensions/**,latex-macros/**'
+
+  multipart-exercises:
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/check-multipart-exercises.yml@v3
+    with:
+      fail: false
+      paths-ignore: '_extensions/**,latex-macros/**'
