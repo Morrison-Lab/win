@@ -267,7 +267,9 @@ win/
 │   │   ├── check-new-line-breaks.yml # Semantic-line-break check on added lines
 │   │   ├── check-spelling.yaml # Spell checking
 │   │   ├── lint-changed-files.yaml # R code linting (uses .lintr.R)
-│   │   ├── preview.yml         # PR preview deployment
+│   │   ├── preview.yml         # PR preview build (Morrison-Lab/gha reusable workflow)
+│   │   ├── preview-deploy.yml  # PR preview deploy to gh-pages (Morrison-Lab/gha)
+│   │   ├── cleanup-pr-previews.yml # Weekly removal of stale previews (Morrison-Lab/gha)
 │   │   └── quarto-publish.yml  # GitHub Pages publishing (Morrison-Lab/gha reusable workflow)
 │   └── copilot-instructions.md # This file
 ├── chapters/
@@ -573,18 +575,24 @@ See [Quarto Theorems and Proofs documentation](https://quarto.org/docs/authoring
 
 The repository uses GitHub Actions for continuous integration:
 
-1. **quarto-publish.yml**: Builds and publishes the Quarto website to GitHub Pages (via the d-morrison/gha reusable workflow)
+1. **quarto-publish.yml**: Builds and publishes the Quarto website to GitHub Pages (via the Morrison-Lab/gha reusable workflow)
    - Runs on push to main branch
    - Renders with Quarto (Quarto actions handle setup), then deploys
      `_site/` to the `gh-pages` branch with
      JamesIves/github-pages-deploy-action, preserving the `pr-preview/`
      subtree
    - Installs TinyTeX for PDF rendering
-2. **preview.yml**: Generates preview of the website for pull requests
-   - Uses PR preview action to deploy to separate preview URL
-   - Allows reviewers to see rendered changes
-   - Watches `_quarto-*.yml` files for configuration changes
-   - Outputs to `_site/` directory
+2. **preview.yml** and **preview-deploy.yml**: PR previews through the
+   Morrison-Lab/gha reusable workflows
+   - `preview.yml` builds the site read-only; its `build-deploy` job is the
+     required check and passes when the build passed or the PR touches no
+     site files
+   - `preview-deploy.yml` publishes the build to `gh-pages` under
+     `pr-preview/pr-<N>/` and posts the preview link
+   - The preview marks chapters that differ from the published site (home
+     page banner, highlighted text, Word files with tracked changes); the
+     `no-preview-highlights` label turns the text highlighting off, and
+     `preview:pdf` / `preview:revealjs` / `preview:docx` labels add formats
 3. **lint-changed-files.yaml**: Runs lintr on changed R files in pull requests
 4. **check-spelling.yaml**: Checks spelling across the repository
 
