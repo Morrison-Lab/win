@@ -27,7 +27,7 @@
 `win` is both an R package and a Quarto website containing lecture notes based on Hernán MA and Robins JM's "Causal Inference: What If?" textbook. 
 
 **Dual Nature:**
-- **R Package**: Installable via `devtools::install_github("ucdavis/win")` with proper DESCRIPTION, NAMESPACE, and R package structure
+- **R Package**: Installable via `devtools::install_github("Morrison-Lab/win")` with proper DESCRIPTION, NAMESPACE, and R package structure
 - **Quarto Website**: Demonstrates Quarto's multi-format capabilities, rendering each chapter as HTML pages, RevealJS slides, and PDF handouts from the same source files
 
 The R package structure coexists with the Quarto website through careful use of `.Rbuildignore` to exclude website-specific files from package builds.
@@ -594,16 +594,16 @@ All workflows run on relevant triggers (push to main, pull requests, etc.).
 
 #### `MACROS_REPO_PAT_WIN`
 
-The repository has a PAT (Personal Access Token) secret named **`MACROS_REPO_PAT_WIN`** that grants write access to the [`d-morrison/macros`](https://github.com/d-morrison/macros) repository, which is the upstream of the `latex-macros` git submodule (path `latex-macros/`).
+The repository has a PAT (Personal Access Token) secret named **`MACROS_REPO_PAT_WIN`** that grants write access to the [`Morrison-Lab/macros`](https://github.com/Morrison-Lab/macros) repository, which is the upstream of the `latex-macros` git submodule (path `latex-macros/`).
 
 **Permitted uses:**
 
-- Push commits to a branch in `d-morrison/macros`
-- Open pull requests against `d-morrison/macros`
+- Push commits to a branch in `Morrison-Lab/macros`
+- Open pull requests against `Morrison-Lab/macros`
 
 **Restrictions:**
 
-- **Do NOT merge pull requests into the `main` branch** of `d-morrison/macros` using this token.
+- **Do NOT merge pull requests into the `main` branch** of `Morrison-Lab/macros` using this token.
   Merging is a human decision and must be done by a repository maintainer.
 
 **How to use in a GitHub Actions workflow:**
@@ -614,7 +614,7 @@ The repository has a PAT (Personal Access Token) secret named **`MACROS_REPO_PAT
     MACROS_REPO_PAT: ${{ secrets.MACROS_REPO_PAT_WIN }}
   run: |
     git -C latex-macros remote set-url origin \
-      https://x-access-token:${MACROS_REPO_PAT}@github.com/d-morrison/macros.git
+      https://x-access-token:${MACROS_REPO_PAT}@github.com/Morrison-Lab/macros.git
     git -C latex-macros push origin HEAD:<branch-name>
 ```
 
@@ -624,7 +624,7 @@ Set the environment variable `MACROS_REPO_PAT` to the token value, then use it a
 
 ```bash
 git -C latex-macros remote set-url origin \
-  https://x-access-token:${MACROS_REPO_PAT}@github.com/d-morrison/macros.git
+  https://x-access-token:${MACROS_REPO_PAT}@github.com/Morrison-Lab/macros.git
 git -C latex-macros push origin HEAD:<branch-name>
 ```
 
@@ -1006,7 +1006,7 @@ options(
 
 ## Getting Help
 
-- Project GitHub: https://github.com/ucdavis/win
+- Project GitHub: https://github.com/Morrison-Lab/win
 - Original Textbook: Hernán MA, Robins JM. "Causal Inference: What If." Boca Raton: Chapman & Hall/CRC, 2020. (https://www.hsph.harvard.edu/miguel-hernan/causal-inference-book/)
 - Quarto Documentation: https://quarto.org/docs/guide/
 - Quarto Multi-format Discussion: https://github.com/orgs/quarto-dev/discussions/1751
