@@ -197,6 +197,11 @@ and size figures so they also work on slides and in print.
 Code that more than one chapter needs belongs in the package (`R/`, with tests in `tests/testthat/`),
 not in a chapter's setup chunk.
 A chapter loads it with `pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)`.
+Part II's analyses read the NHEFS data with `nhefs_data()`
+(from the CRAN package causaldata, never a committed copy),
+and every number in the prose comes from inline R (`fmt_num()`), never typed by hand.
+Put the analysis code in a `.notes` div, folded (`code-fold: true` with a `code-summary`),
+so it stays off the slides.
 Draw every causal diagram with `draw_dag()` (`R/draw_dag.R`),
 which marks conditioned nodes as squares and unmeasured nodes in gray.
 `freeze: auto` re-runs a chapter only when its own source changes,
