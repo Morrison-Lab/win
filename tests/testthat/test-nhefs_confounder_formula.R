@@ -10,4 +10,9 @@ test_that("nhefs_confounder_formula lists the nine confounders", {
       "age", "smokeintensity", "smokeyrs", "wt71"
     )
   )
+  # Quadratic terms for the four continuous confounders.
+  expect_true(all(
+    c("I(age^2)", "I(smokeintensity^2)", "I(smokeyrs^2)", "I(wt71^2)") %in% rhs
+  ))
+  expect_length(rhs, 14)
 })

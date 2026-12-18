@@ -9,6 +9,7 @@
 #' @param contrasts Optional matrix with one row per linear combination of
 #'   the coefficients to estimate (columns in the order of `coef(fit)`);
 #'   by default each coefficient is reported.
+#'   Rows without names are reported as `contrast1`, `contrast2`, and so on.
 #' @param level Confidence level.
 #' @param transform Function applied to the estimate and the limits, for
 #'   example [exp()] for an odds ratio.
@@ -27,6 +28,9 @@ robust_ci <- function(fit, contrasts = NULL, level = 0.95, transform = identity)
     rownames(contrasts) <- names(beta)
   }
   stopifnot(ncol(contrasts) == length(beta))
+  if (is.null(rownames(contrasts))) {
+    rownames(contrasts) <- paste0("contrast", seq_len(nrow(contrasts)))
+  }
   vcov_robust <- sandwich::vcovHC(fit, type = "HC0")
   estimate <- drop(contrasts %*% beta)
   se <- sqrt(diag(contrasts %*% vcov_robust %*% t(contrasts)))

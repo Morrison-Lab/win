@@ -20,6 +20,10 @@ test_that("ip_weights rejects impossible input", {
   expect_error(ip_weights(c(2, 0), c(0.5, 0.5)), "treatment")
   expect_error(ip_weights(c(1, 0), c(1, 0.5)), "p_denominator")
   expect_error(ip_weights(c(1, 0), 0.5), "length")
+  expect_error(
+    ip_weights(c(1, 0, 1), c(0.5, 0.5, 0.5), p_numerator = c(0.2, 0.4)),
+    "p_numerator"
+  )
 })
 
 test_that("nonstabilized weights average about 2 for a binary treatment", {

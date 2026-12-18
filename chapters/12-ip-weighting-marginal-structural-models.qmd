@@ -20,6 +20,8 @@ format:
 # nhefs_data(), ip_weights(), robust_ci() and the other helpers live in R/.
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 nhefs <- nhefs_data()
+# Everyone with both visits, including those whose 1982 weight is unknown.
+nhefs_all <- nhefs_data(uncensored = FALSE)
 ```
 
 This chapter uses **inverse probability (IP) weighting** to estimate the average causal effect of smoking cessation on weight gain from the observational NHEFS data.
@@ -55,7 +57,8 @@ Part II is organized around one question: on average, how much does quitting smo
 ::: {#exm-nhefs-question}
 ## NHEFS: Does Quitting Smoking Cause Weight Gain?
 
-**Population**: `r nrow(nhefs)` cigarette smokers aged 25-74 years who had an NHEFS baseline visit (1971-75) and a follow-up visit about 10 years later (1982).
+**Population**: `r nrow(nhefs_all)` smokers, between 25 and 74 years old at their NHEFS baseline visit (1971-75), who were seen again about 10 years later (1982);
+the analyses below use the `r nrow(nhefs)` of them whose 1982 weight is known.
 
 **Treatment**: $A = 1$ if the individual reported quitting smoking before the follow-up visit, $A = 0$ otherwise.
 
@@ -79,6 +82,14 @@ $$\E{Y^{a=1}} - \E{Y^{a=0}}$$
 mean_by_quit <- tapply(nhefs$wt82_71, nhefs$qsmk, mean)
 unadjusted_fit <- lm(wt82_71 ~ qsmk, data = nhefs)
 unadjusted_ci <- confint(unadjusted_fit)["qsmk", ]
+
+# Age as a confounder: quitters were older, and in each group older people
+# gained less weight.
+age_gap <- mean(nhefs$age[nhefs$qsmk == 1]) - mean(nhefs$age[nhefs$qsmk == 0])
+age_slopes <- sapply(split(nhefs, nhefs$qsmk), function(d) {
+  coef(lm(wt82_71 ~ age, data = d))[["age"]]
+})
+stopifnot(age_gap > 0, age_slopes < 0)
 ```
 :::
 
@@ -95,13 +106,15 @@ Most people gained weight, but quitters gained more on average:
 The associational difference $\E{Y \mid A = 1} - \E{Y \mid A = 0}$ need not equal the causal difference if quitters and non-quitters differ in characteristics that affect weight gain.
 
 ::: {.notes}
-**Age as an example**: quitters were on average `r fmt_num(mean(nhefs$age[nhefs$qsmk == 1]) - mean(nhefs$age[nhefs$qsmk == 0]))` years older than non-quitters, and older people gained less weight than younger people whether or not they quit.
+**Age as an example**: quitters were on average `r fmt_num(age_gap)` years older than non-quitters, and older people gained less weight than younger people whether or not they quit.
 Age is therefore a (surrogate) confounder, and the unadjusted estimate of `r fmt_num(coef(unadjusted_fit)[["qsmk"]])` kg might underestimate the causal effect [@hernan2020causal, Chapter 12, pp. 163-164].
 :::
 
 ---
 
 ### Baseline Characteristics (Table 12.1)
+
+@tbl-nhefs-baseline compares quitters and non-quitters at baseline.
 
 ```{r}
 #| label: tbl-nhefs-baseline
@@ -336,9 +349,9 @@ By @prp-pseudo-population, $\E{W^A} = k$, so for a dichotomous treatment the exp
 In Section 2.4, $\Pr[A = 1 \mid L]$ was estimated nonparametrically, by the proportion treated within each stratum of $L$.
 That is impossible here:
 
-- Even recoding all 9 confounders except age to at most 6 categories each gives a tree with over 2 million branches.
+- Even recoding all 9 confounders except age to at most 6 categories each gives a tree with over 2 million branches [@hernan2020causal, Chapter 12, p. 165].
 - With the actual ranges of smoking intensity, duration, and weight, there are many millions of strata.
-- 1566 individuals cannot yield meaningful stratum-specific estimates across millions of strata.
+- `r nrow(nhefs)` individuals cannot yield meaningful stratum-specific estimates across millions of strata.
 
 This is the curse of dimensionality introduced in Chapter 10, so we resort to a model.
 :::
@@ -363,7 +376,7 @@ This is the curse of dimensionality introduced in Chapter 10, so we resort to a 
 
 ::: {.notes}
 **What the model assumes**: on the logit scale, the relation between each continuous covariate and the probability of quitting is a parabola, and each covariate contributes to the logit independently of the others.
-Under these parametric restrictions, we get an estimate $\hPr{A = 1 \mid L}$ for every combination of $L$ values, and hence for each of the 1566 individuals [@hernan2020causal, Chapter 12, p. 165].
+Under these parametric restrictions, we get an estimate $\hPr{A = 1 \mid L}$ for every combination of $L$ values, and hence for each of the `r nrow(nhefs)` individuals [@hernan2020causal, Chapter 12, p. 165].
 :::
 
 ---
@@ -395,7 +408,7 @@ If there is no confounding in the pseudo-population (@def-pseudo-population) and
 #| label: nhefs-ipw
 #| code-fold: true
 #| code-summary: "R code: nonstabilized IP weighting"
-# Treatment model (@alg-estimate-ip-weights): logistic regression of
+# Treatment model (step 1 of the algorithm above): logistic regression of
 # quitting on the nine confounders, with quadratic terms for the
 # continuous ones.
 treatment_model <- glm(
@@ -610,6 +623,16 @@ sw_effect <- sw_ci[sw_ci$term == "qsmk", ]
 # Fine Point 12.2 below: a stratum with no quitters.
 white_women_66 <- subset(nhefs, sex == 1 & race == 0 & age == 66)
 stopifnot(nrow(white_women_66) > 0, sum(white_women_66$qsmk) == 0)
+# The example of random zeros: no quitters among white women aged 66 or
+# 67, but some among those aged 65 and 69.
+quitters_by_age <- with(
+  subset(nhefs, sex == 1 & race == 0),
+  tapply(qsmk, factor(age, levels = c(65, 66, 67, 69)), sum)
+)
+stopifnot(
+  quitters_by_age[c("66", "67")] == 0,
+  quitters_by_age[c("65", "69")] > 0
+)
 ```
 :::
 
@@ -702,10 +725,12 @@ So Sections 12.2-12.3 were already estimating $\beta_1$ of a marginal structural
 3. $\theta_1$ then has the same causal interpretation as $\beta_1$, so a consistent estimator $\hth_1$ is a consistent estimator of $\beta_1 = \E{Y^{a=1}} - \E{Y^{a=0}}$.
 :::
 
+@lst-msm-wls carries out these steps in R with the stabilized weights of Section 12.3.
+
 ```{r}
 #| label: lst-msm-wls
 #| lst-label: lst-msm-wls
-#| lst-cap: "Fitting the marginal structural model of @alg-fit-msm-ipw by IP weighted least squares, with robust (sandwich) confidence intervals."
+#| lst-cap: "Fitting the marginal structural model of Algorithm [-@alg-fit-msm-ipw] by IP weighted least squares, with robust (sandwich) confidence intervals."
 #| eval: false
 msm_fit <- lm(wt82_71 ~ qsmk, data = nhefs, weights = sw_a)
 robust_ci(msm_fit)
@@ -781,6 +806,9 @@ dose_fit <- lm(
   weights = sw_dose
 )
 dose_beta <- coef(dose_fit)
+# How far the estimate of E[Y^{a=20}] moves if the coefficients are first
+# rounded to 3 decimal places.
+rounding_shift <- sum((round(dose_beta, 3) - dose_beta) * c(1, 20, 20^2))
 dose_ci <- robust_ci(
   dose_fit,
   contrasts = rbind(
@@ -837,7 +865,7 @@ Compute these quantities from the unrounded coefficients.
 $\hb_2$ is multiplied by $20^2 = 400$,
 so plugging in the coefficients rounded to 3 decimal places,
 as the book prints them,
-moves $\hb_0 + 20\hb_1 + 400\hb_2$ by about 0.1 kg [@hernan2020causal, Chapter 12, p. 171].
+moves $\hb_0 + 20\hb_1 + 400\hb_2$ by `r fmt_num(abs(rounding_shift), 2)` kg [@hernan2020causal, Chapter 12, p. 171].
 :::
 :::
 
@@ -962,7 +990,8 @@ product_term <- sex_ci[sex_ci$term == "qsmk:sex1", ]
 ## NHEFS: Does the Effect of Quitting Vary by Sex?
 
 Let $V$ = sex (0: male, 1: female).
-The 95% confidence interval for $\hth_2$ (the product-term coefficient) was $(`r fmt_num(product_term$lower)`, `r fmt_num(product_term$upper)`)$: no strong evidence of additive effect modification by sex.
+The 95% confidence interval for $\hth_2$ (the product-term coefficient) was $(`r fmt_num(product_term$lower)`, `r fmt_num(product_term$upper)`)$:
+`r if (product_term$lower < 0 && product_term$upper > 0) "it includes 0, so the data give no strong evidence of" else "it excludes 0, which suggests"` additive effect modification by sex.
 :::
 
 ---
@@ -1001,7 +1030,7 @@ With marginal structural models the two tasks use distinct tools: IP weighting f
 ---
 
 The analysis so far used the `r nrow(nhefs)` individuals with a 1982 weight measurement.
-Another 63 eligible individuals were excluded because their 1982 weight was unknown.
+Another `r sum(nhefs_all$cens)` eligible individuals were excluded because their 1982 weight was unknown.
 
 ::: {#def-censoring-indicator}
 ## Censoring Indicator
@@ -1023,7 +1052,6 @@ among individuals with $C = 0$.
 #| code-fold: true
 #| code-summary: "R code: who was censored"
 # All 1,629 smokers, including the 63 whose 1982 weight is missing.
-nhefs_all <- nhefs_data(uncensored = FALSE)
 censored_by_quit <- tapply(nhefs_all$cens, nhefs_all$qsmk, mean)
 weight_by_censoring <- tapply(nhefs_all$wt71, nhefs_all$cens, mean)
 ```
@@ -1111,7 +1139,7 @@ $$SW^{A,C} \eqdef SW^A \times SW^C$$
 
 | | Nonstabilized $W^C = 1/\Pr[C = 0 \mid L, A]$ | Stabilized $SW^C = \Pr[C = 0 \mid A] / \Pr[C = 0 \mid L, A]$ |
 |---|---|---|
-| Pseudo-population size | original population **before** censoring (about $1566 + 63 = 1629$) | original population **after** censoring (about 1566) |
+| Pseudo-population size | original population **before** censoring (about $`r nrow(nhefs)` + `r sum(nhefs_all$cens)` = `r nrow(nhefs_all)`$) | original population **after** censoring (about `r nrow(nhefs)`) |
 | Arrows removed | from both $L$ and $A$ into $C$ | from $L$ into $C$ |
 | Result | no selection, hence no selection bias | selection at random with respect to $L$: selection but no selection bias |
 
@@ -1149,6 +1177,8 @@ sw_ac <- (sw_a_all * sw_c)[kept]
 ac_fit <- lm(wt82_71 ~ qsmk, data = nhefs_all[kept, ], weights = sw_ac)
 ac_ci <- robust_ci(ac_fit)
 ac_effect <- ac_ci[ac_ci$term == "qsmk", ]
+# The text below calls the two estimates almost the same.
+stopifnot(abs(ac_effect$estimate - sw_effect$estimate) < 0.2)
 ```
 :::
 

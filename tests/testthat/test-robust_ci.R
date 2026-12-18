@@ -17,3 +17,9 @@ test_that("robust_ci estimates linear combinations and transforms", {
   expect_equal(ci$estimate, unname(sum(coef(fit) * c(1, 3))))
   expect_equal(robust_ci(fit, transform = exp)$estimate, unname(exp(coef(fit))))
 })
+
+test_that("robust_ci names unnamed contrasts", {
+  fit <- lm(mpg ~ wt, data = mtcars)
+  ci <- robust_ci(fit, contrasts = rbind(c(1, 3), c(0, 1)))
+  expect_equal(ci$term, c("contrast1", "contrast2"))
+})
