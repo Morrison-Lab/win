@@ -12,6 +12,13 @@ format:
 
 {{< include ../latex-macros/macros.qmd >}}
 
+```{r}
+#| label: setup
+#| include: false
+# draw_dag() is the win package's shared helper (R/draw_dag.R).
+pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
+```
+
 ::: {#exm-looking-up-misrecorded}
 ## Looking Up at the Sky, with a Careless Recorder
 
@@ -73,7 +80,20 @@ The psychological literature sometimes calls $A$ the "construct" and $A^*$ the "
 the challenge is to make inferences about the unobserved construct using the observed measure.
 :::
 
-The causal diagram in Figure 9.1 has
+```{r}
+#| label: fig-dag-9-1
+#| fig-cap: "Book Figure 9.1: the measured treatment $A^*$ depends on the true treatment $A$ and on other factors $U_A$."
+#| fig-alt: "Causal diagram with nodes U_A, A*, A and Y, drawn as UA, A*, A and Y. Arrows run from A to A*, from U_A to A* and from A to Y. U_A is gray because it is unmeasured."
+draw_dag(
+  'dag {
+    UA [pos="0,2"]; "A*" [pos="0,1"]; A [pos="0,0"]; Y [pos="2,0"]
+    UA -> "A*"; A -> "A*"; A -> Y
+  }',
+  unmeasured = "UA"
+)
+```
+
+The causal diagram in @fig-dag-9-1 has
 
 - $A \rightarrow Y$ (no confounding or selection bias, for simplicity),
 - $A \rightarrow A^*$ (the true treatment affects its measurement),
@@ -84,7 +104,7 @@ The factors in $U_A$ determine the magnitude and direction of the measurement er
 ::: {#rem-drawing-u-a}
 ## Why Draw the Error Node
 
-In Figure 9.1, the node $U_A$ is not needed for reading off independencies:
+In @fig-dag-9-1, the node $U_A$ is not needed for reading off independencies:
 it is not a common cause of two other nodes,
 and nothing is conditioned on it.
 The book draws it anyway, so that the sources of measurement error are visible
@@ -95,13 +115,26 @@ and the diagram can be compared directly with the ones that come next [@hernan20
 
 ---
 
-Figure 9.2 adds the measured outcome $Y^*$, with $Y \rightarrow Y^*$ and $U_Y \rightarrow Y^*$.
+```{r}
+#| label: fig-dag-9-2
+#| fig-cap: "Book Figure 9.2: treatment and outcome are both measured with error, and the two errors are independent and nondifferential."
+#| fig-alt: "Causal diagram with nodes U_A, U_Y, A*, Y*, A and Y. Arrows run from A to A*, from U_A to A*, from A to Y, from Y to Y* and from U_Y to Y*. U_A and U_Y are gray because they are unmeasured."
+draw_dag(
+  'dag {
+    UA [pos="0,2"]; UY [pos="2,2"]; "A*" [pos="0,1"]; "Y*" [pos="2,1"]; A [pos="0,0"]; Y [pos="2,0"]
+    UA -> "A*"; A -> "A*"; A -> Y; UY -> "Y*"; Y -> "Y*"
+  }',
+  unmeasured = c("UA", "UY")
+)
+```
+
+@fig-dag-9-2 adds the measured outcome $Y^*$, with $Y \rightarrow Y^*$ and $U_Y \rightarrow Y^*$.
 
 ::: {#prp-true-association-causal}
-## With Perfect Data, Association Is Causation in Figure 9.2
+## With Perfect Data, Association Is Causation in Book Figure 9.2
 
 Let $A$ and $Y$ be binary,
-and suppose Figure 9.2 is the causal DAG,
+and suppose @fig-dag-9-2 is the causal DAG,
 so that $A$ has no parents and no backdoor path to $Y$.
 Assume consistency and $0 < \Pr[A = 1] < 1$.
 Then the associational risk ratio of the **true** variables equals the causal risk ratio:
@@ -145,9 +178,9 @@ differs from the causal risk ratio $\Pr[Y^{a=1} = 1] / \Pr[Y^{a=0} = 1]$.
 :::
 
 ::: {#exm-measurement-bias-figure-9-2}
-## Measurement Bias in Figure 9.2
+## Measurement Bias in Book Figure 9.2
 
-In Figure 9.2, @prp-true-association-causal says the risk ratio of $A$ and $Y$ is causal.
+In @fig-dag-9-2, @prp-true-association-causal says the risk ratio of $A$ and $Y$ is causal.
 If the analysis can only use the recorded drug use $A^*$ of @exm-drug-records and a recorded diagnosis $Y^*$,
 the risk ratio of $A^*$ and $Y^*$ is not guaranteed to match it,
 and any gap between the two is measurement bias (@def-measurement-bias).
@@ -218,6 +251,45 @@ but there is **no single structure** for measurement error.
 The book classifies it by two properties, independence and nondifferentiality,
 read off the causal diagram through the error nodes.
 
+```{r}
+#| label: fig-dag-9-3
+#| fig-cap: "Book Figure 9.3: Book Figure 9.2 with a common cause $U_{AY}$ of both error nodes: dependent, nondifferential errors."
+#| fig-alt: "Causal diagram with nodes U_AY, U_A, U_Y, A*, Y*, A and Y. Arrows run from A to A*, from U_A to A*, from A to Y, from Y to Y* and from U_Y to Y*, from U_AY to U_A and from U_AY to U_Y. U_AY, U_A and U_Y are gray because they are unmeasured."
+draw_dag(
+  'dag {
+    UAY [pos="1,3"]; UA [pos="0,2"]; UY [pos="2,2"]; "A*" [pos="0,1"]; "Y*" [pos="2,1"]; A [pos="0,0"]; Y [pos="2,0"]
+    UA -> "A*"; A -> "A*"; A -> Y; UY -> "Y*"; Y -> "Y*"; UAY -> UA; UAY -> UY
+  }',
+  unmeasured = c("UAY", "UA", "UY")
+)
+```
+
+```{r}
+#| label: fig-dag-9-4
+#| fig-cap: "Book Figure 9.4: Book Figure 9.2 with an arrow from the true outcome $Y$ into $U_A$: independent errors, differential for treatment."
+#| fig-alt: "Causal diagram with nodes U_A, U_Y, A*, Y*, A and Y. Arrows run from A to A*, from U_A to A*, from A to Y, from Y to Y* and from U_Y to Y* and from Y to U_A. U_A and U_Y are gray because they are unmeasured."
+draw_dag(
+  'dag {
+    UA [pos="0,2"]; UY [pos="2,2"]; "A*" [pos="0,1"]; "Y*" [pos="2,1"]; A [pos="0,0"]; Y [pos="2,0"]
+    UA -> "A*"; A -> "A*"; A -> Y; UY -> "Y*"; Y -> "Y*"; Y -> UA
+  }',
+  unmeasured = c("UA", "UY")
+)
+```
+
+```{r}
+#| label: fig-dag-9-5
+#| fig-cap: "Book Figure 9.5: Book Figure 9.2 with an arrow from the true treatment $A$ into $U_Y$: independent errors, differential for the outcome."
+#| fig-alt: "Causal diagram with nodes U_A, U_Y, A*, Y*, A and Y. Arrows run from A to A*, from U_A to A*, from A to Y, from Y to Y* and from U_Y to Y* and from A to U_Y. U_A and U_Y are gray because they are unmeasured."
+draw_dag(
+  'dag {
+    UA [pos="0,2"]; UY [pos="2,2"]; "A*" [pos="0,1"]; "Y*" [pos="2,1"]; A [pos="0,0"]; Y [pos="2,0"]
+    UA -> "A*"; A -> "A*"; A -> Y; UY -> "Y*"; Y -> "Y*"; A -> UY
+  }',
+  unmeasured = c("UA", "UY")
+)
+```
+
 ::: {#def-error-structure-graphical}
 ## Graphical Classification of Measurement Error
 
@@ -225,11 +297,13 @@ Consider a causal diagram with a treatment $A$, an outcome $Y$, and their measur
 Let $U_A$ and $U_Y$ be the nodes standing for the factors, other than $A$ and $Y$, that determine $A^*$ and $Y^*$.
 The measurement errors are
 
-- **independent** if $U_A$ and $U_Y$ are d-separated, as in Figure 9.2,
-  and **dependent** if they are not, for example when a common factor $U_{AY}$ affects both (Figure 9.3);
-- **nondifferential** if $U_A$ is d-separated from the true $Y$ and $U_Y$ is d-separated from the true $A$ (Figures 9.2 and 9.3),
-  and **differential** otherwise, for example when the true outcome affects the measurement of treatment ($Y \rightarrow U_A$, Figure 9.4)
-  or the true treatment affects the measurement of the outcome ($A \rightarrow U_Y$, Figure 9.5).
+- **independent** if $U_A$ and $U_Y$ are d-separated, as in @fig-dag-9-2,
+  and **dependent** if they are not, for example when a common factor $U_{AY}$ affects both (@fig-dag-9-3);
+- **nondifferential** if $U_A$ is d-separated from the true $Y$ and $U_Y$ is d-separated from the true $A$
+  (@fig-dag-9-2 and @fig-dag-9-3),
+  and **differential** otherwise,
+  for example when the true outcome affects the measurement of treatment ($Y \rightarrow U_A$, @fig-dag-9-4)
+  or the true treatment affects the measurement of the outcome ($A \rightarrow U_Y$, @fig-dag-9-5).
 <!-- local-definition-ok: the book's graphical (d-separation) criteria for the error classes that def-independent-measurement-errors and def-nondifferential-measurement-error define through densities. -->
 :::
 
@@ -243,7 +317,7 @@ then, under the [causal Markov assumption](06-graphical-representation.qmd#def-c
 and graphical nondifferentiality implies nondifferentiality of the error variables.
 Otherwise the two classifications can disagree.
 Under misclassification of a binary variable, the error $e_Y = Y^* - Y$ depends on $Y$ as well as on $U_Y$,
-so in Figure 9.2 it can be associated with $A$ (through $A \rightarrow Y$) even though $U_Y$ is not,
+so in @fig-dag-9-2 it can be associated with $A$ (through $A \rightarrow Y$) even though $U_Y$ is not,
 as @exm-pedestrian-error-types showed.
 This remark is ours, not the book's.
 :::
@@ -251,7 +325,8 @@ This remark is ours, not the book's.
 ::: {#exm-independent-errors-records}
 ## Independent Errors: Electronic Records
 
-In Figure 9.2 the only path between $U_A$ and $U_Y$ is $U_A \rightarrow A^* \leftarrow A \rightarrow Y \rightarrow Y^* \leftarrow U_Y$.
+In @fig-dag-9-2,
+the only path between $U_A$ and $U_Y$ is $U_A \rightarrow A^* \leftarrow A \rightarrow Y \rightarrow Y^* \leftarrow U_Y$.
 It contains the colliders $A^*$ and $Y^*$, neither of which is conditioned on,
 so $U_A$ and $U_Y$ are d-separated and the errors are independent (@def-error-structure-graphical).
 This structure fits a study that takes drug use $A$ as well as liver toxicity $Y$ from electronic medical records
@@ -263,7 +338,7 @@ whose data-entry mistakes occur haphazardly.
 
 Suppose instead that drug use and liver toxicity are both obtained by interviewing participants by phone after the fact.
 A participant's ability to recall her medical history, $U_{AY}$, then affects the recorded values of both,
-which adds $U_{AY} \rightarrow U_A$ and $U_{AY} \rightarrow U_Y$ as in Figure 9.3.
+which adds $U_{AY} \rightarrow U_A$ and $U_{AY} \rightarrow U_Y$ as in @fig-dag-9-3.
 The path $U_A \leftarrow U_{AY} \rightarrow U_Y$ is open, so the errors are dependent (@def-error-structure-graphical).
 :::
 
@@ -276,7 +351,7 @@ The path $U_A \leftarrow U_{AY} \rightarrow U_Y$ is open, so the errors are depe
 
 **Recall bias** is measurement bias (@def-measurement-bias) that arises when treatment is ascertained by asking participants to remember it,
 and the true outcome affects how well they remember
-(an arrow $Y \rightarrow U_A$ into the error node $U_A$ of @def-error-structure-graphical, Figure 9.4).
+(an arrow $Y \rightarrow U_A$ into the error node $U_A$ of @def-error-structure-graphical, @fig-dag-9-4).
 :::
 
 ::: {#exm-recall-bias}
@@ -310,19 +385,45 @@ so the measured treatment depends on the outcome: reverse causation bias (@def-r
 Physicians who suspect that the drug causes liver toxicity may monitor treated patients more closely than untreated ones.
 Toxicity is then more likely to be detected and recorded among the treated,
 so the true treatment affects the measurement of the outcome
-(an arrow $A \rightarrow U_Y$ into the error node of @def-error-structure-graphical, Figure 9.5),
+(an arrow $A \rightarrow U_Y$ into the error node of @def-error-structure-graphical, @fig-dag-9-5),
 a differential outcome error (@def-nondifferential-measurement-error).
 :::
 
-These settings can combine, as in Figures 9.6 and 9.7,
+```{r}
+#| label: fig-dag-9-6
+#| fig-cap: "Book Figure 9.6: Book Figure 9.3 with the arrow $Y \\rightarrow U_A$: dependent, differential errors."
+#| fig-alt: "Causal diagram with nodes U_AY, U_A, U_Y, A*, Y*, A and Y. Arrows run from A to A*, from U_A to A*, from A to Y, from Y to Y* and from U_Y to Y*, from U_AY to U_A, from U_AY to U_Y and from Y to U_A. U_AY, U_A and U_Y are gray because they are unmeasured."
+draw_dag(
+  'dag {
+    UAY [pos="1,3"]; UA [pos="0,2"]; UY [pos="2,2"]; "A*" [pos="0,1"]; "Y*" [pos="2,1"]; A [pos="0,0"]; Y [pos="2,0"]
+    UA -> "A*"; A -> "A*"; A -> Y; UY -> "Y*"; Y -> "Y*"; UAY -> UA; UAY -> UY; Y -> UA
+  }',
+  unmeasured = c("UAY", "UA", "UY")
+)
+```
+
+```{r}
+#| label: fig-dag-9-7
+#| fig-cap: "Book Figure 9.7: Book Figure 9.3 with the arrow $A \\rightarrow U_Y$: dependent, differential errors."
+#| fig-alt: "Causal diagram with nodes U_AY, U_A, U_Y, A*, Y*, A and Y. Arrows run from A to A*, from U_A to A*, from A to Y, from Y to Y* and from U_Y to Y*, from U_AY to U_A, from U_AY to U_Y and from A to U_Y. U_AY, U_A and U_Y are gray because they are unmeasured."
+draw_dag(
+  'dag {
+    UAY [pos="1,3"]; UA [pos="0,2"]; UY [pos="2,2"]; "A*" [pos="0,1"]; "Y*" [pos="2,1"]; A [pos="0,0"]; Y [pos="2,0"]
+    UA -> "A*"; A -> "A*"; A -> Y; UY -> "Y*"; Y -> "Y*"; UAY -> UA; UAY -> UY; A -> UY
+  }',
+  unmeasured = c("UAY", "UA", "UY")
+)
+```
+
+These settings can combine, as in @fig-dag-9-6 and @fig-dag-9-7,
 giving errors that are both dependent and differential.
 
 | Type | Figure |
 |:-----|:------:|
-| Independent nondifferential | 9.2 |
-| Dependent nondifferential | 9.3 |
-| Independent differential | 9.4, 9.5 |
-| Dependent differential | 9.6, 9.7 |
+| Independent nondifferential | @fig-dag-9-2 |
+| Dependent nondifferential | @fig-dag-9-3 |
+| Independent differential | @fig-dag-9-4, @fig-dag-9-5 |
+| Dependent differential | @fig-dag-9-6, @fig-dag-9-7 |
 
 : The four types of measurement error and the figures that show them {#tbl-error-types}
 
@@ -353,7 +454,7 @@ A worked example with the pedestrian experiment, which is ours, follows them.
 ::: {#prp-null-preserved}
 ## Independent Nondifferential Error Preserves a Null
 
-Suppose the causal DAG is Figure 9.2 without the arrow $A \rightarrow Y$,
+Suppose the causal DAG is @fig-dag-9-2 without the arrow $A \rightarrow Y$,
 so that its only arrows are $A \rightarrow A^* \leftarrow U_A$ and $Y \rightarrow Y^* \leftarrow U_Y$,
 and suppose the joint distribution satisfies the [causal Markov assumption](06-graphical-representation.qmd#def-causal-markov) with respect to this DAG.
 Then $A^* \ind Y^*$ and $A \ind Y$:
@@ -443,10 +544,22 @@ These numbers and this conclusion are ours, not the book's.
 
 Mismeasured confounders can cause bias even when treatment and outcome are perfectly measured.
 
+```{r}
+#| label: fig-dag-9-8
+#| fig-cap: "Book Figure 9.8: the confounder $L$ is available only through its mismeasured version $L^*$."
+#| fig-alt: "Causal diagram with nodes L*, L, A and Y. Arrows run from L to L*, from L to A, from L to Y and from A to Y."
+draw_dag(
+  'dag {
+    "L*" [pos="0,1"]; L [pos="0,0"]; A [pos="1,-0.5"]; Y [pos="2,0"]
+    L -> "L*"; L -> A; L -> Y; A -> Y
+  }'
+)
+```
+
 ::: {#exm-hepatitis}
 ## History of Hepatitis
 
-In Figure 9.8, $A$ is drug use, $Y$ liver disease, and $L$ history of hepatitis:
+In @fig-dag-9-8, $A$ is drug use, $Y$ liver disease, and $L$ history of hepatitis:
 people with prior hepatitis are less likely to be prescribed the drug and more likely to develop liver disease,
 so there is confounding through $A \leftarrow L \rightarrow Y$.
 With $L$ perfectly measured, $L$ blocks that path and gives conditional exchangeability,
@@ -459,10 +572,23 @@ so the risk ratio standardized (or IP weighted) by $L^*$ generally differs from 
 there is measurement bias [@hernan2020causal, pp. 128-129].
 :::
 
+```{r}
+#| label: fig-dag-9-9
+#| fig-cap: "Book Figure 9.9: $L$ is not a common cause of $A$ and $Y$ but lies on the backdoor path through the unmeasured $U$, and only $L^*$ is measured."
+#| fig-alt: "Causal diagram with nodes L*, L, A, Y and U. Arrows run from L to L*, from L to A, from A to Y, from U to L and from U to Y. U is gray because it is unmeasured."
+draw_dag(
+  'dag {
+    "L*" [pos="0,2"]; L [pos="0,1"]; A [pos="1,1"]; Y [pos="2,1"]; U [pos="0,0"]
+    L -> "L*"; L -> A; A -> Y; U -> L; U -> Y
+  }',
+  unmeasured = "U"
+)
+```
+
 ::: {#exm-figure-9-9}
 ## A Mismeasured Variable on a Longer Backdoor Path
 
-In Figure 9.9, $A$ is treatment, $Y$ the outcome, $L$ a covariate, and $L^*$ its mismeasured version.
+In @fig-dag-9-9, $A$ is treatment, $Y$ the outcome, $L$ a covariate, and $L^*$ its mismeasured version.
 As we read the figure, the confounding path is $A \leftarrow L \leftarrow U \rightarrow Y$ with $U$ unmeasured,
 and $L^*$ is a child of $L$.
 So $L$ is not itself a common cause of $A$ and $Y$.
@@ -474,7 +600,8 @@ so again there is measurement bias.
 ::: {#rem-measurement-or-unmeasured-confounding}
 ## Measurement Bias or Unmeasured Confounding?
 
-Figure 9.8 is equivalent to Figure 7.8: one can view $L$ as unmeasured and $L^*$ as a surrogate confounder
+@fig-dag-9-8 is equivalent to the book's Figure 7.8:
+one can view $L$ as unmeasured and $L^*$ as a surrogate confounder
 ([Fine Point 7.3](07-confounding.qmd)).
 Whether one calls the problem bias from a mismeasured confounder or unmeasured confounding makes no difference in practice [@hernan2020causal, p. 129].
 In some settings, however, mismeasured variables are enough to adjust for confounding.
@@ -517,11 +644,25 @@ The book gives only that example [@hernan2020causal, p. 129].
 
 ---
 
+```{r}
+#| label: fig-dag-9-10
+#| fig-cap: "Book Figure 9.10: the collider $C$ of Book Figure 8.2 is measured with error, and the analysis conditions on its measurement $C^*$."
+#| fig-alt: "Causal diagram with nodes A, Y, C and C*. Arrows run from A to Y, from Y to C, from A to C and from C to C*. C* is drawn as a square because the analysis conditions on it."
+draw_dag(
+  'dag {
+    A [pos="0,0"]; Y [pos="1,0.6"]; C [pos="2,0"]; "C*" [pos="3,0"]
+    A -> Y; Y -> C; A -> C; C -> "C*"
+  }',
+  conditioned = "C*"
+)
+```
+
 ::: {#exm-mismeasured-collider}
 ## Conditioning on a Mismeasured Collider
 
 A collider can be mismeasured too.
-In Figure 9.10 (equivalent to Figure 8.2) the arrows are $A \rightarrow Y$, $A \rightarrow C \leftarrow Y$, and $C \rightarrow C^*$.
+In @fig-dag-9-10 (equivalent to the book's Figure 8.2),
+the arrows are $A \rightarrow Y$, $A \rightarrow C \leftarrow Y$, and $C \rightarrow C^*$.
 For the effect of $A$ on $Y$, conditioning on the mismeasured $C^*$ generally introduces selection bias,
 since $C^*$ descends from the collider $C$,
 which makes it a common effect of $A$ and $Y$ as well.
@@ -533,12 +674,25 @@ because treatment decisions were themselves based on the measured value.
 The boxes that follow give two examples and the general principle [@hernan2020causal, p. 130].
 :::
 
+```{r}
+#| label: fig-dag-9-11
+#| fig-cap: "Book Figure 9.11: treatment decisions use only the measured $L^*$, which carries all of the effect of the true $L$ on $A$."
+#| fig-alt: "Causal diagram with nodes L*, A, Y and L. Arrows run from L to L*, from L* to A, from A to Y and from L to Y."
+draw_dag(
+  'dag {
+    "L*" [pos="0,1"]; A [pos="1,1"]; Y [pos="2,1"]; L [pos="0,0"]
+    L -> "L*"; "L*" -> A; A -> Y; L -> Y
+  }'
+)
+```
+
 ::: {#exm-blood-pressure-measured}
 ## Treatment Decided on the Office Blood Pressure
 
 High blood pressure $L$ affects antihypertensive therapy $A$ and stroke $Y$,
 but treatment decisions are based on the office measurement $L^*$, not on the true $L$.
-In Figure 9.11 (structurally equivalent to Figure 7.2) the arrows are $L \rightarrow L^* \rightarrow A$, $L \rightarrow Y$, and $A \rightarrow Y$:
+In @fig-dag-9-11 (structurally equivalent to the book's Figure 7.2),
+the arrows are $L \rightarrow L^* \rightarrow A$, $L \rightarrow Y$, and $A \rightarrow Y$:
 $L^*$ carries the entire effect of $L$ on $A$,
 since any part of $L$ not captured by $L^*$ was unknown to decision makers and could not affect treatment.
 The only backdoor path, $A \leftarrow L^* \leftarrow L \rightarrow Y$, is blocked by conditioning on **either** $L$ or $L^*$,
@@ -547,10 +701,24 @@ so either one satisfies the backdoor criterion
 ([Section 7.2](07-confounding.qmd#def-backdoor-criterion-ch7)).
 :::
 
+```{r}
+#| label: fig-dag-9-12
+#| fig-cap: "Book Figure 9.12: $L^*$ is affected by the true $L$ and by an unmeasured $U_2$, and only $L^*$ enters the treatment decision."
+#| fig-alt: "Causal diagram with nodes U1, L, L*, A, Y and U2. Arrows run from U1 to L, from U1 to Y, from U2 to L, from U2 to L*, from L to L*, from L* to A and from A to Y. U1 and U2 are gray because they are unmeasured."
+draw_dag(
+  'dag {
+    U1 [pos="0,2"]; L [pos="0.5,1"]; "L*" [pos="1.5,1"]; A [pos="2.5,1"]; Y [pos="3.5,1"]; U2 [pos="0,0"]
+    U1 -> L; U1 -> Y; U2 -> L; U2 -> "L*"; L -> "L*"; "L*" -> A; A -> Y
+  }',
+  unmeasured = c("U1", "U2")
+)
+```
+
 ::: {#exm-figure-9-12}
 ## Only the Measured Value Suffices
 
-In Figure 9.12, $A$ is antihypertensive therapy, $Y$ stroke, $L$ true blood pressure, and $L^*$ its office measurement.
+In @fig-dag-9-12,
+$A$ is antihypertensive therapy, $Y$ stroke, $L$ true blood pressure, and $L^*$ its office measurement.
 As we read the figure, its arrows are $L \rightarrow L^* \rightarrow A \rightarrow Y$, $U_1 \rightarrow L$, $U_1 \rightarrow Y$, $U_2 \rightarrow L$, and $U_2 \rightarrow L^*$,
 with $U_1$ and $U_2$ unmeasured.
 Conditioning on $L^*$ blocks every backdoor path, because each one enters $A$ through the non-collider $L^*$.
@@ -604,12 +772,25 @@ The next section turns to the second assumption, which is fundamental to any cau
 
 ---
 
+```{r}
+#| label: fig-dag-9-13
+#| fig-cap: "Book Figure 9.13: the experts' diagram for obesity $L$, antiviral treatment $A$ and death $Y$ (the same graph as Book Figure 7.1)."
+#| fig-alt: "Causal diagram with nodes L, A and Y. Arrows run from L to A, from L to Y and from A to Y."
+draw_dag(
+  'dag {
+    L [pos="0,0"]; A [pos="1,-0.5"]; Y [pos="2,0"]
+    L -> A; L -> Y; A -> Y
+  }'
+)
+```
+
 ::: {#exm-obesity-covid}
 ## Obesity, Antiviral Treatment, and COVID-19 Death
 
 Let $A$ be antiviral treatment for COVID-19, $Y$ death, and $L$ obesity (body mass index above 30), all binary.
 Obese patients are more likely to be treated, and more likely to be hospitalized if untreated,
-so experts draw Figure 9.13 (equal to Figure 7.1): $L \rightarrow A$, $L \rightarrow Y$, $A \rightarrow Y$.
+so experts draw @fig-dag-9-13 (equal to the book's Figure 7.1):
+$L \rightarrow A$, $L \rightarrow Y$, $A \rightarrow Y$.
 Assume treatment depends only on $L$ and on physician preference,
 and that there is no measurement error.
 :::
@@ -654,7 +835,7 @@ The book keeps "noncausal" in quotes because much of the causal inference litera
 ---
 
 ::: {#exm-two-arrows-obesity}
-## Figure 9.13 Is a "Noncausal" Diagram
+## Book Figure 9.13 Is a "Noncausal" Diagram
 
 - **$L \rightarrow A$ is reasonable.**
   Doctors are more likely to treat patients they learn are obese,
@@ -664,7 +845,7 @@ The book keeps "noncausal" in quotes because much of the causal inference litera
   but because they do not accept that ENDE interventions on obesity exist for that effect,
   the arrow carries no causal meaning for those experts.
 
-So Figure 9.13, given what is known today, is a "noncausal" diagram (@def-causal-dag-strict).
+So @fig-dag-9-13, given what is known today, is a "noncausal" diagram (@def-causal-dag-strict).
 :::
 
 ::: {.callout-note title="Fine Point 9.3: Whether Interventions Are Well-Defined Depends on the Outcome of Interest"}
@@ -691,15 +872,28 @@ which body weight may affect by routes that do not pass through the doctor.
 
 ---
 
+```{r}
+#| label: fig-dag-9-14
+#| fig-cap: "Book Figure 9.14: hidden factors $H$ affect obesity $L$ and death $Y$; the graph has the shape of Book Figure 7.2."
+#| fig-alt: "Causal diagram with nodes L, A, Y and H. Arrows run from L to A, from A to Y, from H to L and from H to Y. H is gray because it is unmeasured."
+draw_dag(
+  'dag {
+    L [pos="0,1"]; A [pos="1,1"]; Y [pos="2,1"]; H [pos="0,0"]
+    L -> A; A -> Y; H -> L; H -> Y
+  }',
+  unmeasured = "H"
+)
+```
+
 ::: {#exm-hidden-factors-obesity}
 ## Adding Hidden Factors Behind Obesity
 
 Experts who want a causal DAG that still accounts for the fact that obese patients die more often
-can instead propose Figure 9.14, which has the same structure as Figure 7.2.
+can instead propose @fig-dag-9-14, which has the same structure as the book's Figure 7.2.
 It adds a hidden node $H$ that causes both $L$ and $Y$;
 $H$ may contain unmeasured, possibly unknown, factors,
 for example genes, the metabolism of body fat, the microbiota, and factors not yet discovered.
-Figure 9.14 has
+@fig-dag-9-14 has
 
 $$
 H \rightarrow L \rightarrow A \rightarrow Y, \qquad H \rightarrow Y,
@@ -709,7 +903,7 @@ with no arrow $H \rightarrow A$, which is reasonable if obesity $L$ is the only 
 :::
 
 ::: {#rem-when-figure-9-14-is-causal}
-## When Is Figure 9.14 Causal?
+## When Is Book Figure 9.14 Causal?
 
 The new arrows $H \rightarrow L$ and $H \rightarrow Y$ of @exm-hidden-factors-obesity are causal exactly when the counterfactuals $L^h$ and $Y^h$ are well defined.
 That holds if the experts are willing to assume either
@@ -719,7 +913,8 @@ That holds if the experts are willing to assume either
 
 The precise intervention on $H$ is unknown,
 but current knowledge does not exclude it,
-so both arrows out of $H$ are tentatively justified and Figure 9.14 is treated as a causal diagram [@hernan2020causal, pp. 132-133].
+so both arrows out of $H$ are tentatively justified,
+and @fig-dag-9-14 is treated as a causal diagram [@hernan2020causal, pp. 132-133].
 :::
 
 ::: {.callout-note title="Fine Point 9.4: \"Noncausal\" Diagrams With Well-Defined Statistical Interpretations"}
@@ -730,15 +925,17 @@ The remarks below describe that reading and the difficulties Richardson and Robi
 ::: {#rem-statistical-dag}
 ## A Purely Statistical Reading of a DAG
 
-Take a DAG such as Figure 7.14 (the front door graph), with treatment $A$, mediator $M$, and outcome $Y$,
+Take a DAG such as the book's Figure 7.14 (the front door graph),
+with treatment $A$, mediator $M$, and outcome $Y$,
 and represent it as a finest fully randomized causally interpreted structured tree graph (FFRCISTG) model (Chapter 6)
 in which interventions are well defined for $A$ alone, whose counterfactuals are $(M^a, Y^a)$,
 and the joint distribution factors according to the DAG.
 Its arrows need not be causal;
 they only encode, via d-separation, conditional independencies on the DAG and the associated SWIG.
-The same reading applies to Figure 9.13 of @exm-obesity-covid, where $L$ is obesity, $A$ antiviral treatment, and $Y$ death,
+The same reading applies to @fig-dag-9-13 of @exm-obesity-covid,
+where $L$ is obesity, $A$ antiviral treatment, and $Y$ death,
 and only $A$ has well-defined interventions.
-Under this reading, the arrow $L \rightarrow Y$ in Figure 9.13 need not be removed
+Under this reading, the arrow $L \rightarrow Y$ in @fig-dag-9-13 need not be removed
 merely because $L$ lacks well-defined interventions.
 :::
 
@@ -748,24 +945,25 @@ merely because $L$ lacks well-defined interventions.
 Richardson and Robins (2013) raised serious objections to @rem-statistical-dag:
 if arrows are not causal, nothing makes the distribution factor according to any incomplete DAG,
 and with unmeasured variables some of the implied independencies cannot even be checked.
-For example, Figure 7.14, the front door graph, implies $Y \ind A \mid M, U$,
+For example, the book's Figure 7.14, the front door graph, implies $Y \ind A \mid M, U$,
 and it is hard to see a reason for postulating this other than believing every arrow is causal.
 
 Alternatively, noncausal arrows can be read as a response by researchers skeptical that the counterfactuals $Y^m$ exist:
-Figure 7.14 then states that $Y \ind A \mid M$ would hold in a future trial randomizing $A$,
+the book's Figure 7.14 then states that $Y \ind A \mid M$ would hold in a future trial randomizing $A$,
 and if it fails, the claim that $M$-counterfactuals exist is falsified together with the structure [@hernan2020causal, p. 133].
 :::
 
 ::: {.callout-note title="Fine Point 9.5: A Connection to the Front Door Formula"}
-Relabeling $A$, $M$, and $U$ in the front door diagram of Figure 7.14 as $L$, $A$, and $H$ turns it into Figure 9.14,
+Relabeling $A$, $M$, and $U$ in the front door diagram of the book's Figure 7.14 as $L$, $A$, and $H$
+turns it into @fig-dag-9-14,
 so the front door formula identifies the effect of obesity on death through treatment.
 The proposition below states this, and the remark after it shows what changes when a direct arrow is added [@hernan2020causal, p. 134].
 :::
 
 ::: {#prp-front-door-obesity}
-## The Front Door Formula in Figure 9.14
+## The Front Door Formula in Book Figure 9.14
 
-Suppose Figure 9.14 (@eq-figure-9-14) is the causal DAG in the sense of @def-causal-dag-strict,
+Suppose @fig-dag-9-14 (@eq-figure-9-14) is the causal DAG in the sense of @def-causal-dag-strict,
 so that the counterfactuals $Y^l$ and $Y^a$ are well defined,
 with $H$ unmeasured, $L$ and $A$ discrete, and $Y$ binary (so $\E{Y^l} = \Pr[Y^l = 1]$).
 Assume consistency and $\Pr[A = a, L = l'] > 0$ for every $a$ and $l'$.
@@ -777,12 +975,14 @@ $$ {#eq-front-door-obesity}
 :::
 
 ::: {.proof}
-Figure 7.14 has arrows $A \rightarrow M$, $M \rightarrow Y$, $U \rightarrow A$, and $U \rightarrow Y$, with $U$ unmeasured.
-Figure 9.14 has arrows $L \rightarrow A$, $A \rightarrow Y$, $H \rightarrow L$, and $H \rightarrow Y$, with $H$ unmeasured.
+The book's Figure 7.14 has arrows $A \rightarrow M$, $M \rightarrow Y$, $U \rightarrow A$, and $U \rightarrow Y$,
+with $U$ unmeasured.
+@fig-dag-9-14 has arrows $L \rightarrow A$, $A \rightarrow Y$, $H \rightarrow L$, and $H \rightarrow Y$,
+with $H$ unmeasured.
 Mapping $L$ to $A$, $A$ to $M$, and $H$ to $U$ turns one edge list into the other.
 In particular, $L$ has no direct arrow to $Y$, so $A$ intercepts every directed path from $L$ to $Y$,
 and the strict-causal hypothesis makes the counterfactuals $Y^l$ and $Y^a$ well defined.
-The front door conditions also hold in Figure 9.14:
+The front door conditions also hold in @fig-dag-9-14:
 the only backdoor path from $L$ to $A$, $L \leftarrow H \rightarrow Y \leftarrow A$, is blocked at the collider $Y$,
 and the only backdoor path from $A$ to $Y$, $A \leftarrow L \leftarrow H \rightarrow Y$, is blocked by $L$.
 The front door formula of Technical Point 7.4 ([Chapter 7](07-confounding.qmd)) therefore applies
@@ -793,7 +993,7 @@ which gives @eq-front-door-obesity.
 ::: {#rem-front-door-direct-arrow}
 ## Adding a Direct Arrow From Obesity to Death
 
-Suppose a researcher adds a direct arrow $L \rightarrow Y$ to Figure 9.14,
+Suppose a researcher adds a direct arrow $L \rightarrow Y$ to @fig-dag-9-14,
 for example because patients with high $L$ receive ancillary care (such as dietary advice) that is not in the records.
 Then $Y^l - Y^{l'}$ becomes the total effect along both $L \rightarrow Y$ and $L \rightarrow A \rightarrow Y$,
 so @prp-front-door-obesity no longer applies,
@@ -808,10 +1008,10 @@ The effect along $L \rightarrow A \rightarrow Y$ alone remains identified by the
 **Sometimes it does not.**
 
 ::: {#prp-adjust-l-both-dags}
-## Adjusting for Obesity in Figure 9.14
+## Adjusting for Obesity in Book Figure 9.14
 
 Let $A$ be antiviral treatment, $Y$ death, $L$ obesity, and $H$ the hidden factors of @exm-hidden-factors-obesity.
-Suppose the causal Figure 9.14 (@eq-figure-9-14) is the true causal DAG, with $L$ discrete.
+Suppose the causal @fig-dag-9-14 (@eq-figure-9-14) is the true causal DAG, with $L$ discrete.
 Assume consistency and $\Pr[A = a \mid L = l] > 0$ for every $l$ with $\Pr[L = l] > 0$.
 Then
 
@@ -821,16 +1021,16 @@ $$ {#eq-adjust-l-both-dags}
 :::
 
 ::: {.proof}
-In Figure 9.14 the only backdoor path from $A$ to $Y$ is $A \leftarrow L \leftarrow H \rightarrow Y$.
+In @fig-dag-9-14 the only backdoor path from $A$ to $Y$ is $A \leftarrow L \leftarrow H \rightarrow Y$.
 $L$ is a non-collider on it, so conditioning on $L$ blocks it, and $L$ is not a descendant of $A$.
 So $\{L\}$ satisfies the backdoor criterion ([Section 7.2](07-confounding.qmd#def-backdoor-criterion-ch7)),
 which implies $Y^a \ind A \mid L$ even without faithfulness (Technical Point 7.1 in Chapter 7).
 The standardization theorem ([Chapter 7](07-confounding.qmd#thm-standardization-ch7)) then gives @eq-adjust-l-both-dags.
 :::
 
-An analyst who reads the "noncausal" Figure 9.13 as if it were causal reaches the same formula:
+An analyst who reads the "noncausal" @fig-dag-9-13 as if it were causal reaches the same formula:
 its only backdoor path, $A \leftarrow L \rightarrow Y$, is also blocked by $L$.
-So, when Figure 9.14 is the true DAG, Figure 9.13 guides the analysis correctly,
+So, when @fig-dag-9-14 is the true DAG, @fig-dag-9-13 guides the analysis correctly,
 even though one of its arrows has no causal meaning.
 
 This agreement is expected, because in neither DAG do unmeasured variables have arrows into $A$
@@ -850,14 +1050,41 @@ The identifying formula may still coincide with that from the causal DAG, as in 
 
 **Sometimes it does.**
 
+```{r}
+#| label: fig-dag-9-15
+#| fig-cap: "Book Figure 9.15: a diagram in which conditioning on $L$ blocks the only backdoor path from $A$ to $Y$."
+#| fig-alt: "Causal diagram with nodes L, A, Y and U. Arrows run from U to L, from U to A, from L to Y and from A to Y. U is gray because it is unmeasured."
+draw_dag(
+  'dag {
+    L [pos="0,1"]; A [pos="1,0.5"]; Y [pos="2,1"]; U [pos="0,0"]
+    U -> L; U -> A; L -> Y; A -> Y
+  }',
+  unmeasured = "U"
+)
+```
+
+```{r}
+#| label: fig-dag-9-16
+#| fig-cap: "Book Figure 9.16: $L$ is only a surrogate for hidden factors $H$, so the backdoor path through $H$ stays open after conditioning on $L$."
+#| fig-alt: "Causal diagram with nodes L, H, A, Y and U. Arrows run from U to H, from U to A, from H to L, from H to Y and from A to Y. U and H are gray because they are unmeasured."
+draw_dag(
+  'dag {
+    L [pos="0,2"]; H [pos="0,1"]; A [pos="1,0.5"]; Y [pos="2,1"]; U [pos="0,0"]
+    U -> H; U -> A; H -> L; H -> Y; A -> Y
+  }',
+  unmeasured = c("U", "H")
+)
+```
+
 ::: {#exm-surrogate-misleads}
 ## A Surrogate Mistaken for a Confounder
 
-Figure 9.15 has arrows $U \rightarrow L$, $U \rightarrow A$, $L \rightarrow Y$, and $A \rightarrow Y$.
+@fig-dag-9-15 has arrows $U \rightarrow L$, $U \rightarrow A$, $L \rightarrow Y$, and $A \rightarrow Y$.
 Read causally, its direct arrow $L \rightarrow Y$ claims well-defined interventions on $L$ for $Y$,
 and $L$ blocks the backdoor path $A \leftarrow U \rightarrow L \rightarrow Y$.
 
-Suppose instead that $L$ is a surrogate for hidden factors $H$ for which well-defined interventions exist (Figure 9.16):
+Suppose instead that $L$ is a surrogate for hidden factors $H$
+for which well-defined interventions exist (@fig-dag-9-16):
 $U \rightarrow H$, $U \rightarrow A$, $H \rightarrow L$, $H \rightarrow Y$, and $A \rightarrow Y$.
 The backdoor path is now $A \leftarrow U \rightarrow H \rightarrow Y$,
 and $L$ is not on it, so $L$ does not block it.
@@ -892,20 +1119,46 @@ and the way the hidden variable is added matters.
 The examples below follow one set of investigators through that step, and then a variant of it [@hernan2020causal, p. 136].
 :::
 
+```{r}
+#| label: fig-dag-9-17
+#| fig-cap: "Book Figure 9.17: the investigators' first diagram, in which $L$ is a descendant of $A$ with an arrow into $Y$."
+#| fig-alt: "Causal diagram with nodes A, L, Y and U. Arrows run from U to A, from U to L, from A to L, from A to Y and from L to Y. U is gray because it is unmeasured."
+draw_dag(
+  'dag {
+    A [pos="0,1"]; L [pos="1,1.6"]; Y [pos="2,1"]; U [pos="0,0"]
+    U -> A; U -> L; A -> L; A -> Y; L -> Y
+  }',
+  unmeasured = "U"
+)
+```
+
+```{r}
+#| label: fig-dag-9-18
+#| fig-cap: "Book Figure 9.18: the revised diagram, in which the arrows into $L$ now point into a hidden $H$ and $L$ is a surrogate of $H$."
+#| fig-alt: "Causal diagram with nodes A, H, Y, L and U. Arrows run from U to A, from U to H, from A to H, from A to Y, from H to Y and from H to L. U and H are gray because they are unmeasured."
+draw_dag(
+  'dag {
+    A [pos="0,1"]; H [pos="1,1.6"]; Y [pos="2,1"]; L [pos="1,0.6"]; U [pos="0,0"]
+    U -> A; U -> H; A -> H; A -> Y; H -> Y; H -> L
+  }',
+  unmeasured = c("U", "H")
+)
+```
+
 ::: {#exm-figure-9-17-to-9-18}
 ## Replacing a Noncausal Arrow With a Hidden Variable
 
-Investigators who want the effect of $A$ on $Y$ draw Figure 9.17,
+Investigators who want the effect of $A$ on $Y$ draw @fig-dag-9-17,
 with arrows $U \rightarrow A$, $U \rightarrow L$, $A \rightarrow L$, $L \rightarrow Y$, and $A \rightarrow Y$,
 from the temporal order of the variables and two facts:
 the measured $L$ is associated with $Y$,
 and known but unmeasured factors $U$ affect $A$ and are associated with $L$.
-If Figure 9.17 were the true causal diagram, the effect would not be identifiable,
+If @fig-dag-9-17 were the true causal diagram, the effect would not be identifiable,
 because $L$ is a descendant of $A$ ([Fine Point 7.4](07-confounding.qmd)).
 
 There is no well-defined intervention on $L$ for $Y$,
 so they replace $L \rightarrow Y$ by $H \rightarrow Y$ for a hidden $H$, with $L$ as a surrogate of $H$,
-and redirect the arrows from $U$ and $A$ into $L$ toward $H$ (Figure 9.18).
+and redirect the arrows from $U$ and $A$ into $L$ toward $H$ (@fig-dag-9-18).
 Now no measured variable can block the backdoor path $A \leftarrow U \rightarrow H \rightarrow Y$,
 so the effect is not identifiable.
 An $L$ fully determined by $H$ would not help either:
@@ -913,13 +1166,27 @@ $H$ is richer than $L$, so knowing $L$ does not fix $H$,
 and conditioning on $L$ leaves paths through $H$ open.
 :::
 
+```{r}
+#| label: fig-dag-9-19
+#| fig-cap: "Book Figure 9.19: like Book Figure 9.18, except that $U$ affects $L$ directly instead of through $H$."
+#| fig-alt: "Causal diagram with nodes A, H, Y, L and U. Arrows run from U to A, from U to L, from A to H, from A to Y, from H to Y and from H to L. U and H are gray because they are unmeasured."
+draw_dag(
+  'dag {
+    A [pos="0,1"]; H [pos="1,1.6"]; Y [pos="2,1"]; L [pos="1,0.6"]; U [pos="0,0"]
+    U -> A; U -> L; A -> H; A -> Y; H -> Y; H -> L
+  }',
+  unmeasured = c("U", "H")
+)
+```
+
 ::: {#exm-figure-9-19}
 ## A Hidden Variable That Should Not Inherit Every Arrow
 
 Keep $A$, $Y$, $U$, $L$, and $H$ as in @exm-figure-9-17-to-9-18.
 Letting $H$ inherit all arrows into $L$ is not always warranted.
 Suppose $U$ affects $L$ directly rather than $H$,
-as in Figure 9.19, with arrows $U \rightarrow A$, $U \rightarrow L$, $A \rightarrow H$, $H \rightarrow L$, $H \rightarrow Y$, and $A \rightarrow Y$.
+as in @fig-dag-9-19,
+with arrows $U \rightarrow A$, $U \rightarrow L$, $A \rightarrow H$, $H \rightarrow L$, $H \rightarrow Y$, and $A \rightarrow Y$.
 Then the only backdoor path, $A \leftarrow U \rightarrow L \leftarrow H \rightarrow Y$, is blocked by the collider $L$,
 so the effect is identifiable without adjustment.
 Example: $U$ is a physician's decision to order a diagnostic test, $L$ the test result, and $H$ the biological determinants of the result [@hernan2020causal, p. 136].
@@ -933,7 +1200,8 @@ Example: $U$ is a physician's decision to order a diagnostic test, $L$ the test 
    (the treatment $A^*$, the outcome $Y^*$, or covariates such as confounders) differs from the causal effect of $A$ on $Y$;
    it can occur in any study design.
 2. Measurement error has no single structure;
-   it is classified as **independent or dependent** and **nondifferential or differential** (Figures 9.2-9.7).
+   it is classified as **independent or dependent** and **nondifferential or differential**
+   (@fig-dag-9-2 to @fig-dag-9-7).
    Recall bias and reverse causation bias are examples of differential error.
 3. Measurement bias can move the association **toward or away from** the null;
    a notable exception is a null effect with independent nondifferential error, where both associations are null.
@@ -943,7 +1211,8 @@ Example: $U$ is a physician's decision to order a diagnostic test, $L$ the test 
    But if decisions were made on the measured value, the measured confounder suffices.
 5. Diagrams often omit measurement error as a first approximation.
 6. A strictly **causal DAG** requires a well-defined intervention for every arrow.
-   "Noncausal" arrows, such as obesity $\rightarrow$ death, may still give the right identifying formula (Figures 9.13 and 9.14) or may mislead (Figures 9.15 and 9.16).
+   "Noncausal" arrows, such as obesity $\rightarrow$ death, may still give the right identifying formula (@fig-dag-9-13 and @fig-dag-9-14)
+   or may mislead (@fig-dag-9-15 and @fig-dag-9-16).
 
 ## References
 
