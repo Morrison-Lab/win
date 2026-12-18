@@ -1,46 +1,52 @@
-name: Quarto Preview
+# Build half of the PR-preview family, calling Morrison-Lab/gha's reusable
+# preview workflow (#120, part of #141). It replaces win's own copy of the
+# build, highlight, banner and tracked-changes scripts, so gha fixes such as
+# the raw-math highlight bug (Morrison-Lab/gha#1003) reach win through the tag.
+#
+# The build runs read-only; preview-deploy.yml publishes the artifact to
+# gh-pages in the base-repo context. Keep this workflow's `name:` in sync with
+# the `workflows:` list in preview-deploy.yml.
+name: Quarto Preview Build
 
 on:
   pull_request:
-    types:
-      - opened
-      - reopened
-      - synchronize
-      - closed
-      - labeled
-      - unlabeled
+    types: [opened, reopened, synchronize, closed, labeled, unlabeled]
 
-concurrency: preview-${{ github.ref }}
+permissions:
+  contents: read
 
 jobs:
-  build-deploy:
+  # No workflow-level `paths:` filter: `build-deploy` is a required check, and
+  # a filtered-out workflow would leave it pending forever. Decide here instead
+  # whether the PR touches anything the site is built from.
+  filter:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pull-requests: write
+    outputs:
+      relevant: ${{ steps.filter.outputs.relevant }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # Fetch full history for git diff
-          submodules: recursive
+          fetch-depth: 0  # full history for the three-dot diff
+          persist-credentials: false
 
-      # The workflow has no `paths:` filter, so this required check always reports.
-      # A workflow-level filter would leave `build-deploy` pending on PRs that touch only
-      # other files (the required check never starts).
-      # Instead, decide here whether the PR touches anything that affects the site,
-      # and skip the expensive steps when it does not.
       - name: Detect site-relevant changes
         id: filter
-        # Not needed on close: the preview is removed regardless, and the head commit may be gone.
-        if: github.event.action != 'closed'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          ACTION: ${{ github.event.action }}
         run: |
+          # A closed PR's preview is removed by preview-deploy.yml whatever
+          # the PR touched, and its head commit may be gone.
+          if [ "$ACTION" = "closed" ]; then
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           # Keep in sync with what the site is built from.
-          pattern='^(chapters/|_extensions/|_quarto(-[^/]*)?\.yml$|\.github/workflows/|[^/]+\.(qmd|css)$|references\.bib$|latex-macros$|renv\.lock$)'
-          # Three-dot diff = the PR's own changes. A diff failure fails the step rather than reading as "not relevant".
+          pattern='^(chapters/|_extensions/|_quarto(-[^/]*)?\.yml$|\.github/workflows/preview(-deploy)?\.yml$|[^/]+\.(qmd|css)$|references\.bib$|latex-macros$|renv\.lock$|tools/build_dependency_graph\.py$)'
+          # Three-dot diff = the PR's own changes. A diff failure fails the
+          # step rather than reading as "not relevant".
           changed=$(git diff --name-only "$BASE_SHA...$HEAD_SHA")
           if grep -Eq "$pattern" <<< "$changed"; then
             echo "relevant=true" >> "$GITHUB_OUTPUT"
@@ -49,129 +55,48 @@ jobs:
             echo "::notice::No site-relevant files changed; skipping the preview build."
           fi
 
-      - name: Set up Quarto
-        if: steps.filter.outputs.relevant == 'true' && github.event.action != 'closed'
-        uses: quarto-dev/quarto-actions/setup@v2
-        env:
-          # Authenticate the TinyTeX release lookup; unauthenticated calls hit
-          # GitHub API rate limits on shared runners (403).
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tinytex: true
+  build:
+    needs: filter
+    if: needs.filter.outputs.relevant == 'true'
+    permissions:
+      contents: read
+    uses: Morrison-Lab/gha/.github/workflows/preview.yml@v3
+    with:
+      install-package: false
+      apt-packages: >-
+        libnode-dev libglpk-dev
+        libcurl4-openssl-dev libssl-dev libxml2-dev libgit2-dev
+        libfontconfig1-dev libfreetype6-dev libharfbuzz-dev libfribidi-dev
+        libpng-dev libtiff5-dev libjpeg-dev
+      # Show readers what changed against the published site: a home-page
+      # banner, highlighted text in changed chapters, and Word files with
+      # tracked changes. The `no-preview-highlights` label turns the text
+      # highlighting off, as it did with win's own scripts.
+      changed-chapters-banner: true
+      highlight-changes: ${{ !contains(github.event.pull_request.labels.*.name, 'no-preview-highlights') }}
+      docx-tracked-changes: true
+      extra-preview-labels: '["no-preview-highlights"]'
 
-      - name: Install system dependencies
-        if: steps.filter.outputs.relevant == 'true' && github.event.action != 'closed'
+  # Keeps the required check's name (`build-deploy`) from before the
+  # migration, and reports on every PR: success when the build passed or was
+  # not needed, failure otherwise.
+  build-deploy:
+    needs: [filter, build]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report the preview build result
+        env:
+          FILTER: ${{ needs.filter.result }}
+          RELEVANT: ${{ needs.filter.outputs.relevant }}
+          BUILD: ${{ needs.build.result }}
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y \
-            libnode-dev libglpk-dev \
-            libcurl4-openssl-dev libssl-dev libxml2-dev libgit2-dev \
-            libfontconfig1-dev libfreetype6-dev libharfbuzz-dev libfribidi-dev \
-            libpng-dev libtiff5-dev libjpeg-dev
-
-      - uses: r-lib/actions/setup-r@v2
-        if: steps.filter.outputs.relevant == 'true' && github.event.action != 'closed'
-        with:
-          r-version: 'renv'
-          use-public-rspm: true
-
-      - uses: r-lib/actions/setup-renv@v2
-        if: steps.filter.outputs.relevant == 'true' && github.event.action != 'closed'
-        with:
-          cache-version: 1
-
-      - name: Render
-        if: steps.filter.outputs.relevant == 'true' && github.event.action != 'closed' # skip the build if the PR has been closed or touches no site files
-        uses: quarto-dev/quarto-actions/render@v2
-
-      # Detect which chapters have changed and optionally disable highlighting
-      # based on the 'no-preview-highlights' PR label
-      - name: Detect changed chapters (based on rendered files)
-        if: steps.filter.outputs.relevant == 'true' && github.event.action != 'closed'
-        run: python3 .github/scripts/detect-changed-chapters.py
-        env:
-          HTML_DIR: ./_site
-          # Set to 'true' if PR has 'no-preview-highlights' label
-          DISABLE_PREVIEW_HIGHLIGHTS: ${{ contains(github.event.pull_request.labels.*.name, 'no-preview-highlights') }}
-
-      - name: Inject preview metadata
-        if: steps.filter.outputs.relevant == 'true' && github.event.action != 'closed' && env.PREVIEW_SHOW_HIGHLIGHTS == 'true'
-        run: python3 .github/scripts/inject-preview-metadata.py
-
-      - name: Re-render with metadata
-        if: steps.filter.outputs.relevant == 'true' && github.event.action != 'closed' && env.PREVIEW_SHOW_HIGHLIGHTS == 'true'
-        uses: quarto-dev/quarto-actions/render@v2
-
-      - name: Install python-docx for DOCX comparison
-        if: steps.filter.outputs.relevant == 'true' && github.event.action != 'closed' && env.PREVIEW_SHOW_HIGHLIGHTS == 'true'
-        run: pip install python-docx
-
-      - name: Highlight HTML content changes
-        if: steps.filter.outputs.relevant == 'true' && github.event.action != 'closed' && env.PREVIEW_SHOW_HIGHLIGHTS == 'true'
-        run: |
-          echo "Changed chapters:"
-          echo "${{ env.PREVIEW_CHANGED_CHAPTERS }}"
-          python3 .github/scripts/highlight-html-changes.py
-        env:
-          HTML_DIR: ./_site
-          PREVIEW_CHANGED_CHAPTERS: ${{ env.PREVIEW_CHANGED_CHAPTERS }}
-
-      - name: Create DOCX with tracked changes
-        if: steps.filter.outputs.relevant == 'true' && github.event.action != 'closed'
-        run: python3 .github/scripts/create-docx-tracked-changes.py
-        env:
-          DOCX_DIR: ./_site
-
-      - name: Add home page banner
-        if: steps.filter.outputs.relevant == 'true' && github.event.action != 'closed'
-        run: python3 .github/scripts/add-home-banner.py
-        env:
-          HTML_DIR: ./_site
-          PREVIEW_CHANGED_CHAPTERS: ${{ env.PREVIEW_CHANGED_CHAPTERS }}
-
-      - name: list files
-        if: steps.filter.outputs.relevant == 'true' && github.event.action != 'closed'
-        shell: bash
-        run: |
-          echo "contents of _site:"
-          ls _site/ || echo "_site directory not found"
-          echo "contents of .:"
-          ls .
-
-      - name: Deploy PR Preview
-        id: preview-step
-        # Always run on close so the preview is removed; otherwise only when the build ran.
-        if: github.event_name == 'pull_request' && (github.event.action == 'closed' || steps.filter.outputs.relevant == 'true')
-        uses: rossjrw/pr-preview-action@v1
-        with:
-          source-dir: ./_site/
-          # Deploy on label changes too, not just open/reopen/synchronize
-          # The 'auto' action ignores label events, so we explicitly set 'deploy' for non-closed PRs
-          action: ${{ github.event.action == 'closed' && 'remove' || 'deploy' }}
-          preview-branch: gh-pages
-          comment: "false"
-          wait-for-pages-deployment: false
-
-      # Create sticky comment with preview link
-      # Following https://github.com/rossjrw/pr-preview-action?tab=readme-ov-file#customise-the-sticky-comment
-      - uses: marocchino/sticky-pull-request-comment@v2
-        if: steps.preview-step.outputs.deployment-action == 'deploy' && env.deployment_status == 'success'
-        with:
-          header: pr-preview
-          recreate: true
-          message: |
-              [PR Preview Action](https://github.com/rossjrw/pr-preview-action) ${{ steps.preview-step.outputs.action-version }}
-              :---:
-              | <p><img src="https://qr.rossjrw.com/?url=${{ steps.preview-step.outputs.preview-url }}" height="100" align="right" alt="QR code for preview link"></p> :rocket: View preview at <br> ${{ steps.preview-step.outputs.preview-url }} <br><br>
-              | <h6>Built to branch [`gh-pages`](${{ github.server_url }}/${{ github.repository }}/tree/gh-pages) at ${{ steps.preview-step.outputs.action-start-time }}. <br> Preview will be ready when the [GitHub Pages deployment](${{ github.server_url }}/${{ github.repository }}/deployments) is complete. <br><br> </h6>
-
-      - uses: marocchino/sticky-pull-request-comment@v2
-        if: steps.preview-step.outputs.deployment-action == 'remove' && env.deployment_status == 'success'
-        with:
-            header: pr-preview
-            recreate: true
-            message: |
-                [PR Preview Action](https://github.com/rossjrw/pr-preview-action) ${{ steps.preview-step.outputs.action-version }}
-                :---:
-                Preview removed because the pull request was closed.
-                ${{ steps.preview-step.outputs.action-start-time }}
+          echo "filter=$FILTER relevant=$RELEVANT build=$BUILD"
+          if [ "$FILTER" != "success" ]; then
+            echo "::error::The change filter did not succeed."
+            exit 1
+          fi
+          if [ "$RELEVANT" = "true" ] && [ "$BUILD" != "success" ] && [ "$BUILD" != "skipped" ]; then
+            echo "::error::The preview build did not succeed ($BUILD)."
+            exit 1
+          fi
