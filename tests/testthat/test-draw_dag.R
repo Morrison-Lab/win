@@ -23,7 +23,19 @@ test_that("draw_dag accepts a string or a dagitty object", {
 })
 
 test_that("draw_dag rejects other input", {
-  expect_error(draw_dag(1))
+  expect_error(draw_dag(1), "dagitty")
+})
+
+test_that("by default every node is a steelblue circle", {
+  pts <- point_data(draw_dag(spec))
+  expect_setequal(unique(pts$shape), 16)
+  expect_setequal(unique(pts$colour), "steelblue")
+})
+
+test_that("conditioned and unmeasured accept several nodes", {
+  pts <- point_data(draw_dag(spec, conditioned = c("L", "A"), unmeasured = c("L", "Y")))
+  expect_setequal(pts$name[pts$shape == 15], c("L", "A"))
+  expect_setequal(pts$name[pts$colour == "gray60"], c("L", "Y"))
 })
 
 test_that("conditioned nodes are squares and unmeasured nodes are gray", {

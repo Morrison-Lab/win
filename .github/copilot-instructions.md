@@ -199,6 +199,8 @@ not in a chapter's setup chunk.
 A chapter loads it with `pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)`.
 Draw every causal diagram with `draw_dag()` (`R/draw_dag.R`),
 which marks conditioned nodes as squares and unmeasured nodes in gray.
+`freeze: auto` re-runs a chapter only when its own source changes,
+so after changing a function in `R/`, delete `_freeze/` (or the chapters' entries in it) before rendering locally.
 
 ## CI
 
