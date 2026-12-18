@@ -106,7 +106,8 @@ Most people gained weight, but quitters gained more on average:
 The associational difference $\E{Y \mid A = 1} - \E{Y \mid A = 0}$ need not equal the causal difference if quitters and non-quitters differ in characteristics that affect weight gain.
 
 ::: {.notes}
-**Age as an example**: quitters were on average `r fmt_num(age_gap)` years older than non-quitters, and older people gained less weight than younger people whether or not they quit.
+**Age as an example**: quitters were on average `r fmt_num(age_gap)` years older than non-quitters,
+and weight gain fell with age among quitters and non-quitters alike.
 Age is therefore a (surrogate) confounder, and the unadjusted estimate of `r fmt_num(coef(unadjusted_fit)[["qsmk"]])` kg might underestimate the causal effect [@hernan2020causal, Chapter 12, pp. 163-164].
 :::
 
@@ -136,9 +137,14 @@ baseline <- with(nhefs, data.frame(
 ))
 group_means <- sapply(split(baseline, nhefs$qsmk), colMeans)
 knitr::kable(
-  group_means[, c("1", "0")],
-  col.names = c("Quitters ($A=1$)", "Non-quitters ($A=0$)"),
-  digits = 1
+  data.frame(
+    characteristic = rownames(group_means),
+    quitters = group_means[, "1"],
+    non_quitters = group_means[, "0"]
+  ),
+  col.names = c("Mean baseline characteristic", "Quitters ($A=1$)", "Non-quitters ($A=0$)"),
+  digits = 1,
+  row.names = FALSE
 )
 ```
 
@@ -676,7 +682,7 @@ The two kinds of violation have different consequences [@hernan2020causal, Fine 
   inference has to be limited to the strata where structural positivity holds (see Technical Point 12.1).
 - Under **random** violations, the parametric model smooths over the zeros: the logistic model of Section 12.2 estimated the probability of quitting for white women aged 66 by interpolating from everyone else.
 
-Whenever we use parametric IP weights in the presence of zero cells, as in the estimate $\hth_1 = `r fmt_num(sw_effect$estimate)`$, we are effectively assuming that the nonpositivity is random.
+Whenever parametric IP weights are used although some strata have no treated (or no untreated) individuals, as in the estimate $\hth_1 = `r fmt_num(sw_effect$estimate)`$, we are effectively assuming that the nonpositivity is random.
 :::
 :::
 
@@ -864,8 +870,8 @@ IP weighted estimates: $\hb_0 = `r fmt_num(dose_beta[[1]], 3)`$, $\hb_1 = `r fmt
 Compute these quantities from the unrounded coefficients.
 $\hb_2$ is multiplied by $20^2 = 400$,
 so plugging in the coefficients rounded to 3 decimal places,
-as the book prints them,
-moves $\hb_0 + 20\hb_1 + 400\hb_2$ by `r fmt_num(abs(rounding_shift), 2)` kg [@hernan2020causal, Chapter 12, p. 171].
+as the book prints them [@hernan2020causal, Chapter 12, p. 171],
+moves $\hb_0 + 20\hb_1 + 400\hb_2$ by `r fmt_num(abs(rounding_shift), 2)` kg.
 :::
 :::
 
@@ -983,6 +989,7 @@ sw_a_sex <- ip_weights(nhefs$qsmk, p_denominator = p_quit, p_numerator = p_quit_
 sex_fit <- lm(wt82_71 ~ qsmk * sex, data = nhefs, weights = sw_a_sex)
 sex_ci <- robust_ci(sex_fit)
 product_term <- sex_ci[sex_ci$term == "qsmk:sex1", ]
+stopifnot(nrow(product_term) == 1)
 ```
 :::
 

@@ -25,7 +25,8 @@ ip_weights <- function(treatment, p_denominator, p_numerator = NULL) {
     all(treatment %in% c(0, 1)),
     length(p_denominator) == length(treatment),
     all(p_denominator > 0 & p_denominator < 1),
-    is.null(p_numerator) || length(p_numerator) %in% c(1, length(treatment))
+    is.null(p_numerator) || length(p_numerator) %in% c(1, length(treatment)),
+    is.null(p_numerator) || all(p_numerator > 0 & p_numerator < 1)
   )
   density_of_treatment <- function(p) ifelse(treatment == 1, p, 1 - p)
   numerator <- if (is.null(p_numerator)) 1 else density_of_treatment(p_numerator)

@@ -18,6 +18,19 @@ test_that("robust_ci estimates linear combinations and transforms", {
   expect_equal(robust_ci(fit, transform = exp)$estimate, unname(exp(coef(fit))))
 })
 
+test_that("robust_ci matches the weighted HC0 sandwich by hand", {
+  w <- seq(0.5, 2, length.out = nrow(mtcars))
+  fit <- lm(mpg ~ wt, data = mtcars, weights = w)
+  x <- model.matrix(fit)
+  e <- residuals(fit)
+  bread <- solve(crossprod(x, w * x))
+  meat <- crossprod(x * (w * e))
+  se <- sqrt(diag(bread %*% meat %*% bread))
+  ci <- robust_ci(fit)
+  expect_equal(ci$upper - ci$estimate, unname(qnorm(0.975) * se))
+  expect_equal(robust_ci(fit, transform = exp)$lower, exp(ci$lower))
+})
+
 test_that("robust_ci names unnamed contrasts", {
   fit <- lm(mpg ~ wt, data = mtcars)
   ci <- robust_ci(fit, contrasts = rbind(c(1, 3), c(0, 1)))
