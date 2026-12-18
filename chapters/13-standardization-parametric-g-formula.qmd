@@ -711,6 +711,15 @@ two_methods <- data.frame(
   lower = c(ipw_effect$lower, g_ci[1]),
   upper = c(ipw_effect$upper, g_ci[2])
 )
+# The alt text says both estimates are near 3.5 kg, the intervals run from
+# about 2.5 to 4.5 kg, and the IP weighted one is wider at both ends.
+stopifnot(
+  abs(two_methods$estimate - 3.5) < 0.1,
+  abs(two_methods$lower - 2.5) < 0.1,
+  abs(two_methods$upper - 4.5) < 0.1,
+  ipw_effect$lower < g_ci[1],
+  ipw_effect$upper > g_ci[2]
+)
 ggplot2::ggplot(two_methods, ggplot2::aes(x = estimate, y = method)) +
   ggplot2::geom_pointrange(ggplot2::aes(xmin = lower, xmax = upper), color = "steelblue") +
   ggplot2::labs(x = "Effect of quitting on weight gain (kg)", y = NULL) +
