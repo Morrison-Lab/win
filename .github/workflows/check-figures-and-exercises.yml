@@ -3,6 +3,8 @@
 # pull request adds, as annotations, and with `fail: false` it never fails the
 # run. Switch a job to blocking (drop `fail: false`) once the figure and exercise
 # pull requests have run under it cleanly.
+# There is no push or manual trigger, because a diff-scoped check has nothing
+# to compare against outside a pull request.
 name: Check figures and exercises
 
 on:
@@ -10,7 +12,6 @@ on:
     paths:
       - '**.qmd'
       - '.github/workflows/check-figures-and-exercises.yml'
-  workflow_dispatch:
 
 jobs:
   exm-figures:
@@ -36,15 +37,17 @@ jobs:
     uses: Morrison-Lab/gha/.github/workflows/check-figure-alt-text.yml@v3
     with:
       fail: false
+      # Match the trigger's paths filter.
+      globs: '*.qmd'
       paths-ignore: '_extensions/**,latex-macros/**'
 
+  # These two callees take no paths-ignore input at gha v3.
   exercise-ends-with-task:
     permissions:
       contents: read
     uses: Morrison-Lab/gha/.github/workflows/check-exercise-ends-with-task.yml@v3
     with:
       fail: false
-      paths-ignore: '_extensions/**,latex-macros/**'
 
   exercise-question-paragraph:
     permissions:
@@ -52,7 +55,6 @@ jobs:
     uses: Morrison-Lab/gha/.github/workflows/check-exercise-question-paragraph.yml@v3
     with:
       fail: false
-      paths-ignore: '_extensions/**,latex-macros/**'
 
   multipart-exercises:
     permissions:

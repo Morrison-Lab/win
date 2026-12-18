@@ -213,7 +213,7 @@ and every review thread to be resolved, before a PR merges.
   duplicate crossref ids and definitions, the dependency graph, junk files,
   and the permissions of gha callers.
 - `check-figures-and-exercises.yml` reports, without failing,
-  examples with no figure, figures with no alt text,
+  examples and visualizations with no figure, figures with no alt text,
   and exercises that break the lab's exercise rules ([#158](https://github.com/Morrison-Lab/win/issues/158)).
 - `claude.yml` and `claude-code-review.yml` run the Claude agent and PR review.
 
