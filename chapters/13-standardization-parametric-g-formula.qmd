@@ -12,6 +12,16 @@ format:
 
 {{< include ../latex-macros/macros.qmd >}}
 
+```{r}
+#| label: setup
+#| include: false
+# nhefs_data(), standardized_means() and the other helpers live in R/.
+pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
+# Everyone with both visits, and the uncensored subset with a 1982 weight.
+nhefs_all <- nhefs_data(uncensored = FALSE)
+nhefs <- nhefs_data()
+```
+
 This chapter estimates the same causal effect as Chapter 12 (smoking cessation on weight gain in NHEFS) by **standardization**, now combined with outcome models: the **parametric g-formula**.
 IP weighting models the treatment (and censoring);
 standardization models the outcome.
@@ -23,6 +33,9 @@ This chapter is based on @hernan2020causal [Chapter 13, pp. 175-185].
 R and Stata code for this chapter's programs (Programs 13.x) is in Tom Palmer's
 [cibookex-r](https://remlapmot.github.io/cibookex-r/) companion (GPL-3.0),
 which descends from the authors' own code.
+The numbers in these notes are computed with code of our own
+from the NHEFS data as distributed in the R package [causaldata](https://cran.r-project.org/package=causaldata);
+each analysis's code is in a folded block next to it.
 
 Chapter 2 introduced standardization only as a nonparametric method.
 Combining it with models lets us handle many covariates and nondichotomous treatments.
@@ -42,8 +55,9 @@ Doubly robust estimators (Section 13.4) combine the two models and are consisten
 
 **Setting** (same as Chapter 12):
 
-- NHEFS: 1629 cigarette smokers aged 25-74 with a baseline visit and a follow-up visit about 10 years later
-- 1566 had weight measured at follow-up, i.e., are uncensored ($C = 0$)
+- NHEFS: `r nrow(nhefs_all)` smokers, between 25 and 74 years old at baseline,
+  who were seen again about 10 years later
+- `r nrow(nhefs)` had weight measured at follow-up, i.e., are uncensored ($C = 0$)
 - Treatment $A$: smoking cessation (1: yes, 0: no); outcome $Y$: weight gain (kg)
 
 **Causal effect of interest**:
@@ -54,7 +68,10 @@ the difference in mean weight gain had everybody been treated and uncensored ver
 :::
 
 ::: {.notes}
-Quitters and non-quitters differ in the distribution of predictors of weight gain (Table 12.1), so the associational difference $\E{Y \mid A = 1, C = 0} - \E{Y \mid A = 0, C = 0} = 2.5$ kg is not expected to equal the causal difference.
+Quitters and non-quitters differ in characteristics that predict weight gain (Table 12.1),
+so the associational difference
+$\E{Y \mid A = 1, C = 0} - \E{Y \mid A = 0, C = 0} = `r fmt_num(diff(tapply(nhefs$wt82_71, nhefs$qsmk, mean)))`$ kg
+is not expected to equal the causal difference.
 
 As in Chapter 12, we assume that the 9 baseline variables in $L$ suffice to adjust for both confounding and selection bias:
 
@@ -149,7 +166,7 @@ The choice defines the target population of the causal effect.
 ## Why we model the outcome
 
 **Problem**: nonparametric estimation of $\E{Y \mid A = 1, C = 0, L = l}$ (as in Section 2.3) is out of the question.
-Only 403 uncensored treated individuals are spread across possibly millions of strata of the 9 confounders.
+Only `r sum(nhefs$qsmk)` uncensored treated individuals are spread across possibly millions of strata of the 9 confounders.
 Same for the untreated.
 
 **Solution**: fit a parametric model for the mean outcome.
@@ -168,11 +185,44 @@ The model assumes each covariate contributes additively to the mean, except that
 :::
 
 ::: {.notes}
-Fitting this model (book's Program 13.1) gives a predicted mean $\hE{Y \mid A = a, C = 0, L = l}$ for each combination of $A$ and $L$, and hence for each of the 403 uncensored treated and 1163 uncensored untreated individuals.
+```{r}
+#| label: nhefs-outcome-model
+#| code-fold: true
+#| code-summary: "R code: outcome model"
+# Linear model for weight gain among the uncensored: treatment, the nine
+# confounders (squares of the continuous ones), and treatment x intensity.
+outcome_fit <- lm(
+  nhefs_confounder_formula("wt82_71", extra = c("qsmk", "qsmk:smokeintensity")),
+  data = nhefs
+)
+predicted <- predict(outcome_fit, newdata = nhefs)
+# Least squares with an intercept: the mean prediction equals the mean outcome.
+stopifnot(isTRUE(all.equal(mean(predicted), mean(nhefs$wt82_71))))
 
-For example, a non-quitter who is male, white, age 26, a college dropout, smoking 15 cigarettes/day for 12 years, with moderate exercise, very active, and weighing 112 kg had a predicted mean weight gain of 0.34 kg (individual 24770 in the data).
+# The individual described below.
+example_person <- nhefs[nhefs$seqn == 24770, ]
+stopifnot(
+  nrow(example_person) == 1,
+  example_person$qsmk == 0, example_person$sex == 0, example_person$race == 0,
+  example_person$age == 26, example_person$education == 4,
+  example_person$smokeintensity == 15, example_person$smokeyrs == 12,
+  example_person$exercise == 1, example_person$active == 0
+)
+```
 
-The mean of the predicted values was 2.6 kg, matching the mean observed weight gain (observed values ranged from $-41.3$ to $48.5$ kg).
+Fitting this model (book's Program 13.1)
+gives a predicted mean $\hE{Y \mid A = a, C = 0, L = l}$ for each combination of $A$ and $L$,
+and hence for each of the `r sum(nhefs$qsmk)` uncensored treated and `r sum(nhefs$qsmk == 0)` uncensored untreated individuals.
+
+For example, individual 24770 in the data is a non-quitter:
+a white man, aged 26, who started but did not finish college,
+had smoked 15 cigarettes a day for 12 years,
+exercised moderately, was very active in daily life, and weighed `r fmt_num(example_person$wt71, 0)` kg.
+His predicted mean weight gain was `r fmt_num(predict(outcome_fit, newdata = example_person), 2)` kg.
+
+The mean of the predicted values was `r fmt_num(mean(predicted))` kg,
+the same as the mean observed weight gain
+(observed values ranged from `r fmt_num(min(nhefs$wt82_71))` to `r fmt_num(max(nhefs$wt82_71))` kg).
 :::
 
 ### Supplement: Other Outcome and Treatment Types
@@ -265,35 +315,116 @@ The averaging step weights each stratum by its share of rows, which is how it im
 
 ### Example: NHEFS
 
+::: {.notes}
+```{r}
+#| label: nhefs-standardization
+#| code-fold: true
+#| code-summary: "R code: parametric g-formula with a bootstrap interval"
+# Steps 2-4 of the algorithm: predictions with treatment set to 0 and to 1
+# for all smokers, censored included, averaged over their covariates.
+g_means <- standardized_means(outcome_fit, nhefs_all, treatment = "qsmk")
+g_effect <- g_means[["1"]] - g_means[["0"]]
+
+# Nonparametric bootstrap: resample smokers with replacement, refit the
+# outcome model on the uncensored, and standardize to the resample.
+g_formula_effect <- function(d) {
+  fit <- lm(formula(outcome_fit), data = d[!d$cens, ])
+  means <- standardized_means(fit, d, treatment = "qsmk")
+  means[["1"]] - means[["0"]]
+}
+n_boot <- 1000
+set.seed(20261218)
+boot_effects <- replicate(n_boot, {
+  g_formula_effect(nhefs_all[sample(nrow(nhefs_all), replace = TRUE), ])
+})
+boot_se <- sd(boot_effects)
+g_ci <- g_effect + c(-1, 1) * stats::qnorm(0.975) * boot_se
+
+# The interval from only the first 200 bootstrap samples, which the text
+# calls almost the same.
+n_boot_small <- 200
+g_ci_small <- g_effect + c(-1, 1) * stats::qnorm(0.975) * sd(boot_effects[seq_len(n_boot_small)])
+stopifnot(abs(g_ci_small - g_ci) < 0.15)
+```
+:::
+
 ::: {#exm-nhefs-standardization}
 ## Parametric g-formula in NHEFS
 
 Applying the four steps with the outcome model of @exm-nhefs-outcome-model (book's Program 13.3):
 
-- standardized mean in the untreated (block 2): 1.66 kg
-- standardized mean in the treated (block 3): 5.18 kg
-- estimated effect: $5.18 - 1.66 = 3.52 \approx 3.5$ kg
+- standardized mean in the untreated (block 2): `r fmt_num(g_means[["0"]], 2)` kg
+- standardized mean in the treated (block 3): `r fmt_num(g_means[["1"]], 2)` kg
+- estimated effect: $`r fmt_num(g_means[["1"]], 2)` - `r fmt_num(g_means[["0"]], 2)` = `r fmt_num(g_effect, 2)` \approx `r fmt_num(g_effect)`$ kg
 
-With a nonparametric bootstrap (Program 13.4), the 95% confidence interval is 2.6 to 4.5 kg.
+With a nonparametric bootstrap (Program 13.4), the 95% confidence interval is `r fmt_num(g_ci[1])` to `r fmt_num(g_ci[2])` kg.
+@fig-nhefs-bootstrap shows the `r n_boot` bootstrap estimates behind that interval
+as an empirical cumulative distribution,
+which plots every estimate without a choice of bins or bandwidth.
+
+```{r}
+#| label: fig-nhefs-bootstrap
+#| fig-cap: "Empirical cumulative distribution of the effect of quitting smoking on weight gain, standardized by the parametric g-formula, across the bootstrap samples. The solid line marks the estimate from the full data, and the dashed lines mark the 95% confidence interval."
+#| fig-alt: "Step curve rising from 0 to 1 that shows the cumulative share of bootstrap estimates of the effect of quitting smoking on weight gain, in kilograms. The curve is steepest near the full-data estimate, marked by a solid vertical line, and dashed vertical lines on either side mark the lower and upper confidence limits."
+#| fig-height: 3.5
+#| code-fold: true
+#| code-summary: "R code: distribution of the bootstrap estimates"
+ggplot2::ggplot(data.frame(effect = boot_effects), ggplot2::aes(x = effect)) +
+  ggplot2::stat_ecdf(color = "steelblue") +
+  ggplot2::geom_vline(xintercept = g_effect) +
+  ggplot2::geom_vline(xintercept = g_ci, linetype = "dashed") +
+  ggplot2::labs(
+    x = "Standardized effect of quitting on weight gain (kg)",
+    y = "Share of bootstrap samples at or below"
+  ) +
+  ggplot2::theme_minimal()
+```
 :::
 
 ::: {.notes}
+```{r}
+#| label: nhefs-ipw-comparison
+#| code-fold: true
+#| code-summary: "R code: Chapter 12's IP weighted estimate, for comparison"
+# Stabilized weights for treatment and censoring, SW^{A,C}, as in Chapter 12.
+p_quit <- fitted(glm(nhefs_confounder_formula("qsmk"), family = binomial(), data = nhefs_all))
+sw_a <- ip_weights(nhefs_all$qsmk, p_denominator = p_quit, p_numerator = mean(nhefs_all$qsmk))
+uncensored <- 1 - nhefs_all$cens
+p_unc_given_l <- fitted(glm(
+  nhefs_confounder_formula("uncensored", extra = "qsmk"),
+  family = binomial(),
+  data = cbind(nhefs_all, uncensored)
+))
+p_unc_given_a <- fitted(glm(uncensored ~ qsmk, family = binomial(), data = nhefs_all))
+sw_ac <- (sw_a * p_unc_given_a / p_unc_given_l)[uncensored == 1]
+ipw_fit <- lm(wt82_71 ~ qsmk, data = nhefs, weights = sw_ac)
+ipw_ci <- robust_ci(ipw_fit)
+ipw_effect <- ipw_ci[ipw_ci$term == "qsmk", ]
+# The text says the two methods give the same estimate to one decimal.
+stopifnot(fmt_num(ipw_effect$estimate) == fmt_num(g_effect))
+# The callout below says the two intervals differ, as the book's do.
+stopifnot(fmt_num(g_ci[1]) != fmt_num(ipw_effect$lower))
+```
 
 ::: {.callout-warning title="Two Different Confidence Intervals"}
 The two intervals in the book belong to different methods.
-The bootstrap interval (2.6, 4.5) is the parametric g-formula's own [@hernan2020causal, Chapter 13, p. 179].
-The interval (2.5, 4.5) is the one for the IP weighted estimate with weights $SW^{A,C}$ in Chapter 12 [@hernan2020causal, Chapter 12, p. 174].
+The book reports (2.6, 4.5) for the parametric g-formula, from the bootstrap [@hernan2020causal, Chapter 13, p. 179];
+the code here gives (`r fmt_num(g_ci[1])`, `r fmt_num(g_ci[2])`).
+It reports (2.5, 4.5) for the IP weighted estimate with weights $SW^{A,C}$ in Chapter 12 [@hernan2020causal, Chapter 12, p. 174];
+the code here gives (`r fmt_num(ipw_effect$lower)`, `r fmt_num(ipw_effect$upper)`).
 The summary in Section 13.5 states one interval, (2.5, 4.5), for both methods together [@hernan2020causal, Chapter 13, p. 181];
-that interval matches the IP weighted one, and the g-formula's own is (2.6, 4.5).
+that is the IP weighted interval, not the g-formula's own.
 :::
 :::
 
 ::: {.callout-note title="Technical Point 13.1: Bootstrapping"}
 The **nonparametric bootstrap** estimates standard errors when analytic or large-sample formulas are impractical:
 
-1. Draw a sample of size 1629 **with replacement** from the 1629 individuals (a bootstrap sample).
+1. Draw a sample of size `r nrow(nhefs_all)` **with replacement** from the `r nrow(nhefs_all)` individuals (a bootstrap sample).
 2. Compute the effect estimate in the bootstrap sample with the same method (here, standardization).
-3. Repeat many times (the book uses 1000).
+3. Repeat many times.
+   The book uses 1000 bootstrap samples [@hernan2020causal, Technical Point 13.1, p. 180];
+   the code here uses `r n_boot`.
 4. The standard deviation of the bootstrap estimates estimates the standard error;
    the 95% CI is the estimate $\pm 1.96 \times$ that standard error.
 
@@ -301,8 +432,11 @@ The **nonparametric bootstrap** estimates standard errors when analytic or large
 
 - When an estimator's limiting distribution is normal, Wald intervals with bootstrap standard errors are calibrated in large samples.
   For IP weighted MSM estimates, the bootstrap interval is calibrated, whereas the robust ("sandwich") variance from Chapter 12 often gives a conservative, wider interval.
-- Published analyses often use 200-500 bootstrap samples to save computation;
-  in this example that would have given an almost identical interval, but not necessarily in general.
+- Published analyses often use 200-500 bootstrap samples to save computation.
+  Here, the first `r n_boot_small` of the `r n_boot` bootstrap samples alone give
+  (`r fmt_num(g_ci_small[1])`, `r fmt_num(g_ci_small[2])`),
+  almost the same interval,
+  but that need not hold in general [@hernan2020causal, Technical Point 13.1, p. 180].
   The "bag of little bootstraps" (Kleiner et al. 2014) is a scalable alternative.
 - Wasserman (2004) introduces the theory behind the bootstrap.
 :::
@@ -328,7 +462,7 @@ The **nonparametric bootstrap** estimates standard errors when analytic or large
 
 - A **large** difference between the two estimates signals serious misspecification in at least one of them.
 - A **small** difference does not guarantee correct models, but it is reassuring: badly misspecified models are unlikely to produce biases of similar magnitude and direction.
-- In NHEFS both estimates round to **3.5 kg**.
+- In NHEFS both estimates round to **`r fmt_num(g_effect)` kg**.
 - Neither method modeled the confounders $L$: IP weighting does not need their distribution, and standardization used their empirical distribution.
 :::
 :::
@@ -556,9 +690,41 @@ Using two clever covariates, $A/\hat\pi(L)$ and $(1-A)/\{1 - \hat\pi(L)\}$, also
 
 Our first estimates from real data, by IP weighting and by the parametric g-formula:
 
-- mean weight gain: 5.2 kg if everybody had quit, 1.7 kg if nobody had quit
-- effect: **3.5 kg** by both methods (95% CI: 2.5, 4.5 for IP weighting;
-  2.6, 4.5 for the g-formula)
+- mean weight gain: `r fmt_num(g_means[["1"]])` kg if everybody had quit,
+  `r fmt_num(g_means[["0"]])` kg if nobody had quit
+- effect: **`r fmt_num(g_effect)` kg** by both methods
+  (95% CI: `r fmt_num(ipw_effect$lower)`, `r fmt_num(ipw_effect$upper)` for IP weighting;
+  `r fmt_num(g_ci[1])`, `r fmt_num(g_ci[2])` for the g-formula)
+
+@fig-nhefs-two-methods puts the two estimates and their intervals side by side.
+
+```{r}
+#| label: fig-nhefs-two-methods
+#| fig-cap: "Effect of quitting smoking on weight gain in NHEFS, estimated by IP weighting (robust 95% confidence interval) and by the parametric g-formula (bootstrap 95% confidence interval)."
+#| fig-alt: "Two point estimates with horizontal interval bars, one row for IP weighting and one for the parametric g-formula. Both point estimates sit near 3.5 kilograms, and the two intervals nearly coincide, running from about 2.5 to 4.5 kilograms; the IP weighted one is slightly wider at both ends."
+#| fig-height: 2
+#| code-fold: true
+#| code-summary: "R code: the two estimates with their intervals"
+two_methods <- data.frame(
+  method = c("IP weighting", "Parametric g-formula"),
+  estimate = c(ipw_effect$estimate, g_effect),
+  lower = c(ipw_effect$lower, g_ci[1]),
+  upper = c(ipw_effect$upper, g_ci[2])
+)
+# The alt text says both estimates are near 3.5 kg, the intervals run from
+# about 2.5 to 4.5 kg, and the IP weighted one is wider at both ends.
+stopifnot(
+  abs(two_methods$estimate - 3.5) < 0.1,
+  abs(two_methods$lower - 2.5) < 0.1,
+  abs(two_methods$upper - 4.5) < 0.1,
+  ipw_effect$lower < g_ci[1],
+  ipw_effect$upper > g_ci[2]
+)
+ggplot2::ggplot(two_methods, ggplot2::aes(x = estimate, y = method)) +
+  ggplot2::geom_pointrange(ggplot2::aes(xmin = lower, xmax = upper), color = "steelblue") +
+  ggplot2::labs(x = "Effect of quitting on weight gain (kg)", y = NULL) +
+  ggplot2::theme_minimal()
+```
 :::
 
 Agreement across methods (and, in the next chapters, g-estimation, outcome regression, and propensity scores) is reassuring because each relies on different modeling assumptions.
@@ -618,8 +784,8 @@ The book's closing message: skepticism of observational causal inferences should
 
 1. **Standardized mean**: $\sum_l \E{Y \mid A = a, C = 0, L = l} \Pr[L = l] = \E{\E{Y \mid A = a, C = 0, L}}$
 2. **Parametric g-formula**: estimate the conditional mean with a parametric model and average predictions over the empirical distribution of $L$ (the four-step algorithm)
-3. **NHEFS**: standardized means 5.18 kg (quit) and 1.66 kg (did not quit);
-   effect 3.5 kg, essentially the same as IP weighting
+3. **NHEFS**: standardized means `r fmt_num(g_means[["1"]], 2)` kg (quit) and `r fmt_num(g_means[["0"]], 2)` kg (did not quit);
+   effect `r fmt_num(g_effect)` kg, essentially the same as IP weighting
 4. **Bootstrap**: resample individuals with replacement to estimate the standard error
 5. **IP weighting vs standardization**: equal without models;
    with models they rely on different assumptions, so compare them

@@ -203,6 +203,8 @@ and every estimate or count computed from the data comes from inline R
 (`fmt_num()` for estimates), never typed by hand.
 Put the analysis code in a `.notes` div, folded (`code-fold: true` with a `code-summary`),
 so it stays off the slides.
+Guard each qualitative claim about a computed result
+(such as "the two estimates agree") with `stopifnot()` in the chunk that computes it.
 Draw every causal diagram with `draw_dag()` (`R/draw_dag.R`),
 which marks conditioned nodes as squares and unmeasured nodes in gray.
 `freeze: auto` re-runs a chapter only when its own source changes,
