@@ -18,7 +18,6 @@ format:
 #| message: false
 #| warning: false
 library(dagitty)
-library(patchwork)
 
 # draw_dag() is the win package's shared helper (R/draw_dag.R).
 pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
@@ -55,19 +54,21 @@ In the presence of confounding, "association is not causation" holds no matter h
 ---
 
 ```{r}
-#| label: dag-ch7-1
+#| label: fig-dag-7-1
 #| echo: false
 #| fig-width: 4
 #| fig-height: 2.5
-#| fig-cap: "Figure 7.1 (same as Figure 6.1). L is a common cause of treatment A and outcome Y."
-dag_7_1 <- dagitty('dag {
-  L [pos="0,1"]; A [pos="1,0"]; Y [pos="2,0"]
-  L -> A; L -> Y; A -> Y
-}')
-draw_dag(dag_7_1)
+#| fig-cap: "Book Figure 7.1 (same as Book Figure 6.1): $L$ is a common cause of treatment $A$ and outcome $Y$."
+#| fig-alt: "Causal diagram with nodes L, A and Y. Arrows run from L to A, from L to Y and from A to Y."
+draw_dag(
+  'dag {
+    L [pos="0,1"]; A [pos="1,0"]; Y [pos="2,0"]
+    L -> A; L -> Y; A -> Y
+  }'
+)
 ```
 
-In Figure 7.1 there are two sources of association between $A$ and $Y$:
+In @fig-dag-7-1 there are two sources of association between $A$ and $Y$:
 
 - the causal path $A \rightarrow Y$;
 - the path $A \leftarrow L \rightarrow Y$ through the common cause $L$.
@@ -84,9 +85,9 @@ Equivalently, it begins with an arrow into $A$ [@hernan2020causal, p. 91].
 :::
 
 ::: {#exm-backdoor-path-7-1}
-## The Backdoor Path in Figure 7.1
+## The Backdoor Path in Book Figure 7.1
 
-Deleting the arrow $A \rightarrow Y$ from Figure 7.1 leaves $A \leftarrow L \rightarrow Y$ in place,
+Deleting the arrow $A \rightarrow Y$ from @fig-dag-7-1 leaves $A \leftarrow L \rightarrow Y$ in place,
 and that path starts with an arrow into $A$,
 so it is a backdoor path.
 The path $A \rightarrow Y$ is causal, so it is not a backdoor path.
@@ -113,9 +114,9 @@ There is **no confounding** when $A$ and $Y$ share no common cause.
 :::
 
 ::: {#exm-confounding-7-1}
-## Confounding in Figure 7.1
+## Confounding in Book Figure 7.1
 
-In Figure 7.1, $L$ causes both $A$ and $Y$.
+In @fig-dag-7-1, $L$ causes both $A$ and $Y$.
 For illustration, let $L$ be binary,
 let $\Pr[A = 1 \mid L = 1] > \Pr[A = 1 \mid L = 0]$
 and $\Pr[Y = 1 \mid L = 1] > \Pr[Y = 1 \mid L = 0]$,
@@ -133,39 +134,53 @@ The gap between them is confounding.
 ---
 
 ```{r}
-#| label: dag-ch7-2-3
+#| label: fig-dag-7-2
 #| echo: false
-#| fig-width: 8
-#| fig-height: 3
-#| fig-cap: "Left: Figure 7.2, in which L causes A, and L and Y share the unmeasured cause U. Right: Figure 7.3, in which L causes Y, and L and A share the unmeasured cause U. Unmeasured nodes are gray."
-dag_7_2 <- dagitty('dag {
-  U [pos="1,1"]; L [pos="0,1"]; A [pos="1,0"]; Y [pos="2,0"]
-  U -> L; U -> Y; L -> A; A -> Y
-}')
-dag_7_3 <- dagitty('dag {
-  U [pos="0,0.5"]; L [pos="1,1"]; A [pos="1,0"]; Y [pos="2,0"]
-  U -> A; U -> L; L -> Y; A -> Y
-}')
-draw_dag(dag_7_2, unmeasured = "U", title = "Figure 7.2") +
-  draw_dag(dag_7_3, unmeasured = "U", title = "Figure 7.3")
+#| fig-width: 4
+#| fig-height: 2.5
+#| fig-cap: "Book Figure 7.2: $L$ causes $A$, and $L$ and $Y$ share the unmeasured cause $U$."
+#| fig-alt: "Causal diagram with nodes U, L, A and Y. Arrows run from U to L, from U to Y, from L to A and from A to Y. U is gray because it is unmeasured."
+draw_dag(
+  'dag {
+    U [pos="1,1"]; L [pos="0,1"]; A [pos="1,0"]; Y [pos="2,0"]
+    U -> L; U -> Y; L -> A; A -> Y
+  }',
+  unmeasured = "U"
+)
+```
+
+```{r}
+#| label: fig-dag-7-3
+#| echo: false
+#| fig-width: 4
+#| fig-height: 2.5
+#| fig-cap: "Book Figure 7.3: $L$ causes $Y$, and $L$ and $A$ share the unmeasured cause $U$."
+#| fig-alt: "Causal diagram with nodes U, L, A and Y. Arrows run from U to A, from U to L, from L to Y and from A to Y. U is gray because it is unmeasured."
+draw_dag(
+  'dag {
+    U [pos="0,0.5"]; L [pos="1,1"]; A [pos="1,0"]; Y [pos="2,0"]
+    U -> A; U -> L; L -> Y; A -> Y
+  }',
+  unmeasured = "U"
+)
 ```
 
 ::: {#exm-confounding-in-practice}
 ## Confounding Across Fields
 
-- **Occupational factors** (Figure 7.1):
+- **Occupational factors** (@fig-dag-7-1):
   physical fitness $L$ causes both working as a firefighter $A$ and lower mortality $Y$ (**healthy worker bias**).
-- **Clinical decisions** (Figure 7.1 or 7.2):
+- **Clinical decisions** (@fig-dag-7-1 or @fig-dag-7-2):
   heart disease $L$ is an indication for aspirin $A$ and a risk factor for stroke $Y$,
   either directly or through unmeasured atherosclerosis $U$ (**confounding by indication** or **channeling**).
-- **Lifestyle** (Figure 7.3):
+- **Lifestyle** (@fig-dag-7-3):
   personality and social factors $U$ lead to both lack of exercise $A$ and smoking $L$, which affects death $Y$.
-- **Genetic factors** (Figure 7.3):
+- **Genetic factors** (@fig-dag-7-3):
   a DNA sequence $L$ that affects trait $Y$ is more frequent among carriers of sequence $A$
   (**linkage disequilibrium** or **population stratification**).
-- **Social factors** (Figure 7.1):
+- **Social factors** (@fig-dag-7-1):
   disability at age 55 $L$ affects income at age 65 $A$ and disability at age 75 $Y$.
-- **Environmental exposures** (Figure 7.3):
+- **Environmental exposures** (@fig-dag-7-3):
   weather $U$ affects levels of particulate matter $A$ and of other pollutants $L$ that cause coronary heart disease $Y$.
 
 In every item a variable ($L$ or $U$) causes both treatment and outcome,
@@ -375,9 +390,9 @@ A set of covariates $L$ satisfies the **backdoor criterion** if
 :::
 
 ::: {#exm-backdoor-criterion-7-1}
-## Checking the Backdoor Criterion in Figure 7.1
+## Checking the Backdoor Criterion in Book Figure 7.1
 
-In Figure 7.1 the only backdoor path is $A \leftarrow L \rightarrow Y$.
+In @fig-dag-7-1 the only backdoor path is $A \leftarrow L \rightarrow Y$.
 
 - The set $\{L\}$ satisfies the criterion:
   $L$ is a non-collider on that path, so conditioning on it blocks the path, and $L$ is not a descendant of $A$.
@@ -437,7 +452,8 @@ The set $\{L\}$ fails the backdoor criterion, because $L$ is a descendant of $A$
    there are no backdoor paths, the empty set satisfies the criterion, and there is **no confounding**.
    This is a marginally randomized experiment;
    under faithfulness, $Y^a \ind A$ holds exactly when $A$ and $Y$ have no common cause.
-2. **Common causes, but a set $L$ of measured non-descendants of $A$ blocks all backdoor paths** (e.g., Figure 7.1):
+2. **Common causes, but a set $L$ of measured non-descendants of $A$
+   blocks all backdoor paths** (e.g., @fig-dag-7-1):
    there is confounding, but adjusting for $L$ removes the bias it causes.
    This is a conditionally randomized experiment, with an arrow $L \rightarrow A$ by design.
 :::
@@ -473,9 +489,9 @@ the point is that $L$ is enough to block every backdoor path.
 :::
 
 ::: {#exm-no-unmeasured-confounding-7-2}
-## No Unmeasured Confounding in Figure 7.2
+## No Unmeasured Confounding in Book Figure 7.2
 
-In Figure 7.2 the common cause $U$ of $A$ and $Y$ is unmeasured,
+In @fig-dag-7-2 the common cause $U$ of $A$ and $Y$ is unmeasured,
 but the measured $L$ blocks the only backdoor path, $A \leftarrow L \leftarrow U \rightarrow Y$, and is not a descendant of $A$.
 So $\{L\}$ is a sufficient set and there is no unmeasured confounding given $L$,
 even though there is confounding and $U$ was never recorded.
@@ -498,41 +514,57 @@ The book refers to Greenland and Robins (1986, 2009) for a detailed discussion o
 ---
 
 ::: {#exm-backdoor-figures-7-1-to-7-3}
-## The Backdoor Criterion in Figures 7.1-7.3
+## The Backdoor Criterion in Book Figures 7.1-7.3
 
-- **Figure 7.1**: the backdoor path $A \leftarrow L \rightarrow Y$ is blocked by conditioning on $L$.
-- **Figure 7.2**: the backdoor path $A \leftarrow L \leftarrow U \rightarrow Y$ could be blocked by $U$, which is unmeasured, but it is also blocked by $L$.
-- **Figure 7.3**: the backdoor path $A \leftarrow U \rightarrow L \rightarrow Y$ is also blocked by $L$.
+- **@fig-dag-7-1**: the backdoor path $A \leftarrow L \rightarrow Y$ is blocked by conditioning on $L$.
+- **@fig-dag-7-2**: the backdoor path $A \leftarrow L \leftarrow U \rightarrow Y$ could be blocked by $U$,
+  which is unmeasured,
+  but it is also blocked by $L$.
+- **@fig-dag-7-3**: the backdoor path $A \leftarrow U \rightarrow L \rightarrow Y$ is also blocked by $L$.
 
 In all three there is confounding, but $\{L\}$ is a sufficient set, so there is **no unmeasured confounding given $L$** (@def-no-unmeasured-confounding).
 :::
 
-### M-bias: Figure 7.4
+### M-bias: Book Figure 7.4
 
 ---
 
 ```{r}
-#| label: dag-ch7-4-5
+#| label: fig-dag-7-4
 #| echo: false
-#| fig-width: 8
+#| fig-width: 4
 #| fig-height: 3
-#| fig-cap: "Left: Figure 7.4, in which L is a collider on the path A <- U2 -> L <- U1 -> Y. Right: Figure 7.5, which adds the arrow L -> A."
-dag_7_4 <- dagitty('dag {
-  U2 [pos="0,2"]; U1 [pos="2,2"]; L [pos="1,1"]; A [pos="0,0"]; Y [pos="2,0"]
-  U2 -> A; U2 -> L; U1 -> L; U1 -> Y; A -> Y
-}')
-dag_7_5 <- dagitty('dag {
-  U2 [pos="0,2"]; U1 [pos="2,2"]; L [pos="1,1"]; A [pos="0,0"]; Y [pos="2,0"]
-  U2 -> A; U2 -> L; U1 -> L; U1 -> Y; L -> A; A -> Y
-}')
-draw_dag(dag_7_4, unmeasured = c("U1", "U2"), title = "Figure 7.4") +
-  draw_dag(dag_7_5, unmeasured = c("U1", "U2"), title = "Figure 7.5")
+#| fig-cap: "Book Figure 7.4: $L$ is a collider on the path $A \\leftarrow U_2 \\rightarrow L \\leftarrow U_1 \\rightarrow Y$."
+#| fig-alt: "Causal diagram with nodes U2, U1, L, A and Y. Arrows run from U2 to A, from U2 to L, from U1 to L, from U1 to Y and from A to Y. U1 and U2 are gray because they are unmeasured."
+draw_dag(
+  'dag {
+    U2 [pos="0,2"]; U1 [pos="2,2"]; L [pos="1,1"]; A [pos="0,0"]; Y [pos="2,0"]
+    U2 -> A; U2 -> L; U1 -> L; U1 -> Y; A -> Y
+  }',
+  unmeasured = c("U1", "U2")
+)
+```
+
+```{r}
+#| label: fig-dag-7-5
+#| echo: false
+#| fig-width: 4
+#| fig-height: 3
+#| fig-cap: "Book Figure 7.5: Book Figure 7.4 with the added arrow $L \\rightarrow A$."
+#| fig-alt: "Causal diagram with nodes U2, U1, L, A and Y. Arrows run from U2 to A, from U2 to L, from U1 to L, from U1 to Y, from L to A and from A to Y. U1 and U2 are gray because they are unmeasured."
+draw_dag(
+  'dag {
+    U2 [pos="0,2"]; U1 [pos="2,2"]; L [pos="1,1"]; A [pos="0,0"]; Y [pos="2,0"]
+    U2 -> A; U2 -> L; U1 -> L; U1 -> Y; L -> A; A -> Y
+  }',
+  unmeasured = c("U1", "U2")
+)
 ```
 
 ::: {#exm-figure-7-4-no-confounding}
-## No Confounding in Figure 7.4
+## No Confounding in Book Figure 7.4
 
-In Figure 7.4 $A$ and $Y$ share no common cause, so there is **no confounding**.
+In @fig-dag-7-4 $A$ and $Y$ share no common cause, so there is **no confounding**.
 The only backdoor path, $A \leftarrow U_2 \rightarrow L \leftarrow U_1 \rightarrow Y$, is blocked by the unconditioned collider $L$,
 so the empty set satisfies the backdoor criterion
 and @thm-backdoor-exchangeability-ch7 gives $Y^a \ind A$.
@@ -545,14 +577,15 @@ With positivity and consistency, @prp-marginal-identification-ch7 then gives $\P
 Let $A$ be physical activity, $Y$ cervical cancer, $U_1$ a pre-cancer lesion,
 $L$ a Pap smear (a diagnostic test for pre-cancer),
 and $U_2$ a health-conscious personality that leads to more physical activity and more doctor visits.
-Under Figure 7.4 the effect of $A$ on $Y$ is unconfounded,
+Under @fig-dag-7-4 the effect of $A$ on $Y$ is unconfounded,
 and there is no need to adjust for $L$ to compute $\Pr[Y^{a=1} = 1]$ or $\Pr[Y^{a=0} = 1]$ [@hernan2020causal, p. 95].
 :::
 
 ---
 
 ::: {.callout-warning title="Adjusting for a Collider Creates Bias"}
-In Figure 7.4, conditioning on the collider $L$ opens the path $A \leftarrow U_2 \rightarrow L \leftarrow U_1 \rightarrow Y$,
+In @fig-dag-7-4,
+conditioning on the collider $L$ opens the path $A \leftarrow U_2 \rightarrow L \leftarrow U_1 \rightarrow Y$,
 so adjusting for $L$ (by stratification or by standardization over $L$) **creates** bias where there was none.
 :::
 
@@ -562,7 +595,7 @@ so adjusting for $L$ (by stratification or by standardization over $L$) **create
 **M-bias** is the bias that arises from conditioning on a variable $L$ that is a common effect of two variables $U_1$ and $U_2$,
 where $U_2$ is a cause of treatment $A$, $U_1$ is a cause of the outcome $Y$,
 $U_1$ and $U_2$ are marginally independent,
-and $A$ and $Y$ share no common cause (as in Figure 7.4).
+and $A$ and $Y$ share no common cause (as in @fig-dag-7-4).
 The book classifies it as a form of [selection bias](08-selection-bias.qmd#def-selection-bias), the subject of Chapter 8 [@hernan2020causal, p. 97].
 <!-- local-definition-ok: this is the Figure 7.4 special case (marginally independent causes, no common cause of treatment and outcome) where the book first names M-bias; Chapter 8's def-m-bias gives the general definition, including descendants of the collider. -->
 :::
@@ -580,7 +613,7 @@ even though the unadjusted comparison is unconfounded and equals the causal cont
 ::: {#rem-unconditional-without-conditional}
 ## Unconditional Without Conditional Exchangeability
 
-In Figure 7.4, $Y^a \ind A$ holds but, under faithfulness, $Y^a \ind A \mid L$ does not.
+In @fig-dag-7-4, $Y^a \ind A$ holds but, under faithfulness, $Y^a \ind A \mid L$ does not.
 The average causal effect is identified by @prp-marginal-identification-ch7,
 but the effects within levels of $L$ are generally not identified by adjusting for $L$,
 and standardizing over $L$ generally gives a biased estimate of $\Pr[Y^a = 1]$.
@@ -596,14 +629,16 @@ If $U_1$ caused $U_2$, $U_2$ caused $U_1$, or an unmeasured $U_3$ caused both,
 $A$ and $Y$ would have a common cause, and there would be neither unconditional nor conditional exchangeability given $L$.
 :::
 
-### Intractable Bias: Figure 7.5
+### Intractable Bias: Book Figure 7.5
 
 ---
 
 ::: {#exm-intractable-bias-7-5}
-## Intractable Bias in Figure 7.5
+## Intractable Bias in Book Figure 7.5
 
-Figure 7.5 adds the arrow $L \rightarrow A$, which creates the open backdoor path $A \leftarrow L \leftarrow U_1 \rightarrow Y$: there is confounding.
+@fig-dag-7-5 adds the arrow $L \rightarrow A$,
+which creates the open backdoor path $A \leftarrow L \leftarrow U_1 \rightarrow Y$:
+there is confounding.
 
 - Conditioning on $L$ blocks $A \leftarrow L \leftarrow U_1 \rightarrow Y$,
 - but opens $A \leftarrow U_2 \rightarrow L \leftarrow U_1 \rightarrow Y$, on which $L$ is a collider.
@@ -614,20 +649,37 @@ exchangeability fails both marginally and within levels of $L$.
 :::
 
 ::: {.callout-note title="Being a Collider Is Path-Specific"}
-In Figure 7.5, $L$ is a collider on $A \leftarrow U_2 \rightarrow L \leftarrow U_1 \rightarrow Y$
+In @fig-dag-7-5, $L$ is a collider on $A \leftarrow U_2 \rightarrow L \leftarrow U_1 \rightarrow Y$
 but a non-collider on $A \leftarrow L \leftarrow U_1 \rightarrow Y$.
 A variable is a collider only relative to a given path.
 :::
 
+```{r}
+#| label: fig-dag-7-6
+#| echo: false
+#| fig-width: 4
+#| fig-height: 3
+#| fig-cap: "Book Figure 7.6: Book Figure 7.5 with the arrows $U_1 \\rightarrow Y$ and $U_2 \\rightarrow A$ replaced by paths through $L_1$ and $L_2$."
+#| fig-alt: "Causal diagram with nodes U2, U1, L, L1, L2, A and Y. Arrows run from U1 to L, from U1 to L1, from L1 to Y, from U2 to L, from U2 to L2, from L2 to A, from L to A and from A to Y. U1 and U2 are gray because they are unmeasured."
+draw_dag(
+  'dag {
+    U2 [pos="0,2"]; U1 [pos="2,2"]; L [pos="1,1"]; L1 [pos="2,1"]; L2 [pos="0,1"]; A [pos="0,0"]; Y [pos="2,0"]
+    U1 -> L; U1 -> L1; L1 -> Y; U2 -> L; U2 -> L2; L2 -> A; L -> A; A -> Y
+  }',
+  unmeasured = c("U1", "U2")
+)
+```
+
 ::: {#rem-escaping-figure-7-5}
 ## Intermediate Variables That Restore Exchangeability
 
-Measuring more variables in Figure 7.5 as drawn does not help.
+Measuring more variables in @fig-dag-7-5 as drawn does not help.
 But if the arrows $U_1 \rightarrow Y$ and $U_2 \rightarrow A$ in fact pass through measurable intermediate variables, measuring those can remove the bias.
 
-**Figure 7.6** (not drawn here) is Figure 7.5 with the arrow $U_1 \rightarrow Y$ replaced by $U_1 \rightarrow L_1 \rightarrow Y$
+**@fig-dag-7-6** is @fig-dag-7-5
+with the arrow $U_1 \rightarrow Y$ replaced by $U_1 \rightarrow L_1 \rightarrow Y$
 and the arrow $U_2 \rightarrow A$ replaced by $U_2 \rightarrow L_2 \rightarrow A$.
-In Figure 7.6,
+In @fig-dag-7-6,
 
 - measuring $L_1$ gives conditional exchangeability given $L_1$,
   because $L_1$ blocks every backdoor path at its end near $Y$;
@@ -648,7 +700,7 @@ and discuss the magnitude [@hernan2020causal, p. 96].
 ::: {#def-signed-causal-diagram}
 ## Signed Causal Diagram; Positive and Negative Confounding
 
-Let $L$, $A$, and $Y$ be binary and related as in Figure 7.1.
+Let $L$, $A$, and $Y$ be binary and related as in @fig-dag-7-1.
 A **signed causal diagram** labels the arrow $L \rightarrow A$ with $+$ when $L = 1$ makes $A = 1$ more likely on average than $L = 0$ does,
 and with $-$ when it makes $A = 1$ less likely,
 and signs the arrow $L \rightarrow Y$ in the same way.
@@ -669,7 +721,8 @@ Failing to adjust exaggerates the apparent benefit.
 ::: {#rem-sign-rule}
 ## The Sign Rule
 
-Let $L$, $A$, and $Y$ be binary and related as in Figure 7.1, with $L$ the only common cause of $A$ and $Y$,
+Let $L$, $A$, and $Y$ be binary and related as in @fig-dag-7-1,
+with $L$ the only common cause of $A$ and $Y$,
 and call the bias the unadjusted risk ratio minus the risk ratio standardized over $L$.
 The book's rule of thumb is that positive confounding biases the unadjusted estimate upward and negative confounding biases it downward [@hernan2020causal, p. 96].
 In @exm-signed-smoking-transplant the confounding is negative,
@@ -694,7 +747,7 @@ which organizes educated guesses about how large the bias could plausibly be [@h
 
 ---
 
-Suppose data on $L$, $A$, and $Y$ suffice to identify the causal effect, as in Figures 7.1-7.4.
+Suppose data on $L$, $A$, and $Y$ suffice to identify the causal effect, as in @fig-dag-7-1 to @fig-dag-7-4.
 
 ::: {#def-confounder-ch7}
 ## Confounder (Given Data on L, A, Y)
@@ -705,17 +758,19 @@ $L$ is a **non-confounder** if data on $A$ and $Y$ alone suffice, that is, if th
 :::
 
 ::: {#exm-confounders-figures-7-1-to-7-4}
-## Confounders and Non-confounders in Figures 7.1-7.4
+## Confounders and Non-confounders in Book Figures 7.1-7.4
 
-- In Figures 7.1-7.3, $L$ is a confounder:
+- In @fig-dag-7-1 to @fig-dag-7-3, $L$ is a confounder:
   $\Pr[Y^a = 1]$ is identified by the standardized risk $\sum_l \Pr[Y = 1 \mid A = a, L = l] \Pr[L = l]$ (@thm-standardization-ch7).
-  In Figures 7.2 and 7.3, $L$ is not a common cause of $A$ and $Y$, yet it is a confounder because it is needed to block the backdoor path through $U$.
-- In Figure 7.4, $L$ is a non-confounder, and $\Pr[Y^a = 1] = \Pr[Y = 1 \mid A = a]$.
+  In @fig-dag-7-2 and @fig-dag-7-3, $L$ is not a common cause of $A$ and $Y$,
+  yet it is a confounder
+  because it is needed to block the backdoor path through $U$.
+- In @fig-dag-7-4, $L$ is a non-confounder, and $\Pr[Y^a = 1] = \Pr[Y = 1 \mid A = a]$.
   Standardizing by $L$ would be biased.
 :::
 
 ::: {.notes}
-An informal definition for Figures 7.1 to 7.4 is "a confounder is any variable that can be used to adjust for confounding."
+An informal definition for @fig-dag-7-1 to @fig-dag-7-4 is "a confounder is any variable that can be used to adjust for confounding."
 This definition is not circular, because confounding was defined first,
 just as "a musician is a person who plays music" is not circular once music has been defined [@hernan2020causal, p. 96].
 :::
@@ -739,15 +794,15 @@ Equivalently, confounding is any systematic bias that randomized assignment of $
 :::
 
 ::: {#exm-confounding-backdoor-figure-7-4}
-## Figure 7.4 Under the Two Definitions
+## Book Figure 7.4 Under the Two Definitions
 
-In Figure 7.4, the bias from adjusting for $L$ is not confounding under @def-confounding
+In @fig-dag-7-4, the bias from adjusting for $L$ is not confounding under @def-confounding
 (the book calls it selection bias, as in @def-m-bias-ch7)
 but is confounding under @def-confounding-backdoor.
 Randomizing $A$ would remove it:
 with $A$ assigned by a coin, the arrow $U_2 \rightarrow A$ disappears,
 so stratifying on $L$ leaves every path from $A$ to $Y$ other than $A \rightarrow Y$ closed.
-The common-cause bias of Figures 7.1-7.3 is confounding under both definitions.
+The common-cause bias of @fig-dag-7-1 to @fig-dag-7-3 is confounding under both definitions.
 :::
 
 ::: {#rem-two-definitions-taste}
@@ -755,7 +810,7 @@ The common-cause bias of Figures 7.1-7.3 is confounding under both definitions.
 
 Under @def-confounding, whether confounding exists is a fact about the population, whatever the analysis.
 Under @def-confounding-backdoor it depends on the analysis:
-in Figure 7.4 there is no confounding if we do not adjust for $L$, but there is if we do.
+in @fig-dag-7-4 there is no confounding if we do not adjust for $L$, but there is if we do.
 Either way, what can be identified depends only on whether conditional or unconditional exchangeability holds,
 so the choice is a matter of taste [@hernan2020causal, p. 98].
 :::
@@ -764,11 +819,11 @@ so the choice is a matter of taste [@hernan2020causal, p. 98].
 
 ::: {.callout-note title="Fine Point 7.2: Identification of Conditional and Unconditional Effects"}
 Which effects can be identified depends on which variables are measured besides $A$ and $Y$.
-The next example works this out for Figure 7.6 (@rem-escaping-figure-7-5) [@hernan2020causal, p. 98].
+The next example works this out for @fig-dag-7-6 (@rem-escaping-figure-7-5) [@hernan2020causal, p. 98].
 :::
 
 ::: {#exm-figure-7-6-identification}
-## What Can Be Identified in Figure 7.6
+## What Can Be Identified in Book Figure 7.6
 
 - Measuring only $L_2$: no exchangeability given $L_2$;
   no causal effects are identified.
@@ -784,7 +839,8 @@ The next example works this out for Figure 7.6 (@rem-escaping-figure-7-5) [@hern
 
 Each formula identifies a counterfactual mean $\E{Y^a \mid \cdot}$ under positivity, consistency,
 and conditional exchangeability given the measured set
-(which holds for $\{L_1\}$, $\{L_1, L\}$, $\{L_2, L\}$, and $\{L, L_1, L_2\}$ by the backdoor criterion in Figure 7.6).
+(which holds for $\{L_1\}$, $\{L_1, L\}$, $\{L_2, L\}$, and $\{L, L_1, L_2\}$
+by the backdoor criterion in @fig-dag-7-6).
 :::
 
 ## 7.4 Confounding and Confounders (pp. 98-101)
@@ -809,20 +865,38 @@ A variable is a **confounder** under the traditional approach if it
 ::: {#exm-traditional-figures-7-1-to-7-4}
 ## Where the Traditional Approach Agrees and Disagrees
 
-- **Figures 7.1-7.3**: $L$ meets all three conditions, matching the backdoor criterion.
-- **Figure 7.4**: $L$ meets all three conditions
+- **@fig-dag-7-1 to @fig-dag-7-3**: $L$ meets all three conditions, matching the backdoor criterion.
+- **@fig-dag-7-4**: $L$ meets all three conditions
   (it shares $U_2$ with $A$ and $U_1$ with $Y$, and is not on the causal pathway),
   so the traditional approach says to adjust for it,
   although there is no confounding and adjusting causes selection bias.
-- **Figure 7.7** (not drawn here) is a second example in which the traditional approach leads to harmful adjustment for $L$.
+- **@fig-dag-7-7** is a second example in which the traditional approach leads to harmful adjustment for $L$.
 :::
+
+```{r}
+#| label: fig-dag-7-7
+#| echo: false
+#| fig-width: 4
+#| fig-height: 2.5
+#| fig-cap: "Book Figure 7.7: $L$ is a common effect of treatment $A$ and the unmeasured $U$, which also causes $Y$."
+#| fig-alt: "Causal diagram with nodes A, L, Y and U. Arrows run from A to L, from U to L and from U to Y. There is no arrow from A to Y. U is gray because it is unmeasured."
+draw_dag(
+  'dag {
+    A [pos="0,1"]; L [pos="1,1"]; Y [pos="2,1"]; U [pos="0,0"]
+    A -> L; U -> L; U -> Y
+  }',
+  unmeasured = "U"
+)
+```
 
 ::: {#rem-modified-traditional-definition}
 ## Patching Condition 2 Does Not Work
 
-Replacing condition 2 of @def-traditional-confounder by the structural condition "it is a cause of the outcome" fixes Figure 7.4,
-but then $L$ in Figure 7.2 would no longer count as a confounder, although it must be adjusted for.
-Technical Point 7.2 gives a replacement that handles Figures 7.4 and 7.7.
+Replacing condition 2 of @def-traditional-confounder
+by the structural condition "it is a cause of the outcome"
+fixes @fig-dag-7-4,
+but then $L$ in @fig-dag-7-2 would no longer count as a confounder, although it must be adjusted for.
+Technical Point 7.2 gives a replacement that handles @fig-dag-7-4 and @fig-dag-7-7.
 :::
 
 ::: {.callout-warning title="Associations Cannot Define Confounding"}
@@ -847,7 +921,7 @@ it is enough to know some set of variables that delivers conditional exchangeabi
 
 The structural approach first identifies the sources of confounding (the common causes of treatment and outcome) and then a sufficient adjustment set.
 Whether a variable belongs to a sufficient set depends on the other variables in it.
-In Figures 7.2 and 7.3, $L$ is needed only because $U$ is unmeasured;
+In @fig-dag-7-2 and @fig-dag-7-3, $L$ is needed only because $U$ is unmeasured;
 given $U$, $L$ would not be a confounder.
 So, for a given causal DAG, whether there is confounding is a fixed fact,
 while whether a variable is a confounder depends on what else is adjusted for [@hernan2020causal, p. 100].
@@ -857,7 +931,7 @@ while whether a variable is a confounder depends on what else is adjusted for [@
 ## Two Advantages of the Structural Approach
 
 1. It prevents inconsistencies between beliefs and actions:
-   if you believe Figure 7.4, you will not adjust for $L$, whatever a non-structural definition says.
+   if you believe @fig-dag-7-4, you will not adjust for $L$, whatever a non-structural definition says.
 2. It makes the researchers' assumptions explicit, so others can criticize them.
 :::
 
@@ -870,16 +944,19 @@ so a chosen adjustment set may still fail to remove confounding or may introduce
 ---
 
 ```{r}
-#| label: dag-ch7-8
+#| label: fig-dag-7-8
 #| echo: false
 #| fig-width: 4
 #| fig-height: 2.5
-#| fig-cap: "Figure 7.8. L is a surrogate (proxy) for the unmeasured common cause U of A and Y."
-dag_7_8 <- dagitty('dag {
-  U [pos="1,1"]; L [pos="2,1"]; A [pos="0,0"]; Y [pos="2,0"]
-  U -> L; U -> A; U -> Y; A -> Y
-}')
-draw_dag(dag_7_8, unmeasured = "U")
+#| fig-cap: "Book Figure 7.8: $L$ is a surrogate (proxy) for the unmeasured common cause $U$ of $A$ and $Y$."
+#| fig-alt: "Causal diagram with nodes U, L, A and Y. Arrows run from U to L, from U to A, from U to Y and from A to Y. U is gray because it is unmeasured."
+draw_dag(
+  'dag {
+    U [pos="1,1"]; L [pos="2,1"]; A [pos="0,0"]; Y [pos="2,0"]
+    U -> L; U -> A; U -> Y; A -> Y
+  }',
+  unmeasured = "U"
+)
 ```
 
 ::: {.callout-note title="Fine Point 7.3: Surrogate Confounders"}
@@ -891,7 +968,8 @@ The boxes that follow name such variables and give an example [@hernan2020causal
 ## Surrogate Confounder
 
 A **surrogate confounder** is a measured non-descendant $L$ of $A$ that lies on no backdoor path from $A$ to $Y$
-but is a proxy for (for example, an effect of) an unmeasured common cause $U$ of $A$ and $Y$, as in Figure 7.8.
+but is a proxy for (for example, an effect of) an unmeasured common cause $U$ of $A$ and $Y$,
+as in @fig-dag-7-8.
 Adjusting for $L$ typically reduces the confounding by $U$,
 but because $L$ blocks no backdoor path it generally cannot remove all of it.
 :::
@@ -899,7 +977,9 @@ but because $L$ blocks no backdoor path it generally cannot remove all of it.
 ::: {#exm-income-ses}
 ## Income as a Surrogate for Socioeconomic Status
 
-In Figure 7.8 the unmeasured $U$ (e.g., socioeconomic status) confounds the effect of physical activity $A$ on cardiovascular disease $Y$,
+In @fig-dag-7-8,
+the unmeasured $U$ (e.g., socioeconomic status) confounds
+the effect of physical activity $A$ on cardiovascular disease $Y$,
 and the measured $L$ (e.g., income) is a proxy for $U$.
 $L$ is not on a backdoor path, but adjusting for it may remove some of the confounding by $U$;
 if $L$ were perfectly correlated with $U$, conditioning on $L$ would be the same as conditioning on $U$.
@@ -920,7 +1000,7 @@ In the traditional definition (@def-traditional-confounder), conditions 1 and 2 
 The boxes that follow replace them,
 following Robins (1997, Theorem 4.3) and Greenland, Pearl, and Robins (1999),
 show what the replacement buys,
-and apply it to Figure 7.4 [@hernan2020causal, p. 101].
+and apply it to @fig-dag-7-4 [@hernan2020causal, p. 101].
 :::
 
 ::: {#def-nonconfounder-given-data}
@@ -938,9 +1018,9 @@ $U_1$ and $U_2$ may be associated with each other.
 :::
 
 ::: {#exm-nonconfounder-figure-7-4}
-## Figure 7.4 via the Non-confounder Condition
+## Book Figure 7.4 via the Non-confounder Condition
 
-In Figure 7.4 take $L = \emptyset$ (adjust for nothing) and $U = \{U_1, U_2\}$.
+In @fig-dag-7-4 take $L = \emptyset$ (adjust for nothing) and $U = \{U_1, U_2\}$.
 The set $\{U_1, U_2\}$ blocks the only backdoor path at $U_2$ and contains no descendant of $A$,
 so @thm-backdoor-exchangeability-ch7 gives $Y^a \ind A \mid U_1, U_2$, the premise of @def-nonconfounder-given-data.
 Assume $U_1$ and $U_2$ are discrete, and assume consistency and $\Pr[A = a \mid U_1, U_2] > 0$.
@@ -1001,7 +1081,7 @@ averaging over $\Pr[L = l]$ gives the formula for $\E{Y^a}$.
 :::
 
 Applied to @exm-nonconfounder-figure-7-4, @prp-nonconfounder-given-data gives $\E{Y^a} = \E{Y \mid A = a}$:
-there is no confounding in Figure 7.4, as the backdoor criterion showed in @exm-figure-7-4-no-confounding.
+there is no confounding in @fig-dag-7-4, as the backdoor criterion showed in @exm-figure-7-4-no-confounding.
 
 ## 7.5 Single-World Intervention Graphs (pp. 101-102)
 
@@ -1026,12 +1106,12 @@ It is obtained from a causal DAG as follows:
 :::
 
 ::: {#exm-swig-7-9}
-## SWIGs for Figures 7.2 and 7.4
+## SWIGs for Book Figures 7.2 and 7.4
 
-- **Figure 7.9** is the SWIG of Figure 7.2:
+- **The book's Figure 7.9** is the SWIG of @fig-dag-7-2:
   $U \rightarrow L \rightarrow A$, $U \rightarrow Y^a$, $a \rightarrow Y^a$.
   Every path between $Y^a$ and $A$ is blocked by conditioning on $L$, so $Y^a \ind A \mid L$.
-- **Figure 7.10** is the SWIG of Figure 7.4:
+- **The book's Figure 7.10** is the SWIG of @fig-dag-7-4:
   $U_2 \rightarrow A$, $U_2 \rightarrow L \leftarrow U_1 \rightarrow Y^a$, $a \rightarrow Y^a$.
   Without conditioning, the path through the collider $L$ is blocked, so $Y^a \ind A$.
   Conditioning on $L$ opens $Y^a \leftarrow U_1 \rightarrow L \leftarrow U_2 \rightarrow A$, so $Y^a \ind A \mid L$ fails.
@@ -1120,10 +1200,27 @@ The example that follows shows why descendants are excluded,
 and the remark after it shows that timing alone does not matter [@hernan2020causal, p. 103].
 :::
 
-::: {#exm-descendant-blocks-backdoor}
-## A Descendant That Blocks Every Backdoor Path (Figure 7.11)
+```{r}
+#| label: fig-dag-7-11
+#| echo: false
+#| fig-width: 4
+#| fig-height: 2.5
+#| fig-cap: "Book Figure 7.11: treatment $A$ affects $Y$ only through $L$, and $L$ shares the unmeasured cause $U$ with $A$."
+#| fig-alt: "Causal diagram with nodes A, L, Y and U. Arrows run from A to L, from L to Y, from U to A and from U to L. U is gray because it is unmeasured."
+draw_dag(
+  'dag {
+    A [pos="0,1"]; L [pos="1,1"]; Y [pos="2,1"]; U [pos="0,0"]
+    A -> L; L -> Y; U -> A; U -> L
+  }',
+  unmeasured = "U"
+)
+```
 
-Figure 7.11 (not drawn here) has arrows $U \rightarrow A$, $U \rightarrow L$, $A \rightarrow L$, and $L \rightarrow Y$, with $U$ unmeasured.
+::: {#exm-descendant-blocks-backdoor}
+## A Descendant That Blocks Every Backdoor Path (Book Figure 7.11)
+
+@fig-dag-7-11 has arrows $U \rightarrow A$, $U \rightarrow L$, $A \rightarrow L$, and $L \rightarrow Y$,
+with $U$ unmeasured.
 $L$ is a descendant of $A$ that blocks the only backdoor path, $A \leftarrow U \rightarrow L \rightarrow Y$,
 and the effect of $A$ on $Y$ is entirely through $L$.
 Conditioning on $L$ opens no path between $A$ and $Y$ through a collider, but it blocks the causal pathway.
@@ -1133,7 +1230,8 @@ adjusting for $L$ shows no effect however large the true effect is.
 If $Y^a \ind A \mid L$ held, then with positivity and consistency standardization would recover $\E{Y^a}$ (@thm-standardization-ch7),
 so $\E{Y^{a=1}}$ and $\E{Y^{a=0}}$ would be equal.
 Hence, whenever $\E{Y^{a=1}} \neq \E{Y^{a=0}}$ (and positivity holds), conditional exchangeability $Y^a \ind A \mid L$ fails.
-On the SWIG (Figure 7.12: $U \rightarrow A$, $U \rightarrow L^a$, $a \rightarrow L^a \rightarrow Y^a$) $L$ is replaced by the counterfactual $L^a$,
+On the SWIG (the book's Figure 7.12: $U \rightarrow A$, $U \rightarrow L^a$, $a \rightarrow L^a \rightarrow Y^a$),
+$L$ is replaced by the counterfactual $L^a$,
 and we can read off $Y^a \ind A \mid L^a$ but not $Y^a \ind A \mid L$, since $L$ is not on the graph.
 (Under an FFRCISTG model, an independence that cannot be read off the SWIG cannot be assumed to hold.)
 :::
@@ -1197,21 +1295,35 @@ Chapter 8 turns to selection bias.
 ---
 
 ```{r}
-#| label: dag-ch7-13-14
+#| label: fig-dag-7-13
 #| echo: false
-#| fig-width: 8
-#| fig-height: 3
-#| fig-cap: "Left: Figure 7.13, with negative outcome control C (the pre-treatment outcome). Right: Figure 7.14, in which M fully mediates the effect of A on Y. U is unmeasured."
-dag_7_13 <- dagitty('dag {
-  U [pos="1,1"]; C [pos="0,1"]; A [pos="0,0"]; Y [pos="2,0"]
-  U -> C; U -> A; U -> Y; C -> Y; A -> Y
-}')
-dag_7_14 <- dagitty('dag {
-  U [pos="1,1"]; A [pos="0,0"]; M [pos="1,0"]; Y [pos="2,0"]
-  U -> A; U -> Y; A -> M; M -> Y
-}')
-draw_dag(dag_7_13, unmeasured = "U", title = "Figure 7.13") +
-  draw_dag(dag_7_14, unmeasured = "U", title = "Figure 7.14")
+#| fig-width: 4
+#| fig-height: 2.5
+#| fig-cap: "Book Figure 7.13: $C$ is a negative outcome control (the pre-treatment outcome), and $U$ is unmeasured."
+#| fig-alt: "Causal diagram with nodes U, C, A and Y. Arrows run from U to C, from U to A, from U to Y, from C to Y and from A to Y. U is gray because it is unmeasured."
+draw_dag(
+  'dag {
+    U [pos="1,1"]; C [pos="0,1"]; A [pos="0,0"]; Y [pos="2,0"]
+    U -> C; U -> A; U -> Y; C -> Y; A -> Y
+  }',
+  unmeasured = "U"
+)
+```
+
+```{r}
+#| label: fig-dag-7-14
+#| echo: false
+#| fig-width: 4
+#| fig-height: 2.5
+#| fig-cap: "Book Figure 7.14: the mediator $M$ carries the whole effect of $A$ on $Y$, and $U$ is unmeasured."
+#| fig-alt: "Causal diagram with nodes U, A, M and Y. Arrows run from U to A, from U to Y, from A to M and from M to Y. U is gray because it is unmeasured."
+draw_dag(
+  'dag {
+    U [pos="1,1"]; A [pos="0,0"]; M [pos="1,0"]; Y [pos="2,0"]
+    U -> A; U -> Y; A -> M; M -> Y
+  }',
+  unmeasured = "U"
+)
 ```
 
 ::: {.callout-note title="Technical Point 7.3: Difference-in-Differences and Negative Outcome Controls"}
@@ -1225,7 +1337,7 @@ and point to a more general approach [@hernan2020causal, p. 106].
 ## Negative Outcome Control
 
 A **negative outcome control** for the effect of $A$ on $Y$ is a variable $C$ that $A$ cannot cause
-but that shares the unmeasured causes $U$ of $A$ and $Y$ (Figure 7.13).
+but that shares the unmeasured causes $U$ of $A$ and $Y$ (@fig-dag-7-13).
 The outcome measured just before treatment is the usual example.
 Because $A$ has no effect on $C$, $\E{C \mid A = 1} - \E{C \mid A = 0}$ measures the additive confounding for the effect of $A$ on $C$.
 :::
@@ -1234,7 +1346,7 @@ Because $A$ has no effect on $C$, $\E{C \mid A = 1} - \E{C \mid A = 0}$ measures
 ## Aspirin and Blood Pressure
 
 Suppose unmeasured $U$ (e.g., history of heart disease) confounds the effect of aspirin $A$ on blood pressure $Y$,
-and we also measured blood pressure just before treatment, $C$ (Figure 7.13).
+and we also measured blood pressure just before treatment, $C$ (@fig-dag-7-13).
 Aspirin taken later cannot change an earlier reading, so $C$ is a negative outcome control.
 $C$ qualifies as a negative outcome control whether or not it also causes $Y$.
 :::
@@ -1310,8 +1422,24 @@ Given both kinds of control, an outcome control $C$ and a treatment control $Z$,
 additional assumptions allow nonparametric identification of the effect even though $U$ is unmeasured;
 for discrete $U$, $C$, $Z$ with $C$ and $Z$ having at least as many levels as $U$, identification holds quite generally (Miao et al. 2018).
 This is **proximal causal inference** (Cui et al. 2024);
-Figure 7.15 (not drawn here) is an example [@hernan2020causal, p. 106].
+@fig-dag-7-15 is an example [@hernan2020causal, p. 106].
 :::
+
+```{r}
+#| label: fig-dag-7-15
+#| echo: false
+#| fig-width: 4
+#| fig-height: 2.5
+#| fig-cap: "Book Figure 7.15: $C$ and $Z$ are negative controls for the outcome and the treatment, and both share the unmeasured cause $U$ with $A$ and $Y$."
+#| fig-alt: "Causal diagram with nodes U, C, Z, A and Y. Arrows run from U to C, Z, A and Y, from C to Y, from Z to A and from A to Y. U is gray because it is unmeasured."
+draw_dag(
+  'dag {
+    U [pos="1,1"]; C [pos="0,1"]; Z [pos="0,0"]; A [pos="1,0"]; Y [pos="2,0"]
+    U -> C; U -> Z; U -> A; U -> Y; C -> Y; Z -> A; A -> Y
+  }',
+  unmeasured = "U"
+)
+```
 
 ---
 
@@ -1324,12 +1452,12 @@ The proposition that follows gives Pearl's (1995) front door formula and its pro
 ::: {#prp-front-door}
 ## Front Door Formula
 
-Let $A$ be a treatment, $Y$ a binary outcome, and $M$ a discrete mediator, related as in Figure 7.14:
+Let $A$ be a treatment, $Y$ a binary outcome, and $M$ a discrete mediator, related as in @fig-dag-7-14:
 an unmeasured $U$ causes $A$ and $Y$,
 $M$ fully mediates the effect of $A$ on $Y$,
 $A$ and $M$ share no common cause,
 and every backdoor path from $M$ to $Y$ passes through $A$.
-Assume an FFRCISTG model for Figure 7.14,
+Assume an FFRCISTG model for @fig-dag-7-14,
 well-defined counterfactuals $Y^m$ under interventions on $M$,
 consistency,
 and positivity: $\Pr[A = a'] > 0$ and $\Pr[M = m \mid A = a'] > 0$ for every $a'$ and every $m$ with $\Pr[M = m \mid A = a] > 0$.
@@ -1362,8 +1490,8 @@ Technical Points 21.11 and 21.12 give proofs without that condition [@hernan2020
 2. **No confounding is equivalent to marginal exchangeability** (under faithfulness);
    with confounding, a sufficient set $L$ of measured non-descendants of $A$ gives conditional exchangeability, and standardization or IP weighting identifies the average causal effect.
 3. Under faithfulness and an FFRCISTG model, $Y^a \ind A \mid L$ is equivalent to $L$ satisfying the **backdoor criterion**.
-4. Adjusting for a collider such as $L$ in Figure 7.4 (M-bias) creates selection bias;
-   in Figure 7.5 no adjustment set based on $L$ alone works.
+4. Adjusting for a collider such as $L$ in @fig-dag-7-4 (M-bias) creates selection bias;
+   in @fig-dag-7-5 no adjustment set based on $L$ alone works.
 5. The **traditional** associational definition of confounder can recommend harmful adjustment;
    confounding is absolute, but "confounder" is relative to the other adjustment variables.
 6. **SWIGs** split the treatment node and show exchangeability directly via d-separation.
