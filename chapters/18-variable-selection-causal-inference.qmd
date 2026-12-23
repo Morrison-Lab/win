@@ -12,6 +12,15 @@ format:
 
 {{< include ../latex-macros/macros.qmd >}}
 
+```{r}
+#| label: setup
+#| echo: false
+#| message: false
+#| warning: false
+# draw_dag() is the win package's shared helper (R/draw_dag.R).
+pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
+```
+
 [Stratification](02-randomized-experiments.qmd#def-stratification-ch2), [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) regression, [standardization](02-randomized-experiments.qmd#def-standardization), the [parametric g-formula](13-standardization-parametric-g-formula.qmd#def-parametric-g-formula), [IP weighting](02-randomized-experiments.qmd#def-ip-weights), and g-estimation all need an adjustment set $L$ that makes the treated and the untreated [conditionally exchangeable](02-randomized-experiments.qmd#def-conditional-exchangeability).
 In graph terms,
 once we condition on $L$,
@@ -407,16 +416,52 @@ So bias from adjusting requires both that $L$ be [associated](01-introduction.qm
 
 ---
 
+```{r}
+#| label: fig-dag-18-1
+#| echo: false
+#| fig-width: 4
+#| fig-height: 2.5
+#| fig-cap: "Book Figure 18.1 (same as Book Figure 7.7): $L$ is a common effect of treatment $A$ and the unmeasured $U$, which also causes $Y$."
+#| fig-alt: "Causal diagram with nodes A, L, Y and U. Arrows run from A to L, from U to L and from U to Y. There is no arrow from A to Y. U is gray because it is unmeasured."
+draw_dag(
+  'dag {
+    A [pos="0,1"]; L [pos="1,1"]; Y [pos="2,1"]; U [pos="0,0"]
+    A -> L; U -> L; U -> Y
+  }',
+  unmeasured = "U"
+)
+```
+
+---
+
+```{r}
+#| label: fig-dag-18-2
+#| echo: false
+#| fig-width: 5
+#| fig-height: 2.5
+#| fig-cap: "Book Figure 18.2: $L$ is a descendant of the collider $B$."
+#| fig-alt: "Causal diagram with nodes A, B, L, Y and U. Arrows run from A to B, from B to L, from U to B and from U to Y. There is no arrow from A to Y."
+draw_dag(
+  'dag {
+    A [pos="0,1"]; B [pos="1,1"]; L [pos="2,1"]; Y [pos="3,1"]; U [pos="0,0"]
+    A -> B; B -> L; U -> B; U -> Y
+  }'
+)
+```
+
+---
+
 ::: {#exm-adjusting-for-collider}
 ## Adjusting for a Collider
 
-In the book's Figure 18.1 (same as Figure 7.7),
+In @fig-dag-18-1,
 treatment has no effect on the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome),
 and $L$ is a common effect of $A$ and of an unmeasured cause of $Y$.
 $L$ is [associated](01-introduction.qmd#def-association) with $A$, and with $Y$ given $A$,
 so the $L$-adjusted contrast is generally not 0 although the effect is 0:
 [selection bias under the null](08-selection-bias.qmd#def-selection-bias-under-null).
-Adjusting for a [descendant](06-graphical-representation.qmd#def-dag-relatives) of the [collider](06-graphical-representation.qmd#def-collider) (Figure 18.2) does the same [@hernan2020causal, pp. 243-244].
+Adjusting for a [descendant](06-graphical-representation.qmd#def-dag-relatives) of the [collider](06-graphical-representation.qmd#def-collider),
+as $L$ is in @fig-dag-18-2, does the same [@hernan2020causal, pp. 243-244].
 :::
 
 ::: {#exm-collider-numbers}
@@ -445,6 +490,23 @@ purely because we conditioned on $L$.
 
 ---
 
+```{r}
+#| label: fig-dag-18-3
+#| echo: false
+#| fig-width: 4
+#| fig-height: 1.5
+#| fig-cap: "Book Figure 18.3: $L$ is affected by treatment through the outcome."
+#| fig-alt: "Causal diagram with nodes A, Y and L in a row. Arrows run from A to Y and from Y to L."
+draw_dag(
+  'dag {
+    A [pos="0,0"]; Y [pos="1,0"]; L [pos="2,0"]
+    A -> Y; Y -> L
+  }'
+)
+```
+
+---
+
 ::: {#def-selection-bias-under-alternative}
 ## Selection Bias Under the Alternative
 
@@ -456,7 +518,7 @@ and would be absent if treatment had no effect [@hernan2020causal, p. 244].
 ::: {#exm-adjusting-for-affected-noncollider}
 ## Adjusting for a Noncollider Affected by Treatment
 
-In the book's Figure 18.3, $A \rightarrow Y \rightarrow L$:
+In @fig-dag-18-3, $A \rightarrow Y \rightarrow L$:
 $L$ is affected by $A$ and is not a [collider](06-graphical-representation.qmd#def-collider), and there is [no confounding](07-confounding.qmd#def-confounding).
 If $A$ affects $Y$, the $L$-adjusted contrast generally differs from the effect.
 If $A$ had no effect on $Y$, $A$ would no longer affect $L$ either,
@@ -467,6 +529,23 @@ So this bias is [selection bias under the alternative](#def-selection-bias-under
 ::: {.notes}
 Section 6.5 introduced [bias under the null](06-graphical-representation.qmd#def-bias-under-null) and under the alternative.
 :::
+
+---
+
+```{r}
+#| label: fig-dag-18-4
+#| echo: false
+#| fig-width: 4
+#| fig-height: 2
+#| fig-cap: "Book Figure 18.4: $L$ is a mediator of the effect of $A$ on $Y$."
+#| fig-alt: "Causal diagram with nodes A, L and Y. Arrows run from A to L, from L to Y and from A to Y."
+draw_dag(
+  'dag {
+    A [pos="0,0"]; L [pos="1,0.6"]; Y [pos="2,0"]
+    A -> L; L -> Y; A -> Y
+  }'
+)
+```
 
 ---
 
@@ -492,7 +571,7 @@ but adjust for a [mediator](#def-mediator) or for a [descendant](06-graphical-re
 ::: {#exm-adjusting-for-mediator}
 ## Adjusting for a Mediator
 
-In the book's Figure 18.4,
+In @fig-dag-18-4,
 $A \rightarrow L \rightarrow Y$ and $A \rightarrow Y$, with no other arrows.
 Adjusting for $L$ blocks the part of the effect that goes through $L$.
 The adjusted [association](01-introduction.qmd#def-association) is [biased](10-random-variability.qmd#def-unbiased-estimator) for the total effect,
@@ -510,10 +589,27 @@ but the $L$-adjusted contrast is 2.
 All the variables above are affected by treatment.
 But avoiding every variable measured after $A$ can exclude useful adjustment variables (Fine Point 7.4).
 
+```{r}
+#| label: fig-dag-18-5
+#| echo: false
+#| fig-width: 4
+#| fig-height: 2.5
+#| fig-cap: "Book Figure 18.5: $L$ is measured after treatment but lies on a backdoor path."
+#| fig-alt: "Causal diagram with nodes A, L, Y and U. Arrows run from U to A, from U to L and from L to Y. There is no arrow from A to Y or from A to L."
+draw_dag(
+  'dag {
+    A [pos="0,1"]; L [pos="1,1"]; Y [pos="2,1"]; U [pos="0,0"]
+    U -> A; U -> L; L -> Y
+  }'
+)
+```
+
+---
+
 ::: {#exm-post-treatment-confounder}
 ## A Post-Treatment Variable Worth Adjusting For
 
-In the book's Figure 18.5, $L$ occurs after $A$ but is not affected by it,
+In @fig-dag-18-5, $L$ occurs after $A$ but is not affected by it,
 and it lies on a [backdoor path](07-confounding.qmd#def-backdoor-path-ch7) between $A$ and $Y$ that adjusting for it blocks.
 So the $L$-adjusted [association](01-introduction.qmd#def-association) is unbiased for the effect of $A$,
 and the unadjusted one is [biased](10-random-variability.qmd#def-unbiased-estimator) [@hernan2020causal, p. 245].
@@ -564,17 +660,35 @@ Now let the temporal order be $L, A, Y$,
 and the sample so large that only bias matters.
 Adjusting for **all** pre-treatment covariates still need not minimize bias, for two reasons [@hernan2020causal, p. 245].
 
+```{r}
+#| label: fig-dag-18-6
+#| echo: false
+#| fig-width: 4
+#| fig-height: 3
+#| fig-cap: "Book Figure 18.6 (same as Book Figure 7.4): $L$ is a pre-treatment collider."
+#| fig-alt: "Causal diagram with nodes U1, U2, L, A and Y. Arrows run from U1 to L, from U1 to Y, from U2 to L, from U2 to A and from A to Y. U1 and U2 are gray because they are unmeasured."
+draw_dag(
+  'dag {
+    U1 [pos="0,2"]; L [pos="0,1"]; U2 [pos="0,0"]; A [pos="1,1"]; Y [pos="2,1"]
+    U1 -> L; U1 -> Y; U2 -> L; U2 -> A; A -> Y
+  }',
+  unmeasured = c("U1", "U2")
+)
+```
+
+---
+
 ::: {#exm-m-bias-pretreatment}
 ## Reason 1: A Pre-Treatment Collider
 
-In the book's Figure 18.6 (same as Figure 7.4),
+In @fig-dag-18-6,
 $L$ shares a cause $U_2$ with $A$ and a cause $U_1$ with $Y$,
 so $L$ is a [collider](06-graphical-representation.qmd#def-collider) on $A \leftarrow U_2 \rightarrow L \leftarrow U_1 \rightarrow Y$.
 Adjusting for $L$ opens that [path](06-graphical-representation.qmd#def-path) and causes [M-bias](08-selection-bias.qmd#def-m-bias) [@hernan2020causal, p. 245].
 :::
 
 ::: {.callout-warning title="A Variable Can Be Both a Confounder and a Collider"}
-Add an arrow $L \rightarrow A$ to Figure 18.6.
+Add an arrow $L \rightarrow A$ to @fig-dag-18-6.
 Without adjusting for $L$,
 the [path](06-graphical-representation.qmd#def-path) $A \leftarrow L \leftarrow U_1 \rightarrow Y$ is open.
 Adjusting for $L$ blocks that path but opens the M path.
@@ -584,6 +698,24 @@ The [average causal effect](01-introduction.qmd#def-average-causal-effect) is th
 ---
 
 ### Pre-Treatment Variables That Amplify Bias: Z-Bias
+
+```{r}
+#| label: fig-dag-18-7
+#| echo: false
+#| fig-width: 4
+#| fig-height: 2.5
+#| fig-cap: "Book Figure 18.7 (same as Book Figure 16.1): $Z$ is an instrument, and the unmeasured $U$ confounds $A$ and $Y$."
+#| fig-alt: "Causal diagram with nodes Z, A, Y and U. Arrows run from Z to A, from A to Y, from U to A and from U to Y. U is gray because it is unmeasured."
+draw_dag(
+  'dag {
+    Z [pos="0,1"]; A [pos="1,1"]; Y [pos="2,1"]; U [pos="0,0"]
+    Z -> A; A -> Y; U -> A; U -> Y
+  }',
+  unmeasured = "U"
+)
+```
+
+---
 
 ::: {#def-z-bias}
 ## Bias Amplification by an Instrument
@@ -595,7 +727,7 @@ The [average causal effect](01-introduction.qmd#def-average-causal-effect) is th
 ::: {#exm-z-bias-diagram}
 ## Reason 2: Adjusting for an Instrument
 
-In the book's Figure 18.7 (same as Figure 16.1),
+In @fig-dag-18-7,
 $Z \rightarrow A \rightarrow Y$,
 and an unmeasured $U$ confounds $A$ and $Y$.
 $Z$ is on no [backdoor path](07-confounding.qmd#def-backdoor-path-ch7),
@@ -717,7 +849,7 @@ so **expert knowledge must guide variable selection** [@hernan2020causal, p. 246
 
 Once subject-matter knowledge is written down as a causal diagram,
 software can list adjustment sets that satisfy the [backdoor criterion](07-confounding.qmd#def-backdoor-criterion-ch7).
-For the diagram of Figure 18.6:
+For the diagram of @fig-dag-18-6:
 
 ```r
 library(dagitty)

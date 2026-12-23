@@ -12,6 +12,13 @@ format:
 
 {{< include ../latex-macros/macros.qmd >}}
 
+```{r}
+#| label: setup
+#| include: false
+# nhefs_data(), nhefs_confounder_formula() and draw_dag() live in R/.
+pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
+```
+
 This chapter covers **outcome regression** and **propensity score** methods (stratification, standardization, and matching on the propensity score): the most commonly used parametric methods for causal inference.
 They work well for treatments fixed at a single time,
 but they are not designed for the complexities of time-varying treatments,
@@ -377,8 +384,50 @@ From the logistic model for quitting smoking given $L$ [@hernan2020causal, p. 20
 - highest: 0.793 (individual 24949);
 - mean estimated propensity score: 0.312 among quitters ($A = 1$), 0.245 among nonquitters ($A = 0$).
 
-Figure 15.1 of the book shows the two distributions;
-they overlap over most of the range.
+::: {.notes}
+@hernan2020causal [Figure 15.1] shows the two distributions as histograms.
+@fig-nhefs-propensity shows the same comparison as cumulative distributions,
+which need no choice of bin width.
+The two distributions overlap over most of the range [@hernan2020causal, p. 204],
+and the quitters' curve sits to the right,
+because quitters tend to have higher scores.
+:::
+
+```{r}
+#| label: fig-nhefs-propensity
+#| fig-cap: "Counterpart of Book Figure 15.1: cumulative distribution of the estimated propensity score among quitters and nonquitters in NHEFS (all 1,629 participants)."
+#| fig-alt: "Two step curves of the cumulative distribution of the estimated propensity score, one for quitters and one for nonquitters, both running from about 0.05 to about 0.8 on the horizontal axis. The quitters' curve lies to the right of the nonquitters' curve over most of the range."
+#| fig-height: 2.6
+# The page-201 values reproduce only when the model is fit to all 1,629
+# participants, including the 63 whose 1982 weight is missing.
+nhefs_ps <- nhefs_data(uncensored = FALSE)
+nhefs_ps$ps <- fitted(glm(
+  nhefs_confounder_formula("qsmk"),
+  family = binomial(),
+  data = nhefs_ps
+))
+nhefs_ps$quit <- factor(nhefs_ps$qsmk, 0:1, c("nonquitters", "quitters"))
+
+# Reproduction guards: the extremes and arm means that page 201 reports.
+stopifnot(
+  round(min(nhefs_ps$ps), 3) == 0.053,
+  round(max(nhefs_ps$ps), 3) == 0.793,
+  nhefs_ps$seqn[which.min(nhefs_ps$ps)] == 22941,
+  nhefs_ps$seqn[which.max(nhefs_ps$ps)] == 24949,
+  round(mean(nhefs_ps$ps[nhefs_ps$qsmk == 1]), 3) == 0.312,
+  round(mean(nhefs_ps$ps[nhefs_ps$qsmk == 0]), 3) == 0.245
+)
+
+ggplot2::ggplot(nhefs_ps, ggplot2::aes(x = ps, color = quit)) +
+  ggplot2::stat_ecdf(linewidth = 0.8) +
+  ggplot2::labs(
+    x = "Estimated propensity score",
+    y = "Cumulative proportion",
+    color = NULL
+  ) +
+  ggplot2::theme_minimal() +
+  ggplot2::theme(legend.position = "bottom")
+```
 :::
 
 ::: {.notes}
@@ -504,8 +553,11 @@ Rosenbaum and Rubin proved that exchangeability and positivity given $L$ imply e
 [@rosenbaum1983central, Theorem 3; @hernan2020causal, p. 202].
 So if adjusting for $L$ suffices, adjusting for $b(L)$, and in particular for $\pi(L)$, suffices too.
 
-Graphically, $\pi(L)$ sits between $L$ and $A$, with a deterministic arrow $L \to \pi(L)$ (book Figure 15.2);
-conditioning on $\pi(L)$ blocks the backdoor paths from $A$ to $Y$ through $L$ ($A \leftarrow \pi(L) \leftarrow L \to Y$), so adjusting for it suffices.
+In a causal diagram, $\pi(L)$ is a node on the way from $L$ to $A$ (@fig-dag-15-2),
+and the arrow $L \to \pi(L)$ is deterministic
+because $\pi(L)$ is a function of $L$.
+Conditioning on $\pi(L)$ blocks the [backdoor paths](07-confounding.qmd#def-backdoor-path-ch7) from $A$ to $Y$ through $L$ ($A \leftarrow \pi(L) \leftarrow L \to Y$),
+so adjusting for it suffices.
 
 A **prognostic score** $s(L)$ is the outcome-side counterpart:
 given $s(L)$, $L$ carries no further information about $Y^{a=0}$,
@@ -514,6 +566,27 @@ Adjustment methods exist for both kinds of score,
 but those based on prognostic scores need stronger assumptions and do not extend readily to time-varying treatments;
 see Hansen (2008) and Abadie et al. (2013), as cited in @hernan2020causal [p. 202].
 :::
+
+---
+
+```{r}
+#| label: fig-dag-15-2
+#| fig-cap: "Book Figure 15.2: the propensity score $\\pi(L)$ lies on the path from $L$ to $A$, and $L$ also affects $Y$ directly."
+#| fig-alt: "Causal diagram with nodes L, pi(L), A and Y. Arrows run from L to pi(L), from pi(L) to A, from A to Y and from L to Y."
+#| fig-height: 2.4
+# pi(L) sits below the line from L to Y so that the arrow L -> Y
+# does not pass through it.
+draw_dag('dag {
+  L [pos="0,1"]
+  "pi(L)" [pos="1,0.4"]
+  A [pos="2,0.4"]
+  Y [pos="3,1"]
+  L -> "pi(L)"
+  "pi(L)" -> A
+  A -> Y
+  L -> Y
+}')
+```
 
 ---
 
