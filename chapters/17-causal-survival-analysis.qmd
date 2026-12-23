@@ -371,6 +371,35 @@ At $k = 1$ hazard and risk coincide, since everyone is alive at $k = 0$ by const
 
 ### From Hazards to Survival
 
+::: {#exr-three-month-survival}
+## Survival Through Month 3
+
+Suppose everyone in a cohort is alive at the start of follow-up,
+and a death, once it happens, stays a death.
+The [hazard](#def-survival-risk-hazard) of death is 0.10 in month 1,
+0.05 in month 2,
+and 0.02 in month 3.
+
+What proportion of the cohort survives through month 3?
+:::
+
+---
+
+::: {#sol-three-month-survival .solution}
+Surviving through month 3 means surviving month 1,
+then month 2 given [survival](#def-survival-risk-hazard) through month 1,
+then month 3 given survival through month 2.
+Each conditional survival is one minus that month's [hazard](#def-survival-risk-hazard):
+
+$$
+(1 - 0.10) \times (1 - 0.05) \times (1 - 0.02) = 0.90 \times 0.95 \times 0.98 \approx 0.838
+$$ {#eq-three-month-survival}
+
+so about 83.8% of the cohort survives through month 3.
+:::
+
+---
+
 Surviving through $k$ means surviving each interval up to $k$ in turn,
 so the survival at $k$ is the product of the interval-specific conditional survivals.
 
@@ -686,6 +715,37 @@ the survival would be $1 \times 0.9 \times 1 \times 0.9 = 0.81$.
 
 ### Correct Estimation Under As-If Randomly Assigned Censoring
 
+::: {#exr-survival-despite-dropout}
+## Survival Despite Random Dropout
+
+Suppose a study follows treated patients for 2 months,
+and dropout happens at random, as if by a coin flip.
+Of 1,000 treated patients,
+nobody drops out during month 1,
+and 200 die in month 1.
+Of the 800 survivors,
+320 drop out before month 2 and are censored.
+Of the 480 who stay in the study,
+48 die in month 2.
+
+What would the [survival](#def-survival-without-censoring) through month 2 of treated patients have been if nobody had dropped out?
+:::
+
+---
+
+::: {#sol-survival-despite-dropout .solution}
+Dropout happens as if at random,
+so the patients who stay in the study have the same month-2 [hazard](#def-survival-risk-hazard) as all month-1 survivors would have had.
+The month-1 [survival](#def-survival-risk-hazard) is 800 out of 1,000, or 0.80.
+The month-2 survival among the patients still followed is 432 out of 480, or 0.90.
+Their product is $0.80 \times 0.90 = 0.72$,
+so 72% of treated patients would have survived through month 2 without dropout.
+Counting the 432 observed survivors out of all 1,000 patients instead would give 0.432,
+which mixes survival with staying in the study.
+:::
+
+---
+
 ::: {#prp-survival-random-censoring}
 ## Survival under as-if random censoring
 
@@ -978,6 +1038,34 @@ Another is standardization with parametric models, the **parametric g-formula**.
 
 ### Identification via Standardization
 
+::: {#exr-survival-everyone-treated}
+## Survival If Everyone Were Treated
+
+Suppose high blood pressure is the only [common cause](07-confounding.qmd#def-confounding) of taking a drug and dying within 5 years.
+Each blood-pressure group contains both treated and untreated patients,
+and each patient's observed [survival](#def-survival-risk-hazard) is the survival under the treatment they received.
+High blood pressure affects 30% of the population.
+Among treated patients, 5-year survival is 0.70 with high blood pressure and 0.90 without.
+
+What would the 5-year survival be if everyone in the population were treated?
+:::
+
+---
+
+::: {#sol-survival-everyone-treated .solution}
+Within each blood-pressure group,
+[survival](#def-survival-risk-hazard) under treatment equals the observed survival among the treated in that group.
+Weighting each group by its share of the population gives
+
+$$
+0.70 \times 0.30 + 0.90 \times 0.70 = 0.21 + 0.63 = 0.84
+$$ {#eq-survival-everyone-treated}
+
+so the 5-year survival would be 84% if everyone were treated.
+:::
+
+---
+
 The counterfactual survival $\Pr[D^a_{k+1} = 0]$ is an average of the survivals at $k + 1$
 conditional on $L$ and on $A = a$,
 weighted by the distribution of $L$.
@@ -1268,6 +1356,30 @@ in which $\exp{-\psi_1}$ is the factor by which treatment stretches or shrinks e
 The minus sign keeps the usual convention that positive parameters mean harm and negative ones benefit.
 The "nested" part of the name only matters for time-varying treatments (Chapter 21).
 :::
+
+---
+
+::: {#exr-untreated-survival-time}
+## Survival Time Without Treatment
+
+Suppose treatment doubles every person's [survival time](#def-survival-risk-hazard-time),
+so each person's survival time under treatment is twice their survival time without it.
+A treated patient dies 10 years after starting treatment,
+and their observed survival time is their survival time under the treatment they received.
+
+How long would this patient have survived without treatment?
+:::
+
+---
+
+::: {#sol-untreated-survival-time .solution}
+A treated patient who dies after 10 years
+has a [survival time](#def-survival-risk-hazard-time) under treatment of 10 years.
+That time is twice their survival time without treatment,
+so without treatment they would have survived $10 / 2 = 5$ years.
+:::
+
+---
 
 If the effect varies with covariates $L$, a more general structural AFT model is
 $T^a_i / T^{a=0}_i = \exp{-\psi_1 a - \psi_2 a L_i}$,
