@@ -12,6 +12,15 @@ format:
 
 {{< include ../latex-macros/macros.qmd >}}
 
+```{r}
+#| label: setup
+#| echo: false
+#| message: false
+#| warning: false
+# draw_dag() is the win package's shared helper (R/draw_dag.R).
+pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
+```
+
 The methods of the previous chapters work only if we have measured, without error, enough covariates to remove [confounding](07-confounding.qmd#def-confounding) and [selection bias](08-selection-bias.qmd#def-selection-bias).
 **Instrumental variable (IV) estimation** replaces that untestable assumption with a different set of (also untestable) assumptions,
 built around a variable $Z$, the [**instrument**](#def-instrumental-conditions) (defined later in Section 16.1),
@@ -43,8 +52,24 @@ small violations of any condition can produce large biases.
 - $U$: factors, some unmeasured, that affect both adherence and the outcome
 
 Neither the participants nor their doctors know who was assigned to what.
-In the book's Figure 16.1, $Z \rightarrow A \rightarrow Y$,
+In @fig-dag-16-1, $Z \rightarrow A \rightarrow Y$,
 with $U$ a [common cause](07-confounding.qmd#def-confounding) of $A$ and $Y$.
+
+```{r}
+#| label: fig-dag-16-1
+#| echo: false
+#| fig-width: 3.2
+#| fig-height: 1.8
+#| fig-cap: "Book Figure 16.1: $Z$ is a causal instrument, and the unmeasured $U$ confounds $A$ and $Y$."
+#| fig-alt: "Causal diagram with nodes Z, A, Y and U. Arrows run from Z to A, from A to Y, from U to A and from U to Y. U is gray because it is unmeasured."
+draw_dag(
+  'dag {
+    Z [pos="0,1"]; A [pos="1,1"]; Y [pos="2,1"]; U [pos="0,0"]
+    Z -> A; A -> Y; U -> A; U -> Y
+  }',
+  unmeasured = "U"
+)
+```
 :::
 
 Adjustment methods ([IP weighting](02-randomized-experiments.qmd#def-ip-weights), [standardization](02-randomized-experiments.qmd#def-standardization), g-estimation, [stratification](02-randomized-experiments.qmd#def-stratification-ch2), [matching](04-effect-modification.qmd#def-matching)) need to block the [backdoor path](07-confounding.qmd#def-backdoor-path-ch7) $A \leftarrow U \rightarrow Y$,
@@ -117,7 +142,8 @@ so $Y^{z,a} \ind Z$ is the statement $Y^a \ind Z$.
 ::: {#def-causal-instrument}
 ## Causal Instrument
 
-A **causal instrument** is an instrument that has a [causal effect](01-introduction.qmd#def-individual-causal-effect) on $A$ (book Figure 16.1) [@hernan2020causal, p. 210].
+A **causal instrument** is an instrument that has a [causal effect](01-introduction.qmd#def-individual-causal-effect) on $A$ [@hernan2020causal, p. 210],
+as $Z$ has in @fig-dag-16-1.
 :::
 
 ::: {#exm-causal-instrument}
@@ -131,7 +157,7 @@ being assigned to treatment makes participants more likely to take it.
 ## Surrogate Instrument
 
 A **surrogate instrument** is a measured variable $Z$ that has no effect on $A$,
-is [associated](01-introduction.qmd#def-association) with an unmeasured causal instrument $U_Z$ (book Figure 16.2),
+is [associated](01-introduction.qmd#def-association) with an unmeasured causal instrument $U_Z$, as in @fig-dag-16-2,
 and meets the instrumental conditions in this form [@hernan2020causal, p. 210]:
 
 - (i) $Z$ is associated with $A$, because of $U_Z$;
@@ -139,18 +165,53 @@ and meets the instrumental conditions in this form [@hernan2020causal, p. 210]:
 - (iii) $Z$ and $Y$ share no causes other than $U_Z$.
 :::
 
-In the book's Figure 16.2,
+In @fig-dag-16-2,
 $U_Z \rightarrow Z$ and $U_Z \rightarrow A \rightarrow Y$,
 with $U$ a [common cause](07-confounding.qmd#def-confounding) of $A$ and $Y$.
+
+```{r}
+#| label: fig-dag-16-2
+#| echo: false
+#| fig-width: 4
+#| fig-height: 3
+#| fig-cap: "Book Figure 16.2: $Z$ is a surrogate instrument for the unmeasured causal instrument $U_Z$, drawn as UZ."
+#| fig-alt: "Causal diagram with nodes Z, UZ, A, Y and U. Arrows run from UZ to Z, from UZ to A, from A to Y, from U to A and from U to Y. There is no arrow from Z to A. UZ and U are gray because they are unmeasured."
+draw_dag(
+  'dag {
+    Z [pos="1,2"]; UZ [pos="0,1"]; A [pos="1,1"]; Y [pos="2,1"]; U [pos="0,0"]
+    UZ -> Z; UZ -> A; A -> Y; U -> A; U -> Y
+  }',
+  unmeasured = c("UZ", "U")
+)
+```
 
 ::: {.notes}
 Both kinds of instrument can be used for IV estimation,
 with caveats discussed in Section 16.4.
-The book's Figure 16.3 shows a more unusual surrogate instrument:
+@fig-dag-16-3 shows a more unusual surrogate instrument:
 $Z$ and $U_Z$ become [associated](01-introduction.qmd#def-association)
 because the analysis is restricted to a selected population,
 i.e., it conditions on a common effect $S$ of $Z$ and $U_Z$ [@hernan2020causal, p. 210].
 :::
+
+---
+
+```{r}
+#| label: fig-dag-16-3
+#| echo: false
+#| fig-width: 4
+#| fig-height: 3.5
+#| fig-cap: "Book Figure 16.3: restricting the analysis to a selected population conditions on $S$, a common effect of $Z$ and the unmeasured $U_Z$ (drawn as UZ)."
+#| fig-alt: "Causal diagram with nodes Z, S, UZ, A, Y and U. Arrows run from Z to S, from UZ to S, from UZ to A, from A to Y, from U to A and from U to Y. S is a square because it is conditioned on. UZ and U are gray because they are unmeasured."
+draw_dag(
+  'dag {
+    Z [pos="0,3"]; S [pos="1,2"]; UZ [pos="0,1"]; A [pos="1,1"]; Y [pos="2,1"]; U [pos="0,0"]
+    Z -> S; UZ -> S; UZ -> A; A -> Y; U -> A; U -> Y
+  }',
+  conditioned = "S",
+  unmeasured = c("UZ", "U")
+)
+```
 
 ---
 
@@ -487,8 +548,8 @@ and the IV estimand grows relative to the intention-to-treat effect.
 
 ::: {.notes}
 So the IV [estimand](10-random-variability.qmd#def-estimand) avoids adjusting for [confounders](07-confounding.qmd#def-confounder-ch7) by **inflating** the effect of assignment.
-In [observational studies](03-observational-studies.qmd#def-observational-study) the denominator is the effect of a causal instrument on $A$ (Figure 16.1),
-or the [noncausal](06-graphical-representation.qmd#def-path) [association](01-introduction.qmd#def-association) between a surrogate instrument and $A$ (Figures 16.2 and 16.3) [@hernan2020causal, p. 213].
+In [observational studies](03-observational-studies.qmd#def-observational-study) the denominator is the effect of a causal instrument on $A$ (@fig-dag-16-1),
+or the [noncausal](06-graphical-representation.qmd#def-path) [association](01-introduction.qmd#def-association) between a surrogate instrument and $A$ (@fig-dag-16-2 and @fig-dag-16-3) [@hernan2020causal, p. 213].
 :::
 
 ---
@@ -779,7 +840,7 @@ Suppose that
 
 - the [instrument](#def-instrumental-conditions) is [associated](01-introduction.qmd#def-association) with treatment:
   $\condE{A}{Z = 1} \neq \condE{A}{Z = 0}$;
-- the [independences](01-introduction.qmd#def-independence) of the book's Figure 16.1 hold:
+- the [independences](01-introduction.qmd#def-independence) of @fig-dag-16-1 hold:
   $U \ind Z$,
   and $Y^a \ind (A, Z) \given U$ for $a = 0, 1$;
 - [consistency](01-introduction.qmd#def-consistency-ch1) holds: $Y = Y^A$; and
@@ -1405,7 +1466,7 @@ who make up an estimated 6% of the population [@hernan2020causal, p. 219].
 Imbens and Angrist (1994) proved @thm-late.
 A closely related argument for binary [outcomes](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) is due to Baker and Lindeman (1994)
 [@hernan2020causal, p. 224].
-The theorem is for a causal instrument (book Figure 16.1).
+The theorem is for a causal instrument, as in @fig-dag-16-1.
 
 For a surrogate instrument $Z$,
 Hernán and Robins (2006b) showed that the usual IV [estimator](01-introduction.qmd#def-estimator-ch1) still identifies the effect in the compliers (defined by $U_Z$).
@@ -1641,15 +1702,51 @@ Bound, Jaeger and Baker (1995) documented this bias.
 
 ### Condition (ii): Direct Effects of the Instrument
 
+```{r}
+#| label: fig-dag-16-8
+#| echo: false
+#| fig-width: 4
+#| fig-height: 2.5
+#| fig-cap: "Book Figure 16.8: the instrument $Z$ also affects $Y$ directly, so condition (ii) fails."
+#| fig-alt: "Causal diagram with nodes Z, A, Y and U. Arrows run from Z to A, from A to Y, from Z to Y, from U to A and from U to Y. U is gray because it is unmeasured."
+draw_dag(
+  'dag {
+    Z [pos="0,1"]; A [pos="1,1.4"]; Y [pos="2,1"]; U [pos="0,0"]
+    Z -> A; A -> Y; Z -> Y; U -> A; U -> Y
+  }',
+  unmeasured = "U"
+)
+```
+
+---
+
 ::: {.callout-warning title="A Direct Effect of the Instrument Is Inflated Too"}
-A direct arrow $Z \rightarrow Y$ (book Figure 16.8) adds to the numerator,
+A direct arrow $Z \rightarrow Y$, as in @fig-dag-16-8, adds to the numerator,
 and the denominator inflates it as if it were an effect of $A$ [@hernan2020causal, p. 221].
 :::
+
+```{r}
+#| label: fig-dag-16-9
+#| echo: false
+#| fig-width: 4
+#| fig-height: 3
+#| fig-cap: "Book Figure 16.9: the analysis uses $A^*$, a coarsened version of the treatment $A$."
+#| fig-alt: "Causal diagram with nodes Z, A, A star, Y and U. Arrows run from Z to A, from A to A star, from A to Y, from U to A and from U to Y. U is gray because it is unmeasured."
+draw_dag(
+  'dag {
+    Z [pos="0,1"]; A [pos="1,1"]; "A*" [pos="1,2"]; Y [pos="2,1"]; U [pos="0,0"]
+    Z -> A; A -> "A*"; A -> Y; U -> A; U -> Y
+  }',
+  unmeasured = "U"
+)
+```
+
+---
 
 ::: {#exm-coarsened-treatment}
 ## Coarsening the Treatment Can Create a Direct Effect
 
-Suppose a continuous or multi-valued $A$ is replaced by a dichotomized version $A^*$ (book Figure 16.9).
+Suppose a continuous or multi-valued $A$ is replaced by a dichotomized version $A^*$, as in @fig-dag-16-9.
 Even if $Z$ affects $Y$ only through $A$,
 $Z$ can change $A$, and so $Y$, without changing $A^*$:
 relative to $A^*$, that is a direct effect.
@@ -1661,8 +1758,26 @@ The methods of earlier chapters do not necessarily share this problem [@hernan20
 
 ### Condition (iii): Confounding and Selection Bias
 
+```{r}
+#| label: fig-dag-16-10
+#| echo: false
+#| fig-width: 4
+#| fig-height: 3
+#| fig-cap: "Book Figure 16.10: $U_1$ and $U_2$ are common causes of the instrument $Z$ and the outcome $Y$, so condition (iii) fails."
+#| fig-alt: "Causal diagram with nodes U2, Z, A, Y and U1. Arrows run from Z to A and from A to Y, from U2 to Z and from U2 to Y, and from U1 to Z, from U1 to A and from U1 to Y."
+draw_dag(
+  'dag {
+    U2 [pos="0,2"]; Z [pos="0.2,1"]; A [pos="1,1"]; Y [pos="2,1"]; U1 [pos="0,0"]
+    Z -> A; A -> Y; U2 -> Z; U2 -> Y; U1 -> Z; U1 -> A; U1 -> Y
+  }'
+)
+```
+
+---
+
 ::: {.callout-warning title="Confounding of the Instrument Is Inflated Too"}
-[Common causes](07-confounding.qmd#def-confounding) of $Z$ and $Y$, whether or not they also cause $A$ (book Figure 16.10), bias the numerator,
+[Common causes](07-confounding.qmd#def-confounding) of $Z$ and $Y$, whether or not they also cause $A$, as in @fig-dag-16-10,
+bias the numerator,
 and the denominator inflates the bias.
 In [observational studies](03-observational-studies.qmd#def-observational-study) this possibility always exists [@hernan2020causal, p. 222].
 :::
