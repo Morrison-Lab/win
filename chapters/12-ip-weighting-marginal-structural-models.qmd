@@ -246,6 +246,36 @@ If the $n$ individuals are drawn independently from the population, so that each
 Different weights create different pseudo-populations;
 @prp-pseudo-population is about the [IP weights](02-randomized-experiments.qmd#def-ip-weights) $W = W^A$.
 
+::: {#exr-ip-weights-toy}
+## IP Weights in a Two-Stratum Population
+
+A population has 200 people.
+Among the 100 with $L = 1$, 80 are treated ($A = 1$);
+among the 100 with $L = 0$, 20 are treated.
+Give each person the weight $1 / f(A \mid L)$.
+What share of each [stratum](04-effect-modification.qmd#def-stratified-analysis) of $L$ is treated in the resulting [pseudo-population](#def-pseudo-population)?
+:::
+
+---
+
+::: {#sol-ip-weights-toy .solution}
+In [stratum](04-effect-modification.qmd#def-stratified-analysis) $L = 1$, $f(1 \mid 1) = 0.8$ and $f(0 \mid 1) = 0.2$,
+so the 80 treated get weight $1.25$ and count as $100$,
+and the 20 untreated get weight $5$ and also count as $100$.
+In stratum $L = 0$ the roles swap:
+the 20 treated get weight $5$,
+the 80 untreated get weight $1.25$,
+and each group again counts as $100$.
+
+So half of each stratum is treated,
+whichever stratum it is:
+in the [pseudo-population](#def-pseudo-population), $L$ no longer predicts $A$.
+Each stratum still holds half of the pseudo-population, as in the real one,
+and the pseudo-population has $400$ people,
+twice the real population, one copy for each of the two treatment levels.
+@prp-pseudo-population shows that the same holds for any $A$ and $L$ with finitely many values.
+:::
+
 ::: {#prp-pseudo-population}
 ## Properties of the IP Weighted Pseudo-Population
 
@@ -538,6 +568,25 @@ The weights $1/f(A \mid L)$ are only one way to get there.
 
 ### Why Rescaling Does Not Change the Estimate
 
+::: {#exr-halved-weights}
+## Halving the Weights
+
+Three treated people have [outcomes](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) $3$, $6$, and $9$
+and [IP weights](02-randomized-experiments.qmd#def-ip-weights) $1$, $2$, and $5$.
+Does halving every weight change their weighted mean outcome?
+:::
+
+---
+
+::: {#sol-halved-weights .solution}
+With the original weights the weighted mean is
+$$\frac{1 \cdot 3 + 2 \cdot 6 + 5 \cdot 9}{1 + 2 + 5} = \frac{60}{8} = 7.5.$$ {#eq-weighted-mean-original}
+With the halved weights $0.5$, $1$, and $2.5$ it is
+$$\frac{0.5 \cdot 3 + 1 \cdot 6 + 2.5 \cdot 9}{0.5 + 1 + 2.5} = \frac{30}{4} = 7.5.$$ {#eq-weighted-mean-halved}
+The mean does not change,
+because the factor $0.5$ multiplies both the numerator and the denominator.
+:::
+
 ::: {#prp-rescaled-weights}
 ## Rescaling the Weights Does Not Change the Estimate
 
@@ -711,6 +760,23 @@ A **marginal structural mean model** is a model for the marginal mean of a count
 $$\E{Y^a} = \beta_0 + \beta_1 a$$
 
 Because the outcome $Y^a$ is counterfactual (generally unobserved), the model cannot be fit directly to the data of any real-world study.
+:::
+
+::: {#exr-msm-slope}
+## Reading an Effect off a Marginal Structural Model
+
+Suppose that a [marginal structural model](#def-msm) for a dichotomous treatment is $\E{Y^a} = 3 + 2a$ for $a = 0, 1$.
+What is the [average causal effect](01-introduction.qmd#def-average-causal-effect) $\E{Y^{a=1}} - \E{Y^{a=0}}$?
+:::
+
+---
+
+::: {#sol-msm-slope .solution}
+Setting $a = 1$ gives $\E{Y^{a=1}} = 5$,
+and setting $a = 0$ gives $\E{Y^{a=0}} = 3$,
+so the [average causal effect](01-introduction.qmd#def-average-causal-effect) is $5 - 3 = 2$,
+the coefficient of $a$.
+The intercept cancels in the difference.
 :::
 
 ::: {#prp-msm-parameter-causal}
