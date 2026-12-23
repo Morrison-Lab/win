@@ -132,6 +132,27 @@ draw_dag(
 
 @fig-dag-9-2 adds the measured outcome $Y^*$, with $Y \rightarrow Y^*$ and $U_Y \rightarrow Y^*$.
 
+::: {#exr-true-association-causal}
+## Causation With Perfect Data
+
+Treatment $A$ and [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) $Y$ are [measured](#def-measurement-error) without error,
+and @fig-dag-9-2 is the [causal DAG](06-graphical-representation.qmd#def-causal-dag).
+The [risk](01-introduction.qmd#def-conditional-risk) is 0.24 among the treated and 0.16 among the untreated.
+What is the [causal risk ratio](01-introduction.qmd#def-causal-risk-ratio)?
+:::
+
+---
+
+::: {#sol-true-association-causal .solution}
+In @exr-true-association-causal,
+treatment has no [parents](06-graphical-representation.qmd#def-dag-relatives) in the [DAG](06-graphical-representation.qmd#def-dag),
+so nothing opens a [backdoor path](07-confounding.qmd#def-backdoor-path-ch7) from $A$ to $Y$,
+and the treated and untreated are [exchangeable](02-randomized-experiments.qmd#def-exchangeability).
+By [consistency](01-introduction.qmd#def-consistency-ch1),
+each group's [risk](01-introduction.qmd#def-conditional-risk) is the risk had everyone received its treatment.
+So the [causal risk ratio](01-introduction.qmd#def-causal-risk-ratio) is $0.24 / 0.16 = 1.5$.
+:::
+
 ::: {#prp-true-association-causal}
 ## With Perfect Data, Association Is Causation in Book Figure 9.2
 
@@ -453,6 +474,27 @@ The boxes that follow give the exception and the direction and magnitude of the 
 A worked example with the pedestrian experiment, which is ours, follows them.
 :::
 
+::: {#exr-null-preserved}
+## A Null Survives Independent Nondifferential Error
+
+Treatment has no effect on the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome).
+Each is recorded with an error,
+and the two errors have separate causes that share nothing.
+Is the recorded treatment [associated](01-introduction.qmd#def-association) with the recorded outcome?
+:::
+
+---
+
+::: {#sol-null-preserved .solution}
+In @exr-null-preserved,
+the [DAG](06-graphical-representation.qmd#def-dag) has no arrow from treatment to [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome),
+so the recorded treatment and the recorded outcome are linked by no [path](06-graphical-representation.qmd#def-path) at all.
+They are [d-separated](06-graphical-representation.qmd#def-d-separation),
+so under the [causal Markov assumption](06-graphical-representation.qmd#def-causal-markov) they are [independent](https://morrison-lab.github.io/pds/independence.html#def-indpt).
+The recorded data show a null [association](01-introduction.qmd#def-association),
+just as the true data would.
+:::
+
 ::: {#prp-null-preserved}
 ## Independent Nondifferential Error Preserves a Null
 
@@ -485,6 +527,47 @@ This reversal occurs when $\E{A^* \mid A}$ does not move monotonically with $A$
 (Dosemeci, Wacholder, and Lubin 1990;
 Weinberg, Umbach, and Greenland 1994).
 VanderWeele and Hernán (2009) give a more general framework based on signed causal diagrams [@hernan2020causal, p. 128].
+:::
+
+::: {#exr-perfect-specificity-difference}
+## Perfect Specificity and the Risk Difference
+
+Treatment is [measured](#def-measurement-error) without error.
+The true [risk](01-introduction.qmd#def-conditional-risk) of the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) is 0.3 among the treated and 0.1 among the untreated.
+The outcome measurement never records a case that did not happen,
+and it catches 80% of the cases that did,
+in both groups.
+What is the measured risk difference?
+:::
+
+---
+
+::: {#sol-perfect-specificity-difference .solution}
+In @exr-perfect-specificity-difference,
+the [measured](#def-measurement-error) [risks](01-introduction.qmd#def-conditional-risk) are 80% of the true ones.
+The measured risk is 0.24 among the treated,
+and it is 0.08 among the untreated.
+So the measured risk difference is 0.16,
+which is 80% of the true difference of 0.2.
+:::
+
+---
+
+::: {#exr-perfect-specificity-ratio}
+## Perfect Specificity and the Risk Ratio
+
+In the study of @exr-perfect-specificity-difference,
+what is the [measured](#def-measurement-error) [risk](01-introduction.qmd#def-conditional-risk) ratio?
+:::
+
+---
+
+::: {#sol-perfect-specificity-ratio .solution}
+In @exr-perfect-specificity-ratio,
+the [measured](#def-measurement-error) [risk](01-introduction.qmd#def-conditional-risk) ratio is $0.24 / 0.08 = 3$,
+the same as the true ratio $0.3 / 0.1$.
+The sensitivity multiplies both risks,
+so it cancels from the ratio.
 :::
 
 ::: {#prp-perfect-specificity}
@@ -964,6 +1047,34 @@ so the front door formula identifies the effect of obesity on death through trea
 The proposition below states this, and the remark after it shows what changes when a direct arrow is added [@hernan2020causal, p. 134].
 :::
 
+::: {#exr-front-door-obesity}
+## The Front Door Formula for Obesity
+
+@fig-dag-9-14 is the [causal DAG](06-graphical-representation.qmd#def-causal-dag),
+with obesity $L$, antiviral treatment $A$, and death $Y$.
+Of the population,
+40% are obese.
+Treatment is taken by 70% of the obese and by 20% of the others.
+Among the treated,
+the [risk](01-introduction.qmd#def-conditional-risk) of death is 0.1 for the non-obese and 0.2 for the obese.
+Among the untreated,
+it is 0.3 for the non-obese and 0.5 for the obese.
+What would the risk of death be if everyone were obese?
+:::
+
+---
+
+::: {#sol-front-door-obesity .solution}
+In @exr-front-door-obesity,
+obesity acts on death only through treatment.
+So we first find the [risk](01-introduction.qmd#def-conditional-risk) under each treatment,
+averaging over the whole population's obesity:
+0.14 under treatment
+and 0.38 without it.
+Then we weight these two risks by how often the obese take treatment:
+$0.7 \cdot 0.14 + 0.3 \cdot 0.38 = 0.212$.
+:::
+
 ::: {#prp-front-door-obesity}
 ## The Front Door Formula in Book Figure 9.14
 
@@ -1010,6 +1121,24 @@ The effect along $L \rightarrow A \rightarrow Y$ alone remains identified by the
 ---
 
 **Sometimes it does not.**
+
+::: {#exr-adjust-l-both-dags}
+## Adjusting for Obesity
+
+Take the population of @exr-front-door-obesity,
+where @fig-dag-9-14 is the [causal DAG](06-graphical-representation.qmd#def-causal-dag).
+What would the [risk](01-introduction.qmd#def-conditional-risk) of death be if everyone were treated?
+:::
+
+---
+
+::: {#sol-adjust-l-both-dags .solution}
+In @exr-adjust-l-both-dags,
+obesity blocks the only [backdoor path](07-confounding.qmd#def-backdoor-path-ch7) from treatment to death,
+so we standardize the treated [risks](01-introduction.qmd#def-conditional-risk) over the population's obesity:
+$0.6 \cdot 0.1 + 0.4 \cdot 0.2 = 0.14$.
+The same number appeared as the first step of @exr-front-door-obesity.
+:::
 
 ::: {#prp-adjust-l-both-dags}
 ## Adjusting for Obesity in Book Figure 9.14
