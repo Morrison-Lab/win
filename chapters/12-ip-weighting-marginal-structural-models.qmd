@@ -246,6 +246,41 @@ If the $n$ individuals are drawn independently from the population, so that each
 Different weights create different pseudo-populations;
 @prp-pseudo-population is about the [IP weights](02-randomized-experiments.qmd#def-ip-weights) $W = W^A$.
 
+::: {#exr-ip-weights-toy}
+## IP Weights in a Two-Stratum Population
+
+A population has 200 people.
+Among the 100 with $L = 1$, 80 are treated ($A = 1$).
+Among the 100 with $L = 0$, 20 are treated.
+
+Give each person the weight $1 / f(A \given L)$.
+What share of each [stratum](04-effect-modification.qmd#def-stratified-analysis) of $L$ is treated in the resulting [pseudo-population](#def-pseudo-population)?
+:::
+
+---
+
+::: {#sol-ip-weights-toy .solution}
+In the [stratum](04-effect-modification.qmd#def-stratified-analysis) $L = 1$,
+80% of the people are treated.
+The 80 treated people each get weight 1.25, the reciprocal of 0.8,
+so together they count as 100.
+The 20 untreated people each get weight 5, the reciprocal of 0.2,
+so together they also count as 100.
+In stratum $L = 0$ the roles swap:
+the 20 treated get weight $5$,
+the 80 untreated get weight $1.25$,
+and each group again counts as $100$.
+
+So half of each stratum is treated:
+in the [pseudo-population](#def-pseudo-population), $L$ no longer predicts $A$.
+Each stratum still holds half of the pseudo-population, as in the real one,
+and the pseudo-population has $400$ people,
+twice the real population, one copy for each of the two treatment levels.
+@prp-pseudo-population gives the general case, for treatments and covariates with finitely many values.
+In the pseudo-population, treatment is [independent](01-introduction.qmd#def-independence) of $L$.
+The expected weight $\E{W^A}$ equals the number of treatment levels.
+:::
+
 ::: {#prp-pseudo-population}
 ## Properties of the IP Weighted Pseudo-Population
 
@@ -538,6 +573,26 @@ The weights $1/f(A \mid L)$ are only one way to get there.
 
 ### Why Rescaling Does Not Change the Estimate
 
+::: {#exr-halved-weights}
+## Halving the Weights
+
+Three treated people have [outcomes](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) $3$, $6$, and $9$
+and [IP weights](02-randomized-experiments.qmd#def-ip-weights) $2$, $4$, and $10$.
+
+Does halving every weight change their weighted mean outcome?
+:::
+
+---
+
+::: {#sol-halved-weights .solution}
+With the original weights the weighted mean is
+$$\frac{2 \cdot 3 + 4 \cdot 6 + 10 \cdot 9}{2 + 4 + 10} = \frac{120}{16} = 7.5.$$ {#eq-weighted-mean-original}
+With the halved weights $1$, $2$, and $5$ it is
+$$\frac{1 \cdot 3 + 2 \cdot 6 + 5 \cdot 9}{1 + 2 + 5} = \frac{60}{8} = 7.5.$$ {#eq-weighted-mean-halved}
+The mean does not change,
+because the factor $0.5$ multiplies both the numerator and the denominator.
+:::
+
 ::: {#prp-rescaled-weights}
 ## Rescaling the Weights Does Not Change the Estimate
 
@@ -711,6 +766,24 @@ A **marginal structural mean model** is a model for the marginal mean of a count
 $$\E{Y^a} = \beta_0 + \beta_1 a$$
 
 Because the outcome $Y^a$ is counterfactual (generally unobserved), the model cannot be fit directly to the data of any real-world study.
+:::
+
+::: {#exr-msm-slope}
+## Reading an Effect off a Marginal Structural Model
+
+Suppose that a [marginal structural model](#def-msm) for a dichotomous treatment $A$ is $\E{Y^a} = 3 + 2a$.
+
+What is the [average causal effect](01-introduction.qmd#def-average-causal-effect) $\E{Y^{a=1}} - \E{Y^{a=0}}$?
+:::
+
+---
+
+::: {#sol-msm-slope .solution}
+Setting $a = 1$ gives $\E{Y^{a=1}} = 5$,
+and setting $a = 0$ gives $\E{Y^{a=0}} = 3$,
+so the [average causal effect](01-introduction.qmd#def-average-causal-effect) is $5 - 3 = 2$,
+the coefficient of $a$.
+The intercept term cancels in the difference.
 :::
 
 ::: {#prp-msm-parameter-causal}
@@ -1198,6 +1271,8 @@ sw_c <- p_unc_given_a / p_unc_given_l
 
 kept <- nhefs_all$uncensored == 1
 sw_ac <- (sw_a_all * sw_c)[kept]
+# Later chapters get the same weights from the package helper nhefs_sw_ac().
+stopifnot(isTRUE(all.equal(unname(sw_ac), nhefs_sw_ac(nhefs_all))))
 ac_fit <- lm(wt82_71 ~ qsmk, data = nhefs_all[kept, ], weights = sw_ac)
 ac_ci <- robust_ci(ac_fit)
 ac_effect <- ac_ci[ac_ci$term == "qsmk", ]

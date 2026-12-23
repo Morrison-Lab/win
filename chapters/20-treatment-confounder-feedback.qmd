@@ -12,6 +12,48 @@ format:
 
 {{< include ../latex-macros/macros.qmd >}}
 
+```{r}
+#| label: setup
+#| include: false
+# draw_dag() lives in R/.
+pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
+
+# Book Figures 20.1 and 20.2: two months of the HIV trial, laid out as in
+# Chapter 19's diagrams. Treatment and covariate nodes zigzag, so that no
+# straight arrow passes through a node it skips.
+pos_20_1 <- paste(
+  'L0 [pos="0,1"]; A0 [pos="1,2"]; L1 [pos="2,0.75"]',
+  'A1 [pos="3,2.15"]; Y [pos="4,1.5"]',
+  'U0 [pos="0,-0.75"]; U1 [pos="2,-0.25"]',
+  sep = "; "
+)
+# Arrows that do not leave treatment A0 for a later L or U.
+arrows_20_2 <- paste(
+  "U0 -> L0; U0 -> L1; U0 -> U1; U0 -> Y; U1 -> L1; U1 -> Y",
+  "L0 -> A0; L0 -> L1; L0 -> A1; L0 -> Y; L1 -> A1; L1 -> Y",
+  "A0 -> A1; A0 -> Y; A1 -> Y",
+  sep = "; "
+)
+# Book Figure 20.1 adds the arrows from treatment to the later L and U.
+arrows_20_1 <- paste(arrows_20_2, "A0 -> L1; A0 -> U1", sep = "; ")
+
+# Book Figures 20.3-20.10: the smallest diagrams with feedback.
+pos_small <- paste(
+  'A0 [pos="0,1.3"]; L1 [pos="1,0.3"]; A1 [pos="2,0.5"]; Y [pos="3,1.5"]',
+  'U1 [pos="2,-0.5"]',
+  sep = "; "
+)
+w0_pos <- 'W0 [pos="0,0.2"]'
+small_dag <- function(arrows, w0 = FALSE) {
+  nodes <- if (w0) paste(pos_small, w0_pos, sep = "; ") else pos_small
+  paste("dag {", nodes, arrows, "}", sep = "\n")
+}
+# Book Figure 20.3, and Figure 20.4, where an unmeasured W0 causes both A0
+# and L1 instead of an arrow from A0 to L1.
+arrows_20_3 <- "A0 -> L1; L1 -> A1; U1 -> L1; U1 -> Y"
+arrows_20_4 <- "W0 -> A0; W0 -> L1; L1 -> A1; U1 -> L1; U1 -> Y"
+```
+
 Chapter 19 identified sequential exchangeability as a key condition
 for identifying the causal effects of time-varying treatments.
 Suppose a study satisfies the strongest form of sequential exchangeability,
@@ -65,7 +107,7 @@ the time-varying confounder affects treatment ($L_k \to A_k$)
 The book's one-line description is the effect form (a directed path $A_j \to \cdots \to L_k$ for some $j < k$):
 "the confounder affects the treatment and the treatment affects the confounder"
 [@hernan2020causal, p. 267].
-The book gives the same name to the case in which $L_1$ shares an unmeasured cause $W_0$ with $A_0$ (its Figures 20.4 and 20.6),
+The book gives the same name to the case in which $L_1$ shares an unmeasured cause $W_0$ with $A_0$ (@fig-dag-20-4 and @fig-dag-20-6, drawn below),
 because conditioning on $L_1$ produces the same bias in that case as in the effect form;
 the observed data also cannot tell the two cases apart [@hernan2020causal, pp. 269 and 272].
 The second clause of @def-treatment-confounder-feedback covers that case only.
@@ -86,11 +128,19 @@ The time-varying covariates $L_k$ are time-varying confounders:
 CD4 count $L_k$ affects treatment $A_k$.
 In addition, treatment $A_{k-1}$ raises future CD4 count $L_k$.
 So the trial has treatment-confounder feedback (@def-treatment-confounder-feedback).
+@fig-dag-20-1 shows the first two months.
+
+```{r}
+#| label: fig-dag-20-1
+#| fig-cap: "Book Figure 20.1: the first two months of the HIV trial, the same diagram as Book Figure 19.2. Treatment $A_0$ affects the later CD4 count $L_1$ and the unmeasured $U_1$."
+#| fig-alt: "Causal diagram with nodes L0, A0, L1, A1 and Y along the top and U0, U1 below. Arrows: U0 to L0, L1, U1 and Y; U1 to L1 and Y; L0 to A0, L1, A1 and Y; A0 to L1, U1, A1 and Y; L1 to A1 and Y; A1 to Y. U0 and U1 are gray because they are unmeasured."
+#| fig-height: 3.2
+draw_dag(paste("dag {", pos_20_1, arrows_20_1, "}", sep = "\n"), unmeasured = c("U0", "U1"))
+```
 
 :::
 
 ::: {.notes}
-The book's Figure 20.1 (the same diagram as Figure 19.2) shows the first two months of the trial.
 As in Chapter 19, the example has no censoring, so we can focus on confounding.
 
 :::
@@ -103,7 +153,7 @@ As in Chapter 19, the example has no censoring, so we can focus on confounding.
 ## Time-Varying Confounding Without Feedback
 
 Time-varying confounding can occur *without* treatment-confounder feedback (@def-treatment-confounder-feedback).
-In the book's Figure 20.2, the arrows from treatment to later $L$ and $U$ variables are deleted:
+In @fig-dag-20-2, the arrows from treatment to later $L$ and $U$ variables are deleted:
 $L_k$ still confounds the effect of $A_k$,
 but no earlier treatment $A_j$ ($j < k$) affects it.
 Nor does $L_k$ share with any earlier $A_j$ a common cause outside the measured past of $A_j$
@@ -113,6 +163,14 @@ and every path from a common cause to $A_j$ passes through the measured confound
 There is time-varying confounding but no feedback.
 
 :::
+
+```{r}
+#| label: fig-dag-20-2
+#| fig-cap: "Book Figure 20.2: Book Figure 20.1 without the arrows from treatment $A_0$ to the later $L_1$ and $U_1$."
+#| fig-alt: "The diagram of Book Figure 20.1 without the arrows from A0 to L1 and from A0 to U1. U0 and U1 are gray because they are unmeasured."
+#| fig-height: 3.2
+draw_dag(paste("dag {", pos_20_1, arrows_20_2, "}", sep = "\n"), unmeasured = c("U0", "U1"))
+```
 
 ::: {.callout-note title="Fine Point 20.1: Representing Feedback Cycles with Acyclic Graphs"}
 A feedback loop between treatment and confounder can be drawn on an acyclic graph
@@ -129,23 +187,31 @@ and time is usually recorded in discrete units anyway [@hernan2020causal, Fine P
 
 ---
 
-### The Simplest Case: Figure 20.3
+### The Simplest Case: Book Figure 20.3
 
 ::: {#exm-minimal-feedback-diagram}
 ## The Simplest Feedback Diagram
 
 The smallest diagram that shows treatment-confounder feedback in a two-time-point
-sequentially randomized trial is the book's Figure 20.3.
+sequentially randomized trial is @fig-dag-20-3.
 Its arrows are
 
 $$A_0 \to L_1, \qquad L_1 \to A_1, \qquad U_1 \to L_1, \qquad U_1 \to Y.$$
 
-It makes four simplifications relative to Figure 20.1:
+It makes four simplifications relative to @fig-dag-20-1:
 
 - no baseline node $L_0$: $A_0$ is marginally randomized and $A_1$ is randomized conditional on $L_1$;
 - no unmeasured $U_0$;
 - no arrow $A_0 \to A_1$: treatment at time 1 is assigned using $L_1$ only;
 - no arrows from $A_0$, $L_1$, or $A_1$ into $Y$: the [sharp null](01-introduction.qmd#def-sharp-null) holds.
+
+```{r}
+#| label: fig-dag-20-3
+#| fig-cap: "Book Figure 20.3: the smallest part of Book Figure 20.1 that still has treatment-confounder feedback: $A_0$ affects $L_1$, which affects $A_1$, and the unmeasured $U_1$ causes both $L_1$ and $Y$."
+#| fig-alt: "Causal diagram with nodes A0, L1, A1 and Y, and U1 below A1. Arrows: A0 to L1, L1 to A1, U1 to L1 and U1 to Y. No arrow enters Y from A0, L1 or A1. U1 is gray because it is unmeasured."
+#| fig-height: 3.0
+draw_dag(small_dag(arrows_20_3), unmeasured = "U1")
+```
 
 :::
 
@@ -154,15 +220,15 @@ None of these simplifications affects the arguments of the chapter;
 a larger diagram would add no conceptual insight and would only be harder to read.
 
 ::: {#rem-sharp-null-figure-20-3}
-## The True Effect Under Figure 20.3 Is Zero
+## The True Effect Under Book Figure 20.3 Is Zero
 
-Because Figure 20.3 has no forward-directed path from $A_0$ or $A_1$ to $Y$,
+Because @fig-dag-20-3 has no forward-directed [path](06-graphical-representation.qmd#def-path) from $A_0$ or $A_1$ to $Y$,
 the true average causal effect of "always treat" versus "never treat" is zero:
 
 $$\E{Y^{a_0=1, a_1=1}} - \E{Y^{a_0=0, a_1=0}} = 0.$$
 
 There are no arrows from the unmeasured $U_1$ into the treatments,
-so Figure 20.3 can represent a sequentially randomized trial
+so @fig-dag-20-3 can represent a sequentially randomized trial
 (or an observational study with no unmeasured confounding),
 and Chapter 19's results say the observed data on $(A_0, L_1, A_1, Y)$
 should identify this effect as 0.
@@ -173,22 +239,30 @@ should identify this effect as 0.
 
 ---
 
-### Feedback Through Shared Causes: Figure 20.4
+### Feedback Through Shared Causes: Book Figure 20.4
 
 ::: {#exm-shared-cause-feedback}
 ## Feedback Through a Shared Cause
 
 The same problem arises when the time-varying confounder is not affected by prior treatment
-but **shares an unmeasured cause** $W_0$ with it (the book's Figure 20.4, a subset of Figure 19.4).
+but shares an unmeasured cause $W_0$ with it (@fig-dag-20-4, a subset of the book's Figure 19.4).
 Its arrows are
 
 $$W_0 \to A_0, \qquad W_0 \to L_1, \qquad L_1 \to A_1, \qquad U_1 \to L_1, \qquad U_1 \to Y.$$
 
-Figure 20.4 represents an observational study.
+@fig-dag-20-4 represents an [observational study](03-observational-studies.qmd#def-observational-study).
 The path $A_0 \leftarrow W_0 \to L_1$ runs through a cause outside the measured past of $A_0$,
 so this is the second clause of @def-treatment-confounder-feedback.
-The book refers to both Figures 20.3 and 20.4 (and 19.2 and 19.4)
+The book refers to both @fig-dag-20-3 and @fig-dag-20-4 (and the book's Figures 19.2 and 19.4)
 as examples of treatment-confounder feedback (@def-treatment-confounder-feedback).
+
+```{r}
+#| label: fig-dag-20-4
+#| fig-cap: "Book Figure 20.4: as Book Figure 20.3, but an unmeasured $W_0$ causes both $A_0$ and $L_1$ instead of an arrow from $A_0$ to $L_1$."
+#| fig-alt: "Causal diagram with nodes A0, L1, A1 and Y, U1 below A1 and W0 below A0. Arrows: W0 to A0, W0 to L1, L1 to A1, U1 to L1 and U1 to Y. W0 and U1 are gray because they are unmeasured."
+#| fig-height: 3.0
+draw_dag(small_dag(arrows_20_4, w0 = TRUE), unmeasured = c("U1", "W0"))
+```
 
 :::
 
@@ -364,7 +438,7 @@ Each independency has a causal reading:
 
 - the first says $A_0$ has no effect within any stratum of $L_0$;
 - the second says $A_1$ has no effect within any stratum of $(A_0, L_0, L_1)$,
-  which in Figure 20.3 (where there is no $L_0$) means within strata of $(A_0, L_1)$.
+  which in @fig-dag-20-3 (where there is no $L_0$) means within strata of $(A_0, L_1)$.
 
 When sequential exchangeability holds,
 checking these independencies in the data therefore tests the sharp null.
@@ -504,10 +578,18 @@ so it is a **collider** on the path
 
 $$A_0 \to L_1 \leftarrow U_1 \to Y$$
 
-(the book's Figure 20.5: Figure 20.3 with $L_1$ conditioned on).
+(@fig-dag-20-5: @fig-dag-20-3 with $L_1$ conditioned on).
 Conditioning on $L_1$ opens this path
 and generically (that is, under faithfulness) induces a noncausal association between $A_0$ and $U_1$,
 and hence between $A_0$ and $Y$, within levels of $L_1$.
+
+```{r}
+#| label: fig-dag-20-5
+#| fig-cap: "Book Figure 20.5: Book Figure 20.3 with the analysis conditioning on $L_1$ (square)."
+#| fig-alt: "The diagram of Book Figure 20.3 with L1 drawn as a square because the analysis conditions on it. The path from A0 through L1 and U1 to Y has L1 as a collider."
+#| fig-height: 3.0
+draw_dag(small_dag(arrows_20_3), conditioned = "L1", unmeasured = "U1")
+```
 
 :::
 
@@ -543,14 +625,25 @@ and the selection bias created.
 ## The Same Bias Under a Shared Cause
 
 The same bias arises when the confounder shares an unmeasured cause $W_0$ with prior treatment
-(an observational study, the book's Figure 20.6):
+(an [observational study](03-observational-studies.qmd#def-observational-study), @fig-dag-20-6):
 conditioning on the collider $L_1$ opens
 
 $$A_0 \leftarrow W_0 \to L_1 \leftarrow U_1 \to Y.$$
 
-Because conditioning on $L_1$ creates the same bias in Figure 20.4 as in Figure 20.3,
+Because conditioning on $L_1$ creates the same bias in @fig-dag-20-4 as in @fig-dag-20-3,
 both settings are called treatment-confounder feedback;
 the observed data also cannot tell them apart.
+
+```{r}
+#| label: fig-dag-20-6
+#| fig-cap: "Book Figure 20.6: Book Figure 20.4 with the analysis conditioning on $L_1$ (square)."
+#| fig-alt: "The diagram of Book Figure 20.4 with L1 drawn as a square because the analysis conditions on it. The path from A0 through W0, L1 and U1 to Y has L1 as a collider."
+#| fig-height: 3.0
+draw_dag(
+  small_dag(arrows_20_4, w0 = TRUE),
+  conditioned = "L1", unmeasured = c("U1", "W0")
+)
+```
 
 :::
 
@@ -561,7 +654,7 @@ the observed data also cannot tell them apart.
 ::: {.callout-note title="The Bias Is Not Limited to the Null or to Two Time Points"}
 
 - The bias is not limited to the sharp null.
-  With a non-null effect (the book's Figure 20.7, where $A_0 \to L_1 \to Y$),
+  With a non-null effect (@fig-dag-20-7, where $A_0 \to L_1 \to Y$),
   adding arrows into $Y$ from $A_0$, $A_1$, or $L_1$ leaves the collider path through $L_1$ in place,
   so conditioning on $L_1$ still generically (that is, under faithfulness) associates $A_0$ with $Y$
   in a way that has no causal interpretation.
@@ -574,12 +667,23 @@ the observed data also cannot tell them apart.
 
 :::
 
+```{r}
+#| label: fig-dag-20-7
+#| fig-cap: "Book Figure 20.7: Book Figure 20.5 plus an arrow from $L_1$ to $Y$, so treatment has an effect through $L_1$."
+#| fig-alt: "The diagram of Book Figure 20.5, with L1 a square, plus an arrow from L1 to Y. A0 now affects Y through L1."
+#| fig-height: 3.0
+draw_dag(
+  small_dag(paste(arrows_20_3, "L1 -> Y", sep = "; ")),
+  conditioned = "L1", unmeasured = "U1"
+)
+```
+
 ::: {.callout-note title="Fine Point 20.2: Confounders on the Causal Pathway"}
 Conditioning on a confounder $L_1$ affected by prior treatment can create selection bias
 even when $L_1$ is not on a causal pathway from treatment to outcome
-(no such pathway exists in Figures 20.5 and 20.6).
+(no such pathway exists in @fig-dag-20-5 and @fig-dag-20-6).
 
-In Figure 20.7, by contrast, $L_1$ is a confounder for $A_1$
+In @fig-dag-20-7, by contrast, $L_1$ is a confounder for $A_1$
 *and* lies on the causal pathway $A_0 \to L_1 \to Y$.
 Even if $U_1$ were not a common cause of $L_1$ and $Y$ (no selection bias),
 the $A$-$Y$ associations within strata of $L_1$ would estimate only the direct effect of $A_0$
@@ -656,7 +760,7 @@ instead of reading the effect off the coefficients.
 ::: {#exm-cumulative-treatment-regression}
 ## A Cumulative-Treatment Regression
 
-For data generated under Figure 20.5, define $\text{cum}(\bar{A}) = A_0 + A_1 \in \{0, 1, 2\}$.
+For data generated under @fig-dag-20-5, define $\text{cum}(\bar{A}) = A_0 + A_1 \in \{0, 1, 2\}$.
 "Always treat" is $\text{cum}(\bar{a}) = 2$ and "never treat" is $\text{cum}(\bar{a}) = 0$;
 the target is $\E{Y^{\text{cum}(\bar{a})=2}} - \E{Y^{\text{cum}(\bar{a})=0}}$, whose true value is 0.
 
@@ -697,7 +801,7 @@ in the presence of treatment-confounder feedback [@hernan2020causal, p. 274].
 The book states that $\theta_1$ is non-zero
 "even if the true causal effect is zero and the regression model for $\E{Y \mid \bar{A}, L_1}$ is correct"
 [@hernan2020causal, p. 274].
-Under Figure 20.5, the cumulative-treatment model itself generically cannot be the correct one.
+Under @fig-dag-20-5, the cumulative-treatment model itself generically cannot be the correct one.
 $Y$ is independent of $A_1$ given $(A_0, L_1)$,
 so a correct model for $\E{Y \mid A_0, A_1, L_1}$ has no $A_1$ term,
 whereas $\text{cum}(\bar{A})$ forces $A_0$ and $A_1$ to share the coefficient $\theta_1$.
@@ -732,22 +836,53 @@ because the model conditions on the collider $L_1$.
 So far the diagrams had no arrow $A_0 \to A_1$.
 Now suppose doctors use past treatment history $\trthist{k-1}$
 when deciding on treatment $A_k$.
-Adding $A_0 \to A_1$ to Figures 20.3 and 20.4 gives the book's Figures 20.8 and 20.9.
+Adding $A_0 \to A_1$ to @fig-dag-20-3 and @fig-dag-20-4 gives @fig-dag-20-8 and @fig-dag-20-9.
 
 Under treatment-confounder feedback (@def-treatment-confounder-feedback),
 adjusting for $L_1$ alone no longer closes every backdoor path from $A_1$ to $Y$.
 $L_1$ is a collider on each of the following paths,
-so conditioning on it opens them:
+so conditioning on it opens them
+(the first path is in @fig-dag-20-8, the second in @fig-dag-20-9):
 
 $$
 \begin{aligned}
-&A_1 \leftarrow A_0 \to L_1 \leftarrow U_1 \to Y && \text{(Figure 20.8)}, \\
-&A_1 \leftarrow A_0 \leftarrow W_0 \to L_1 \leftarrow U_1 \to Y && \text{(Figure 20.9)}.
+&A_1 \leftarrow A_0 \to L_1 \leftarrow U_1 \to Y, \\
+&A_1 \leftarrow A_0 \leftarrow W_0 \to L_1 \leftarrow U_1 \to Y.
 \end{aligned}
-$$
+$$ {#eq-feedback-collider-paths}
 
-And whenever past treatment affects the outcome (Figure 20.10),
+And whenever past treatment affects the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) (@fig-dag-20-10),
 $A_0$ is a confounder for the effect of $A_1$, feedback or not.
+
+```{r}
+#| label: fig-dag-20-8
+#| fig-cap: "Book Figure 20.8: Book Figure 20.3 plus an arrow from $A_0$ to $A_1$."
+#| fig-alt: "The diagram of Book Figure 20.3 plus an arrow from A0 to A1. U1 is gray because it is unmeasured."
+#| fig-height: 3.0
+draw_dag(small_dag(paste(arrows_20_3, "A0 -> A1", sep = "; ")), unmeasured = "U1")
+```
+
+```{r}
+#| label: fig-dag-20-9
+#| fig-cap: "Book Figure 20.9: Book Figure 20.4 plus an arrow from $A_0$ to $A_1$."
+#| fig-alt: "The diagram of Book Figure 20.4 plus an arrow from A0 to A1. W0 and U1 are gray because they are unmeasured."
+#| fig-height: 3.0
+draw_dag(
+  small_dag(paste(arrows_20_4, "A0 -> A1", sep = "; "), w0 = TRUE),
+  unmeasured = c("U1", "W0")
+)
+```
+
+```{r}
+#| label: fig-dag-20-10
+#| fig-cap: "Book Figure 20.10: Book Figure 20.8 plus an arrow from $A_0$ to $Y$: past treatment affects the outcome."
+#| fig-alt: "The diagram of Book Figure 20.8 plus an arrow from A0 to Y. U1 is gray because it is unmeasured."
+#| fig-height: 3.0
+draw_dag(
+  small_dag(paste(arrows_20_3, "A0 -> A1; A0 -> Y", sep = "; ")),
+  unmeasured = "U1"
+)
+```
 
 :::
 
@@ -788,7 +923,7 @@ Without adjustment for $A_0$:
 - if $A_0$ affects $Y$ directly, there is generically confounding.
 
 So $\E{Y \mid A_1 = 1, L_1} - \E{Y \mid A_1 = 0, L_1}$ need not be zero
-even if $A_1$ has no effect on anyone's outcome (Figures 20.8-20.10).
+even if $A_1$ has no effect on anyone's [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) (@fig-dag-20-8, @fig-dag-20-9, and @fig-dag-20-10).
 
 :::
 
@@ -827,7 +962,7 @@ As in [Section 9.3](09-measurement-bias.qmd#mismeasured-confounders-and-collider
 
 Suppose HIV investigators lack medical records and ascertain prior treatment by questionnaire,
 so they observe a mismeasured $A_0^*$ rather than $A_0$.
-Adding the arrow $A_0 \to A_0^*$ to Figures 20.8-20.10 shows the problem.
+Adding the arrow $A_0 \to A_0^*$ to each of @fig-dag-20-8, @fig-dag-20-9, and @fig-dag-20-10 shows the problem.
 $A_0^*$ is only a noisy child of $A_0$,
 so conditioning on it leaves open the backdoor paths from $A_1$ to $Y$ on which $A_0$ lies.
 Investigators would generically (under faithfulness) find an association between $A_1$ and $Y$
