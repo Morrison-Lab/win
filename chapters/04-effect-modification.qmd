@@ -126,6 +126,34 @@ Section 6.6 gives a structural classification of effect modifiers.
 
 ---
 
+::: {#exr-qualitative-both-scales}
+## Effects in Opposite Directions on Both Scales
+
+In [stratum](#def-stratified-analysis) $V = 1$,
+treatment would raise the mean of a binary [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) from 0.2 to 0.3.
+In stratum $V = 0$,
+it would lower that mean from 0.4 to 0.3.
+
+Does $V$ modify the effect on both the [additive](#def-effect-modification) scale
+and the [multiplicative](#def-effect-modification) scale?
+:::
+
+---
+
+::: {#sol-qualitative-both-scales .solution}
+In @exr-qualitative-both-scales,
+the effects point in [opposite directions](#def-qualitative-effect-modification).
+On the additive scale,
+the differences are $0.3 - 0.2 = 0.1$ and $0.3 - 0.4 = -0.1$.
+On the multiplicative scale,
+the ratios are $0.3 / 0.2 = 1.5$ and $0.3 / 0.4 = 0.75$.
+The differences are unequal,
+and so are the ratios,
+so $V$ modifies the effect on both scales.
+A difference above 0 goes with a ratio above 1,
+so no choice of scale can hide a change in direction.
+:::
+
 ::: {#prp-qualitative-both-scales}
 ## Opposite Directions Show Up on Both Scales
 
@@ -197,6 +225,29 @@ How we stratify depends on the design.
 ---
 
 If treatment is randomly and unconditionally assigned, exchangeability is expected in **every subset** of the population.
+
+::: {#exr-stratum-association-marginal}
+## Stratum-Specific Causal Effect in a Randomized Trial
+
+In a trial,
+a fair coin assigns treatment to every participant,
+whatever their sex.
+Among the women,
+the observed [risk](01-introduction.qmd#def-conditional-risk) is 0.15 in the treated arm and 0.25 in the control arm.
+
+What is the [causal risk difference](01-introduction.qmd#def-causal-risk-difference) among the women?
+:::
+
+---
+
+::: {#sol-stratum-association-marginal .solution}
+In @exr-stratum-association-marginal,
+the coin ignores sex and the [counterfactual outcomes](01-introduction.qmd#def-counterfactual-outcome),
+so the treated women and the untreated women are [exchangeable](02-randomized-experiments.qmd#def-exchangeability).
+By [consistency](01-introduction.qmd#def-consistency-ch1),
+each arm's observed [risk](01-introduction.qmd#def-conditional-risk) is the women's risk under that arm's treatment.
+So the [causal risk difference](01-introduction.qmd#def-causal-risk-difference) among the women is $0.15 - 0.25 = -0.10$.
+:::
 
 ::: {#prp-stratum-association-marginal}
 ## Stratum-Specific Association Under Marginal Randomization
@@ -513,6 +564,57 @@ and the effect in the untreated uses it for $a = 1$.
 For the effect in the treated, for example, it does not matter whether the untreated would have had the same risk as the treated had they been treated.
 :::
 
+::: {#exr-effect-in-treated-standardization}
+## Standardizing to the Treated
+
+A binary covariate $L$ satisfies [partial exchangeability](#def-partial-exchangeability) for no treatment.
+Among the treated,
+two thirds have $L = 1$.
+Among the untreated,
+the mean [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) is 2 when $L = 0$ and 6 when $L = 1$.
+
+What mean outcome would the treated have had without treatment?
+:::
+
+---
+
+::: {#sol-effect-in-treated-standardization .solution}
+In @exr-effect-in-treated-standardization,
+within each level of $L$,
+the untreated stand in for the treated under no treatment.
+So we average the untreated means over the treated people's distribution of $L$:
+$2 \cdot (1/3) + 6 \cdot (2/3) = 14/3$.
+:::
+
+---
+
+::: {#exr-effect-in-treated-ipw}
+## IP Weights for the Treated
+
+Half of a population has $L = 1$.
+The probability of treatment is 0.25 when $L = 0$ and 0.5 when $L = 1$.
+Among the untreated,
+the mean [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) is 2 when $L = 0$ and 6 when $L = 1$.
+
+Give each untreated person the weight $\Pr[A = 1 \given L] / \Pr[A = 0 \given L]$.
+What is the weighted mean outcome among the untreated?
+:::
+
+---
+
+::: {#sol-effect-in-treated-ipw .solution}
+In @exr-effect-in-treated-ipw,
+the untreated with $L = 0$ make up $0.5 \cdot 0.75 = 0.375$ of the population,
+and each gets the weight $0.25 / 0.75 = 1/3$.
+The untreated with $L = 1$ make up $0.5 \cdot 0.5 = 0.25$ of the population,
+and each gets the weight $0.5 / 0.5 = 1$.
+The weighted shares are 0.125 and 0.25,
+so the weighted mean is $(0.125 \cdot 2 + 0.25 \cdot 6) / 0.375 = 14/3$.
+The weights reshape the untreated so that two thirds of them have $L = 1$,
+which is the share among the treated.
+So the answer agrees with @exr-effect-in-treated-standardization.
+:::
+
 ::: {#prp-effect-in-treated-identification}
 ## Identifying Counterfactual Means in a Treatment Group
 
@@ -578,6 +680,28 @@ In the second study (@exm-multiplicative-not-additive), treatment changes the ri
 To identify the groups that would benefit most from an intervention, look for **additive**, not multiplicative, effect modification:
 the causal risk difference in a stratum is the average change in risk that treating everyone in that stratum would produce,
 whatever the risk ratio in that stratum is.
+:::
+
+::: {#exr-em-at-least-one-scale}
+## Modification on the Multiplicative Scale Alone
+
+Without treatment,
+the [risk](01-introduction.qmd#def-counterfactual-risk) would be 0.1 in [stratum](#def-stratified-analysis) $V = 1$ and 0.4 in stratum $V = 0$.
+Treatment would add 0.1 to the risk in each stratum.
+
+Does $V$ modify the effect on the [multiplicative](#def-effect-modification) scale?
+:::
+
+---
+
+::: {#sol-em-at-least-one-scale .solution}
+In @exr-em-at-least-one-scale,
+the differences in [risk](01-introduction.qmd#def-counterfactual-risk) are both 0.1,
+so there is no modification on the [additive](#def-effect-modification) scale.
+The risk ratios are $0.2 / 0.1 = 2$ and $0.5 / 0.4 = 1.25$,
+so $V$ modifies the effect on the [multiplicative](#def-effect-modification) scale.
+A constant nonzero difference cannot keep the ratio constant
+when the baseline risks differ.
 :::
 
 ::: {#prp-em-at-least-one-scale}
@@ -839,6 +963,51 @@ and on how common the outcome would be in it without treatment.
 Solving for the weights turns the question into an inequality about those two ingredients
 [@hernan2020causal, p. 58].
 @prp-marginal-rr-condition below works this out for Table 4.3.
+:::
+
+::: {#exr-marginal-rr-below-one}
+## Marginal Risk Ratio Below 1
+
+Treatment doubles the [risk](01-introduction.qmd#def-counterfactual-risk) in [stratum](#def-stratified-analysis) $L = 0$ and halves it in stratum $L = 1$.
+Each stratum holds half of the population.
+Without treatment,
+the risk would be 0.1 in stratum $L = 0$ and 0.3 in stratum $L = 1$.
+
+Is the [marginal](#def-conditional-marginal-effect-measure) [causal risk ratio](01-introduction.qmd#def-causal-risk-ratio) below 1?
+:::
+
+---
+
+::: {#sol-marginal-rr-below-one .solution}
+In @exr-marginal-rr-below-one,
+the [risk](01-introduction.qmd#def-counterfactual-risk) under treatment is $0.5 \cdot 0.2 + 0.5 \cdot 0.15 = 0.175$,
+and the risk without treatment is $0.5 \cdot 0.1 + 0.5 \cdot 0.3 = 0.2$.
+The [marginal](#def-conditional-marginal-effect-measure) ratio is $0.175 / 0.2 = 0.875$,
+which is below 1.
+The [stratum](#def-stratified-analysis) that treatment helps has the higher baseline risk,
+so it contributes more cases to the comparison.
+:::
+
+---
+
+::: {#exr-marginal-rr-not-below-one}
+## Marginal Risk Ratio Not Below 1
+
+Keep the [strata](#def-stratified-analysis) of @exr-marginal-rr-below-one,
+but let the [risk](01-introduction.qmd#def-counterfactual-risk) without treatment be 0.2 in stratum $L = 0$.
+
+Is the [marginal](#def-conditional-marginal-effect-measure) [causal risk ratio](01-introduction.qmd#def-causal-risk-ratio) still below 1?
+:::
+
+---
+
+::: {#sol-marginal-rr-not-below-one .solution}
+In @exr-marginal-rr-not-below-one,
+the [risk](01-introduction.qmd#def-counterfactual-risk) under treatment is $0.5 \cdot 0.4 + 0.5 \cdot 0.15 = 0.275$,
+and the risk without treatment is $0.5 \cdot 0.2 + 0.5 \cdot 0.3 = 0.25$.
+The [marginal](#def-conditional-marginal-effect-measure) ratio is $0.275 / 0.25 = 1.1$,
+so it is no longer below 1.
+The baseline risks are now too close for the helped [stratum](#def-stratified-analysis) to outweigh the harmed one.
 :::
 
 ::: {#prp-marginal-rr-condition}
