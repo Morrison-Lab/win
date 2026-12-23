@@ -12,6 +12,47 @@ format:
 
 {{< include ../latex-macros/macros.qmd >}}
 
+```{r}
+#| label: setup
+#| include: false
+# draw_dag() lives in R/.
+pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
+
+# Node positions shared by Book Figures 19.1-19.4. Treatment and covariate
+# nodes zigzag, so that no straight arrow passes through a node it skips.
+pos_19 <- paste(
+  'L0 [pos="0,1"]; A0 [pos="1,2"]; L1 [pos="2,0.75"]',
+  'A1 [pos="3,2"]; Y [pos="4,1.5"]',
+  'U0 [pos="0,-0.75"]; U1 [pos="2,-0.25"]',
+  sep = "; "
+)
+# The arrows of Book Figure 19.1, which Figures 19.2 and 19.3 also have.
+arrows_19_1 <- paste(
+  "U0 -> L0; U0 -> L1; U0 -> U1; U0 -> Y; U1 -> L1; U1 -> Y",
+  "L0 -> L1; L0 -> Y; A0 -> L1; A0 -> U1; A0 -> A1; A0 -> Y; L1 -> Y; A1 -> Y",
+  sep = "; "
+)
+# Book Figure 19.2 adds arrows from measured covariates into treatment.
+arrows_19_2 <- paste(arrows_19_1, "L0 -> A0; L0 -> A1; L1 -> A1", sep = "; ")
+dag_19 <- function(arrows, extra_nodes = "") {
+  paste("dag {", pos_19, extra_nodes, arrows, "}", sep = "\n")
+}
+
+# Book Figures 19.5, 19.6 and 19.11: one baseline treatment, one later
+# covariate and treatment.
+pos_19_5 <- paste(
+  'A0 [pos="0,1.5"]; L1 [pos="1,1"]; A1 [pos="2,1.5"]',
+  'Y [pos="3,1"]; U1 [pos="1,0"]',
+  sep = "; "
+)
+arrows_19_5 <- paste(
+  "A0 -> L1; A0 -> A1; A0 -> Y; L1 -> A1; A1 -> Y",
+  "U1 -> L1; U1 -> Y",
+  sep = "; "
+)
+w0 <- 'W0 [pos="0,0.5"]; W0 -> A0; W0 -> L1'
+```
+
 Parts I and II of the book considered **time-fixed** treatments,
 whose value is determined once, at the start of follow-up.
 Many causal questions instead involve treatments whose value can change over time
@@ -308,7 +349,15 @@ which is why the $U_k$ appear even though they are not measured.
 
 ---
 
-### Figure 19.1: Treatment Depends Only on Past Treatment
+### Book Figure 19.1: Treatment Depends Only on Past Treatment
+
+```{r}
+#| label: fig-dag-19-1
+#| fig-cap: "Book Figure 19.1: two time points; treatment at each time depends only on earlier treatment."
+#| fig-alt: "Causal diagram with nodes L0, A0, L1, A1 and Y along the top and U0, U1 below. Arrows: U0 to L0, L1, U1 and Y; U1 to L1 and Y; L0 to L1 and Y; A0 to L1, U1, A1 and Y; L1 to Y; A1 to Y. No arrow enters A0, and the only arrow into A1 comes from A0. U0 and U1 are gray because they are unmeasured."
+#| fig-height: 3.2
+draw_dag(dag_19(arrows_19_1), unmeasured = c("U0", "U1"))
+```
 
 ::: {#exm-fig-19-1-assignment}
 ## Assignment depending only on past treatment
@@ -321,7 +370,7 @@ and with probability 1 to those treated the previous month ($A_{k-1} = 1$).
 - For static strategies (@def-dynamic-static),
   treatment assignment that depends only on past treatment is the time-varying generalization of
   *no confounding by measured or unmeasured variables*.
-- So under Figure 19.1 (where treatment is randomized at each time),
+- So under @fig-dag-19-1 (where treatment is randomized at each time),
   association is causation for static strategies:
   the counterfactual mean under a static strategy $\bar{a}$
   is the mean outcome among those who followed $\bar{a}$
@@ -337,13 +386,21 @@ generically, $\E{Y^g}$ equals the mean outcome among those who followed $g$
 only if the probability of $A_k = 1$ is exactly 0.5 at every time $k$
 at which treatment under $g$ depends on $L_k$.
 Otherwise, identifying $\E{Y^g}$ requires g-methods applied to data on $L$, $A$, and $Y$,
-under either Figure 19.1 or Figure 19.2.
+under either @fig-dag-19-1 or @fig-dag-19-2.
 :::
 :::
 
 ---
 
-### Figure 19.2: Treatment Also Depends on Measured Covariates
+### Book Figure 19.2: Treatment Also Depends on Measured Covariates
+
+```{r}
+#| label: fig-dag-19-2
+#| fig-cap: "Book Figure 19.2: as in Book Figure 19.1, plus arrows from the measured covariates into treatment."
+#| fig-alt: "The diagram of Book Figure 19.1 with three more arrows: L0 to A0, L0 to A1 and L1 to A1. No arrow runs from the gray unmeasured nodes U0 and U1 into A0 or A1."
+#| fig-height: 3.2
+draw_dag(dag_19(arrows_19_2), unmeasured = c("U0", "U1"))
+```
 
 ::: {#exm-fig-19-2-assignment}
 ## Assignment depending also on CD4 count
@@ -377,8 +434,8 @@ is a **sequentially randomized experiment**.
 ::: {#rem-which-diagrams-sequentially-randomized}
 ## Which diagrams can be sequentially randomized
 
-- Figures 19.1 and 19.2 (@tbl-ch19-diagrams-arrows) can represent sequentially randomized experiments.
-- Figure 19.3 cannot: there, $A_k$ depends partly on unmeasured $U$,
+- @fig-dag-19-1 and @fig-dag-19-2 (@tbl-ch19-diagrams-arrows) can represent sequentially randomized experiments.
+- @fig-dag-19-3 cannot: there, $A_k$ depends partly on unmeasured $U$,
   which investigators cannot use to assign treatment.
 - A sequentially randomized experiment has no arrows from unmeasured prognostic factors $U$
   into any $A_k$, however many time points $k = 0, 1, \ldots, K$ there are.
@@ -390,16 +447,25 @@ is a **sequentially randomized experiment**.
 ### Observational Studies
 
 Treatment decisions usually depend on prognostic factors,
-so observational studies are typically represented by Figure 19.2 or 19.3, not 19.1.
+so observational studies are typically represented by @fig-dag-19-2 or @fig-dag-19-3, not @fig-dag-19-1.
 
 - If clinicians' decisions at each month depend on $(\trthist{k-1}, \covhist{k})$
-  but on no unmeasured $\bar{U}_k$, the study is represented by Figure 19.2.
+  but on no unmeasured $\bar{U}_k$, the study is represented by @fig-dag-19-2.
   It then differs from a sequentially randomized experiment (@def-seq-randomized) only in that
   the assignment probabilities are unknown (though estimable from the data).
 
+```{r}
+#| label: fig-dag-19-3
+#| fig-cap: "Book Figure 19.3: as in Book Figure 19.2, plus arrows from the unmeasured common causes into treatment."
+#| fig-alt: "The diagram of Book Figure 19.2 with two more arrows, U0 to A0 and U1 to A1, so treatment depends on the gray unmeasured nodes U0 and U1."
+#| fig-height: 3.2
+arrows_19_3 <- paste(arrows_19_2, "U0 -> A0; U1 -> A1", sep = "; ")
+draw_dag(dag_19(arrows_19_3), unmeasured = c("U0", "U1"))
+```
+
 ::: {.callout-warning title="The Data Cannot Rule Out Unmeasured Confounding"}
-The data cannot tell us whether Figure 19.2 or Figure 19.3 is correct.
-Figure 19.3 has unmeasured confounding.
+The data cannot tell us whether @fig-dag-19-2 or @fig-dag-19-3 is correct.
+@fig-dag-19-3 has unmeasured confounding.
 :::
 
 ::: {.notes}
@@ -462,13 +528,13 @@ which also equals the counterfactual outcome under the static strategy $(a_0, a_
 
 - A sequentially randomized experiment (@def-seq-randomized)
   implies sequential exchangeability for $Y^g$ (@def-seq-exchangeability).
-- More generally, it holds in any causal graph that, like Figure 19.2,
+- More generally, it holds in any causal graph that, like @fig-dag-19-2,
   has **no arrows from unmeasured $U$ into treatment**.
-- So under Figure 19.2, $\E{Y^g}$ is identified for **all** strategies $g$,
+- So under @fig-dag-19-2, $\E{Y^g}$ is identified for **all** strategies $g$,
   provided that the treatment level assigned by $g$ has positive probability
   given each history compatible with $g$ that occurs with positive probability,
   and under consistency.
-- Under Figure 19.3, sequential exchangeability for $Y^g$ does not hold
+- Under @fig-dag-19-3, sequential exchangeability for $Y^g$ does not hold
   (generically, that is, under [faithfulness](06-graphical-representation.qmd#from-d-separation-to-independence),
   which rules out exact cancellations of effects).
   The book states that $\E{Y^g}$ is then identified for **none** of the strategies
@@ -498,7 +564,7 @@ related to but different from the g-formula (e.g., the front door formula of Tec
 $$Y^{\bar{a}} \ind A_k \mid \trthist{k-1} = \trtvalhist{k-1}, \qquad k = 0, 1, \ldots, K.$$
 :::
 
-Under Figure 19.1 (no arrows from $\covhist{k}$ or $\bar{U}_k$ into $A_k$; @tbl-ch19-diagrams-arrows),
+Under @fig-dag-19-1 (no arrows from $\covhist{k}$ or $\bar{U}_k$ into $A_k$; @tbl-ch19-diagrams-arrows),
 unconditional sequential exchangeability holds for every static strategy $\bar{a}$.
 
 ::: {#prp-association-is-causation-sequential}
@@ -553,9 +619,20 @@ Applying the one-step identity for $k = 0$, then $k = 1$, and so on through $k =
 ::: {#exm-fig-19-4-partial-identification}
 ## An unrecorded clinic visit
 
-Figure 19.4 includes an unmeasured $W_0$ that causes both $A_0$ and the measured CD4 count $L_1$,
+@fig-dag-19-4 includes an unmeasured $W_0$ that causes both $A_0$ and the measured CD4 count $L_1$,
 e.g. an unrecorded scheduled clinic visit at time 0;
 $U_1$ is the true (unknown) CD4 count, which $L_1$ measures with error.
+
+```{r}
+#| label: fig-dag-19-4
+#| fig-cap: "Book Figure 19.4: as in Book Figure 19.2, plus an unmeasured W0 that causes both A0 and L1."
+#| fig-alt: "The diagram of Book Figure 19.2 with a node W0 below A0 that has arrows into A0 and into L1. W0, U0 and U1 are gray because they are unmeasured."
+#| fig-height: 3.2
+draw_dag(
+  dag_19(arrows_19_2, 'W0 [pos="0.7,0.4"]; W0 -> A0; W0 -> L1'),
+  unmeasured = c("U0", "U1", "W0")
+)
+```
 
 - $\E{Y^{\bar{a}}}$ is still identified for every **static** strategy $\bar{a}$ (@def-dynamic-static),
   provided that each treatment level in $\bar{a}$ has positive probability
@@ -640,18 +717,41 @@ Robins (1997a) extended it to dynamic strategies.
 ::: {#exm-figures-19-5-19-6}
 ## The diagrams of Figures 19.5 and 19.6
 
-Figures 19.5 and 19.6 simplify Figures 19.2 and 19.4:
+@fig-dag-19-5 and @fig-dag-19-6 simplify @fig-dag-19-2 and @fig-dag-19-4:
 they drop $U_0$, $L_0$, the arrow $A_0 \to U_1$, and the arrow $L_1 \to Y$.
+
+```{r}
+#| label: fig-dag-19-5
+#| fig-cap: "Book Figure 19.5: a simplified version of Book Figure 19.2, with one baseline treatment A0."
+#| fig-alt: "Causal diagram with nodes A0, L1, A1 and Y along the top and U1 below L1. Arrows: A0 to L1, A1 and Y; L1 to A1; A1 to Y; U1 to L1 and Y. L1 has no arrow into Y. U1 is gray because it is unmeasured."
+#| fig-height: 3.2
+draw_dag(
+  paste("dag {", pos_19_5, arrows_19_5, "}", sep = "\n"),
+  unmeasured = "U1"
+)
+```
+
+```{r}
+#| label: fig-dag-19-6
+#| fig-cap: "Book Figure 19.6: Book Figure 19.5 plus an unmeasured W0 that causes both A0 and L1."
+#| fig-alt: "The diagram of Book Figure 19.5 with a node W0 below A0 that has arrows into A0 and into L1. W0 and U1 are gray because they are unmeasured."
+#| fig-height: 3.2
+draw_dag(
+  paste("dag {", pos_19_5, w0, arrows_19_5, "}", sep = "\n"),
+  unmeasured = c("U1", "W0")
+)
+```
+
 Write $\text{pa}(V)$ for the set of parents of a node $V$.
 The treatment nodes have these complete parent sets:
 
-- **Figure 19.5**: $\text{pa}(A_0) = \emptyset$ and $\text{pa}(A_1) = \{A_0, L_1\}$.
-- **Figure 19.6**: $\text{pa}(A_0) = \{W_0\}$ and $\text{pa}(A_1) = \{A_0, L_1\}$,
+- **@fig-dag-19-5**: $\text{pa}(A_0) = \emptyset$ and $\text{pa}(A_1) = \{A_0, L_1\}$.
+- **@fig-dag-19-6**: $\text{pa}(A_0) = \{W_0\}$ and $\text{pa}(A_1) = \{A_0, L_1\}$,
   where $W_0$ is unmeasured.
 
 In both diagrams, no arrow points from any $U$ or $W$ into $A_1$.
 The covariate $L_1$ has parents including $A_0$ and $U_1$
-(and also $W_0$ in Figure 19.6, so $W_0$ is a shared cause of $A_0$ and $L_1$).
+(and also $W_0$ in @fig-dag-19-6, so $W_0$ is a shared cause of $A_0$ and $L_1$).
 The outcome $Y$ has parents including $U_1$ and $A_1$, but not $L_1$.
 :::
 
@@ -682,12 +782,12 @@ Given a causal DAG and a static strategy $\bar{a} = (a_0, \ldots, a_K)$:
 :::
 
 ::: {#exm-fig-19-7-swig}
-## Figure 19.7: the SWIG for Figure 19.5
+## Book Figure 19.7: the SWIG for Book Figure 19.5
 
-Applying @alg-swig-static-strategy to Figure 19.5 (@exm-figures-19-5-19-6)
+Applying @alg-swig-static-strategy to @fig-dag-19-5 (@exm-figures-19-5-19-6)
 under the static strategy $(a_0, a_1)$,
 e.g. "always treat" $(1, 1)$ or "never treat" $(0, 0)$,
-gives Figure 19.7:
+gives the book's Figure 19.7:
 
 - $A_0$ splits into $A_0$ (left half) and $a_0$ (right half);
 - $A_1$ splits into $A_1^{a_0}$ (left half) and $a_1$ (right half);
@@ -706,9 +806,9 @@ so exchangeability can be checked by d-separation.
 ### Static Sequential Exchangeability
 
 ::: {#exm-fig-19-7-d-separation}
-## Reading exchangeability off the SWIG of Figure 19.7
+## Reading exchangeability off the SWIG of Book Figure 19.7
 
-In Figure 19.7, d-separation gives, for every $(a_0, a_1)$,
+In the book's Figure 19.7, d-separation gives, for every $(a_0, a_1)$,
 
 $$Y^{a_0, a_1} \ind A_0
 \quad\text{and}\quad
@@ -760,8 +860,8 @@ $$Y^{\bar{a}} \ind A_k \mid \trthist{k-1} = \trtvalhist{k-1}, \covhist{k}
 - When it holds for every static $\bar{a}$,
   it suffices, given sequential positivity and consistency,
   to identify $\E{Y^{\bar{a}}}$ for every static strategy.
-- It holds in Figure 19.6 (@exm-figures-19-5-19-6) too (check d-separation on its SWIG, Figure 19.8),
-  so under Figure 19.6 (and given sequential positivity and consistency)
+- It holds in @fig-dag-19-6 (@exm-figures-19-5-19-6) too (check d-separation on its SWIG, the book's Figure 19.8),
+  so under @fig-dag-19-6 (and given sequential positivity and consistency)
   every static strategy is identified.
 
 :::
@@ -769,7 +869,7 @@ $$Y^{\bar{a}} \ind A_k \mid \trthist{k-1} = \trtvalhist{k-1}, \covhist{k}
 ::: {.notes}
 
 ::: {#exm-fig-19-5-variations}
-## Two variations on Figure 19.5
+## Two variations on Book Figure 19.5
 
 - Without the arrow $L_1 \to A_1$, the SWIG would lack $L_1^{a_0} \to A_1^{a_0}$,
   so *unconditional* sequential exchangeability (@def-unconditional-seq-exchangeability) would hold
@@ -788,7 +888,7 @@ $$Y^{\bar{a}} \ind A_k \mid \trthist{k-1} = \trtvalhist{k-1}, \covhist{k}
 
 ::: {.callout-note title="Technical Point 19.3: The Many Forms of Sequential Exchangeability"}
 For a sequentially randomized experiment with times $k = 0, 1, \ldots, K$
-(a longer version of Figure 19.7), the SWIG gives
+(a longer version of the book's Figure 19.7), the SWIG gives
 
 $$\paren{Y^{\bar{a}}, \underline{L}_{k+1}^{\bar{a}}} \ind A_k^{\trtvalhist{k-1}}
 \mid \trthist{k-1}^{\trtvalhist{k-2}}, \covhist{k}^{\trtvalhist{k-1}},$$
@@ -837,7 +937,7 @@ matching @def-seq-exchangeability.
 
 ### SWIGs for Dynamic Strategies
 
-Figure 19.9 represents Figure 19.5 under a dynamic strategy $g = [g_0, g_1(L_1)]$:
+The book's Figure 19.9 represents @fig-dag-19-5 under a dynamic strategy $g = [g_0, g_1(L_1)]$:
 $A_0$ is set to a fixed $g_0$, and $A_1$ to $g_1(L_1^g)$,
 which depends on the $L_1^g$ observed after setting $A_0 = g_0$.
 
@@ -861,12 +961,12 @@ So $g_0 = 0$ for everybody, $g_1(L_1^g) = 1$ when $L_1^g = 1$, and $g_1(L_1^g) =
 
 ---
 
-### Figure 19.9 Versus Figure 19.10
+### Book Figure 19.9 Versus Book Figure 19.10
 
 ::: {#exm-fig-19-9-vs-19-10}
 ## Dynamic strategies under Figures 19.5 and 19.6
 
-- **Figure 19.9** (from Figure 19.5, @exm-figures-19-5-19-6):
+- **The book's Figure 19.9** (from @fig-dag-19-5, @exm-figures-19-5-19-6):
   d-separation gives $Y^g \ind A_0$ and $Y^g \ind A_1^g \mid A_0, L_1^g$ for every $g$.
   Restricting the second to those with $A_0 = g_0$ and applying consistency
   ($L_1^g = L_1$ and $A_1^g = A_1$ whenever $A_0 = g_0$)
@@ -874,7 +974,7 @@ So $g_0 = 0$ for everybody, $g_1(L_1^g) = 1$ when $L_1^g = 1$, and $g_1(L_1^g) =
   Sequential exchangeability for $Y^g$ holds,
   so (given sequential positivity and consistency)
   **all strategies, static and dynamic, are identified**.
-- **Figure 19.10** (from Figure 19.6):
+- **The book's Figure 19.10** (from @fig-dag-19-6):
   because of the open path
   $$A_0 \leftarrow W_0 \to L_1^g \to g_1(L_1^g) \to Y^g,$$
   neither $Y^g \ind A_0$ nor sequential exchangeability for $Y^g$ holds
@@ -885,13 +985,13 @@ So $g_0 = 0$ for everybody, $g_1(L_1^g) = 1$ when $L_1^g = 1$, and $g_1(L_1^g) =
 :::
 
 ::: {.notes}
-Another way to see the Figure 19.10 problem:
+Another way to see the problem with the book's Figure 19.10:
 the distribution of $Y^g$ depends on that of $g_1(L_1^g)$, hence on that of $L_1^g$,
 and the open path $A_0 \leftarrow W_0 \to L_1^g$ means that $L_1^g \ind A_0$ generically (under faithfulness) fails,
 so the distribution of $L_1^g$ cannot be read off the data among those with $A_0 = a_0$;
 the book concludes that it is not identified [@hernan2020causal, Section 19.5].
 Under a static strategy, no arrow from $L_1^{a_0}$ into the treatment node feeds $Y$,
-which is why static strategies remain identified under Figure 19.6.
+which is why static strategies remain identified under @fig-dag-19-6.
 :::
 
 ---
@@ -910,7 +1010,7 @@ So when applying d-separation to a SWIG,
 even though the node is not written in the conditioning event.
 
 The same holds for deterministic strategies that depend on a baseline confounder $L_0$
-(replace $g_0$ by $g_0(L_0)$ in Figure 19.9):
+(replace $g_0$ by $g_0(L_0)$ in the book's Figure 19.9):
 given $L_0$, $g_0(L_0)$ is a constant, so paths through it are blocked,
 and $Y^g \ind A_1^g \mid A_0, L_0, L_1^g$ becomes, after setting $A_0 = g(L_0)$ and using consistency,
 $Y^g \ind A_1 \mid A_0 = g(L_0), L_0, L_1$.
@@ -932,8 +1032,20 @@ recently called "modified treatment policies" (Diaz et al. 2021).
 ::: {#exm-fig-19-11-no-identification}
 ## Adding an arrow from $L_1$ to $Y$
 
-Figure 19.11 is Figure 19.6 (@exm-figures-19-5-19-6) plus an arrow $L_1 \to Y$
-(Figure 19.12 is its SWIG under a static strategy).
+@fig-dag-19-11 is @fig-dag-19-6 (@exm-figures-19-5-19-6) plus an arrow $L_1 \to Y$
+(the book's Figure 19.12 is its SWIG under a static strategy).
+
+```{r}
+#| label: fig-dag-19-11
+#| fig-cap: "Book Figure 19.11: Book Figure 19.6 plus an arrow from L1 to Y."
+#| fig-alt: "The diagram of Book Figure 19.6 with one more arrow, from L1 to Y. W0 and U1 are gray because they are unmeasured."
+#| fig-height: 3.2
+draw_dag(
+  paste("dag {", pos_19_5, w0, arrows_19_5, "L1 -> Y", "}", sep = "\n"),
+  unmeasured = c("U1", "W0")
+)
+```
+
 Here neither sequential exchangeability for $Y^g$ (@def-seq-exchangeability)
 nor static sequential exchangeability for $Y^{\bar{a}}$ (@def-static-seq-exchangeability) holds
 (generically, that is, under faithfulness).
@@ -945,9 +1057,9 @@ The book states that then **no** strategy's effect is identified
 
 | Diagram | Static strategies | Dynamic strategies depending on $L_1$ |
 |---------|:--:|:--:|
-| Figure 19.5 | identified | identified |
-| Figure 19.6 | identified | not identified |
-| Figure 19.11 | not identified | not identified |
+| @fig-dag-19-5 | identified | identified |
+| @fig-dag-19-6 | identified | not identified |
+| @fig-dag-19-11 | not identified | not identified |
 
 Identification of static strategies and of dynamic strategies whose assignment depends on $L_1$,
 under Figures 19.5, 19.6, and 19.11.
@@ -956,7 +1068,7 @@ the exchangeability conditions behind it fail generically, that is, under faithf
 :::
 
 ::: {.notes}
-Why Figure 19.11 fails even for static strategies:
+Why @fig-dag-19-11 fails even for static strategies:
 in its SWIG, $L_1^{a_0}$ is now a cause of $Y^{a_0, a_1}$,
 so the path $A_0 \leftarrow W_0 \to L_1^{a_0} \to Y^{a_0, a_1}$ is open,
 and $Y^{a_0, a_1} \ind A_0$ generically (under faithfulness) fails;
@@ -987,7 +1099,7 @@ These diagrams were drawn without selection (e.g., censoring) so as to focus on 
 ::: {#exm-l1-confounder-for-a1}
 ## $L_1$ as a confounder for the effect of $A_1$
 
-In Figure 19.5 (@exm-figures-19-5-19-6), consider the effect of $A_1$ alone on $Y$.
+In @fig-dag-19-5 (@exm-figures-19-5-19-6), consider the effect of $A_1$ alone on $Y$.
 
 - $A_1$ and $Y$ share the cause $U_1$: the backdoor path
   $A_1 \leftarrow L_1 \leftarrow U_1 \to Y$ is open, so there is confounding.
@@ -1031,7 +1143,7 @@ are **time-varying confounders** for the effect of $\bar{A}$ on $Y$.
 ::: {.callout-warning title="Measuring the Confounders Is Not Enough"}
 
 - Whether all confounders are measured cannot be checked from the data:
-  as Section 19.3 noted, the data cannot distinguish Figure 19.2 from Figure 19.3.
+  as Section 19.3 noted, the data cannot distinguish @fig-dag-19-2 from @fig-dag-19-3.
 - Even with all confounders measured and modeled correctly,
   most adjustment methods can give biased comparisons of strategies;
   Chapter 20 explains why g-methods are needed.
@@ -1047,18 +1159,18 @@ Assume no selection bias.
   $\E{Y^{\bar{a}}} \neq \E{Y \mid \bar{A} = \bar{a}}$.
 - The confounding is **solely time-fixed** (wholly due to baseline covariates) if
   $\E{Y^{\bar{a}} \mid L_0} = \E{Y \mid \bar{A} = \bar{a}, L_0}$,
-  as when the only arrows into $A_1$ in Figure 19.2 come from $A_0$ and $L_0$.
+  as when the only arrows into $A_1$ in @fig-dag-19-2 come from $A_0$ and $L_0$.
 - If the identifiability conditions hold but
   $\E{Y^{\bar{a}} \mid L_0} \neq \E{Y \mid \bar{A} = \bar{a}, L_0}$,
   there is **time-varying confounding**.
 - If the identifiability conditions fail,
-  as they generically do in Figure 19.3 (under faithfulness),
+  as they generically do in @fig-dag-19-3 (under faithfulness),
   there is **unmeasured confounding**.
 
 A sufficient condition for no time-varying confounding is
 unconditional sequential exchangeability (@def-unconditional-seq-exchangeability),
 $Y^{\bar{a}} \ind A_k \mid \trthist{k-1} = \trtvalhist{k-1}$,
-as in Figure 19.1.
+as in @fig-dag-19-1.
 That diagram can in fact be pruned to $A_0$, $A_1$, and $Y$:
 $L_1$ is not a common cause of two nodes, so drop it;
 then $L_0$ and $U_1$ are no longer common causes, so drop them;
@@ -1094,7 +1206,7 @@ and it is that feedback that makes conventional adjustment fail.
 - Identification of all strategies is guaranteed by sequential exchangeability, sequential positivity, and consistency.
 - **Static sequential exchangeability** (@def-static-seq-exchangeability) is weaker
   and identifies only static strategies;
-  SWIGs show when a diagram (e.g., Figure 19.6) supports static but not dynamic strategies.
+  SWIGs show when a diagram (e.g., @fig-dag-19-6) supports static but not dynamic strategies.
 - **Time-varying confounders** are covariates $\covhist{k}$ needed at each time to block backdoor paths;
   Chapter 20 explains why conventional methods may fail to adjust for them
   when there is treatment-confounder feedback.
