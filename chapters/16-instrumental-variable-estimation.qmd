@@ -12,7 +12,7 @@ format:
 
 {{< include ../latex-macros/macros.qmd >}}
 
-Every method in the previous chapters needs all the variables required to adjust for confounding and selection bias to be identified and measured correctly.
+The methods of the previous chapters work only if we have measured, without error, enough covariates to remove confounding and selection bias.
 **Instrumental variable (IV) estimation** replaces that untestable assumption with a different set of (also untestable) assumptions,
 built around a variable $Z$, the **instrument** (@def-instrumental-conditions),
 that does not require measuring the confounders.
@@ -117,10 +117,13 @@ A **causal instrument** is an instrument that has a causal effect on $A$ (book F
 ::: {#def-surrogate-instrument}
 ## Surrogate Instrument
 
-A **surrogate instrument** is a measured variable $Z$ that has no effect on $A$
-but is associated with an unmeasured causal instrument $U_Z$ (book Figure 16.2) [@hernan2020causal, p. 210].
-Condition (i) then holds through $U_Z$,
-and condition (iii) becomes "$Z$ and $Y$ share no causes other than $U_Z$."
+A **surrogate instrument** is a measured variable $Z$ that has no effect on $A$,
+is associated with an unmeasured causal instrument $U_Z$ (book Figure 16.2),
+and meets the instrumental conditions in this form [@hernan2020causal, p. 210]:
+
+- (i) $Z$ is associated with $A$, because of $U_Z$;
+- (ii) as in @def-instrumental-conditions;
+- (iii) $Z$ and $Y$ share no causes other than $U_Z$.
 :::
 
 In the book's Figure 16.2, $U_Z \rightarrow Z$ and $U_Z \rightarrow A \rightarrow Y$, with $U$ a common cause of $A$ and $Y$.
@@ -205,8 +208,9 @@ In the smoking example, the bounds would only say that quitting can cause weight
 
 An effect is **partially identified** when the data distribution and the assumptions do not determine its value,
 but do narrow the values it could have.
-The ends of the narrowed range are its **bounds**.
 :::
+
+The ends of the narrowed range are called **bounds**.
 
 ---
 
@@ -319,7 +323,9 @@ the effect would be point identified.
 For a dichotomous $Y$, the average causal effect $\Pr[Y^{a=1} = 1] - \Pr[Y^{a=0} = 1]$ lies a priori between $-1$ and $1$.
 
 - The data alone halve that range (@prp-bounds-from-data-alone).
-- An instrument narrows it further, to the natural bounds (@prp-natural-bounds).
+- With an instrument, coded so that $\Pr[A = 1 \given Z = 1] > \Pr[A = 1 \given Z = 0]$,
+  the natural bounds (@prp-natural-bounds) are less than 1 apart.
+  Both pairs of bounds hold, so the effect lies where the two ranges overlap.
 - **Sharp bounds**, sometimes narrower still, are available under joint exchangeability (Technical Point 16.1).
 
 These bounds are often too wide to be informative.
@@ -504,7 +510,7 @@ All of these estimators estimate the average causal effect only if a fourth iden
 Conditions (i)-(iii) do not make the usual IV estimand equal the average causal effect.
 Closing the gap takes a fourth condition, **effect homogeneity (iv)**.
 The book describes four versions, in order of historical appearance,
-and then a more general one that the first, third, and fourth each imply [@hernan2020causal, pp. 214-216].
+and then a more general one [@hernan2020causal, pp. 214-216].
 
 ::: {#def-homogeneity-constant-effect}
 ## Homogeneity as a Constant Effect
@@ -680,7 +686,7 @@ Dividing both sides by the denominator, which is not 0, gives the result.
 
 The general homogeneity condition holds under any one of
 
-- a constant effect (@def-homogeneity-constant-effect),
+- a constant effect (@def-homogeneity-constant-effect; this case is our addition),
 - homogeneity across levels of the confounder (@def-homogeneity-across-confounder), or
 - homogeneity of the instrument-treatment association (@def-homogeneity-instrument-association).
 
@@ -799,12 +805,11 @@ which are equal.
 ::: {.callout-note title="Technical Point 16.3: Additive Structural Mean Models and IV Estimation"}
 Assuming $\beta_1 = 0$ in the additive structural mean model (@def-additive-smm) makes $\beta_0$ the usual IV estimand (@prp-additive-smm-iv).
 **Why set $\beta_1 = 0$?**
-
-- The instrumental conditions give one equation in two unknowns, $\beta_0$ and $\beta_1$,
-  and that equation exhausts the constraints they place on the data.
-- A second constraint is needed, and it is necessarily untestable.
-  $\beta_1 = 0$ is an arbitrary choice; one could as well pick $\beta_1 = 2$.
-- That is the sense in which an instrument alone does not identify the average causal effect.
+Mean independence of $Y^{a=0}$ and $Z$ supplies a single equation,
+which cannot pin down both $\beta_0$ and $\beta_1$.
+Any fixed value of $\beta_1$ (0, or 2, or another) would give a solution for $\beta_0$,
+and the data cannot favor one value over another.
+So setting $\beta_1 = 0$ is an extra, untestable assumption.
 
 Even with $\beta_1 = 0$, $\beta_0$ is the effect **in the treated**.
 Interpreting it as the effect in the population needs a further untestable assumption:
@@ -1019,9 +1024,11 @@ The **complier average causal effect** (CACE) is the average causal effect of $A
 
 $$\condE{Y^{a=1} - Y^{a=0}}{A^{z=1} = 1, A^{z=0} = 0}.$$
 
-It is one example of a **local average treatment effect** (LATE):
-an effect in a subpopulation, not in the whole population [@hernan2020causal, p. 219].
+[@hernan2020causal, p. 219].
 :::
+
+Because it is an effect in a subpopulation, not in the whole population,
+it is an example of a **local average treatment effect** (LATE).
 
 ::: {#thm-late}
 ## The Usual IV Estimand Under Monotonicity
@@ -1112,11 +1119,10 @@ a closely related argument for binary outcomes is due to Baker and Lindeman (199
 [@hernan2020causal, p. 224].
 The theorem is for a causal instrument (book Figure 16.1).
 
-For a surrogate instrument $Z$, Hernán and Robins (2006b) showed that the usual IV estimator still identifies the effect in the compliers (defined by $U_Z$),
-but only if $Z$ is independent of $A$ and $Y$ given $U_Z$ and $U_Z$ is binary.
-That independence is rarely plausible unless $U_Z$ is continuous.
-So when an observational study has at best a surrogate for $U_Z$,
-interpreting the IV estimand as a complier effect is often doubtful [@hernan2020causal, p. 224].
+For a surrogate instrument $Z$, Hernán and Robins (2006b) showed that the usual IV estimator still identifies the effect in the compliers (defined by $U_Z$).
+Their proof relies on two assumptions: $Z$ is independent of $(A, Y)$ given $U_Z$, and $U_Z$ is binary.
+The first is hard to believe when the second holds,
+so reading the IV estimand as a complier effect is often doubtful when an observational study has only a surrogate for $U_Z$ [@hernan2020causal, p. 224].
 :::
 
 ---
@@ -1204,10 +1210,9 @@ More on each criticism [@hernan2020causal, pp. 219-220]:
    The clinic example is from Swanson and Hernán (2014).
 3. For a continuous $U_Z$, monotonicity means that $A^{u_z}$ is non-decreasing in $u_z$.
 
-**Bottom line**: if the complier effect is of interest,
-monotonicity is most promising in double-blind two-arm trials with all-or-nothing compliance,
-especially when one arm has full adherence by design.
-More caution is needed in complex settings and observational studies [@hernan2020causal, p. 220].
+**Bottom line**: a complier effect is easiest to defend in a blinded two-arm trial in which each person either takes the assigned treatment or does not,
+above all when the design rules out nonadherence in one arm.
+The further a study is from that, the weaker the case for monotonicity [@hernan2020causal, p. 220].
 :::
 
 ## 16.5 The Three Instrumental Conditions Revisited (pp. 220-222)
@@ -1252,8 +1257,9 @@ The risk difference is about 6%, and the F-statistic is 0.8 [@hernan2020causal, 
 ## The Denominator Amplifies Bias
 
 Let $d = \condE{A}{Z = 1} - \condE{A}{Z = 0} \neq 0$,
-and suppose the average causal effect would equal $n / d$ if conditions (i)-(iv) held.
-If a violation of (ii) or (iii) changes the numerator from $n$ to $n + b$, and nothing else changes,
+and suppose the average causal effect equals $n / d$,
+where $n$ is the numerator there would be with no violation of (ii) or (iii).
+If a violation makes the numerator $n + b$ and leaves $d$ unchanged,
 then the usual IV estimand differs from the average causal effect by $b / d$.
 :::
 
@@ -1325,7 +1331,8 @@ and the denominator inflates it as if it were an effect of $A$ [@hernan2020causa
 
 Suppose a continuous or multi-valued $A$ is replaced by a dichotomized version $A^*$ (book Figure 16.9).
 Even if $Z$ affects $Y$ only through $A$,
-the path $Z \rightarrow A \rightarrow Y$ is a direct effect of $Z$ that is not mediated by $A^*$.
+$Z$ can change $A$, and so $Y$, without changing $A^*$:
+relative to $A^*$, that is a direct effect.
 So (ii) can hold for $A$ and fail for $A^*$.
 The methods of earlier chapters do not necessarily share this problem [@hernan2020causal, pp. 221-222].
 :::
@@ -1337,7 +1344,7 @@ The methods of earlier chapters do not necessarily share this problem [@hernan20
 ::: {.callout-warning title="Confounding of the Instrument Is Inflated Too"}
 Common causes of $Z$ and $Y$, whether or not they also cause $A$ (book Figure 16.10), bias the numerator,
 and the denominator inflates the bias.
-In observational studies this possibility always exists.
+In observational studies this possibility always exists [@hernan2020causal, p. 222].
 :::
 
 ::: {#rem-adjusting-instrument-confounding}
@@ -1365,7 +1372,8 @@ small imbalances can cause large biases through amplification [@hernan2020causal
 Treatment takes the values $A \in \{0, 1, 2\}$,
 and the analysis keeps only individuals with $A = 1$ or $A = 2$.
 The IV estimate can then be non-null even if treatment has no effect,
-because the restriction conditions on a variable that $Z$ affects.
+because $A$ is a common effect of $Z$ and $U$:
+restricting on $A$ associates $Z$ with $U$, and hence with $Y$.
 The same restriction does not bias a non-IV comparison of $A = 1$ versus $A = 2$ [@hernan2020causal, p. 222].
 :::
 
@@ -1384,7 +1392,7 @@ each added instrument is another chance for a condition to fail [@hernan2020caus
 1. **Different assumptions**: IV estimation replaces conditional exchangeability of the treated and the untreated with conditions (i)-(iv).
    The choice depends on which is easier:
    to measure the confounders,
-   or to find an instrument and expect monotonicity or no relevant effect heterogeneity.
+   or to find an instrument and defend homogeneity or monotonicity.
 2. **Sensitivity to violations**: because the denominator inflates the numerator,
    small violations or a weak instrument can cause large bias in either direction,
    possibly larger than that of an unadjusted estimate.
@@ -1395,14 +1403,14 @@ each added instrument is another chance for a condition to fail [@hernan2020caus
 ::: {#rem-when-iv-fits}
 ## Where Standard IV Estimation Fits Best
 
-Standard IV estimation suits settings with
+Standard IV estimation has the most to offer when [@hernan2020causal, p. 223]
 
-- a lot of unmeasured confounding;
-- a truly dichotomous, time-fixed treatment;
-- a strong (causal) instrument; and
-- either effect homogeneity or, if the complier effect is of interest, monotonicity.
+- confounders are mostly unmeasured, so that other methods would do badly;
+- the instrument is causal and strongly related to treatment;
+- treatment is given once and really has only two levels; and
+- we can defend homogeneity, or we want the complier effect and can defend monotonicity.
 
-So it is mostly used for point interventions and plays a small role in Part III (time-varying treatments) [@hernan2020causal, p. 223].
+So it is mostly used for point interventions and plays a small role in Part III (time-varying treatments).
 :::
 
 ::: {.notes}
