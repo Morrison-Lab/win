@@ -577,24 +577,16 @@ Figure&nbsp;1: Empirical cumulative distribution of the effect of quitting smoki
 </div>
 </div>
 <aside class="notes"><div class="cell">
-<details class="code-fold"><summary>R code: Chapter 12’s IP weighted estimate, for comparison</summary><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a aria-label="1"></a><span class="co"># Stabilized weights for treatment and censoring, SW^{A,C}, as in Chapter 12.</span></span>
-<span id="cb4-2"><a aria-label="2"></a>p_quit <span class="ot">&lt;-</span> <span class="fu">fitted</span>(<span class="fu">glm</span>(<span class="fu">nhefs_confounder_formula</span>(<span class="st">"qsmk"</span>), <span class="at">family =</span> <span class="fu">binomial</span>(), <span class="at">data =</span> nhefs_all))</span>
-<span id="cb4-3"><a aria-label="3"></a>sw_a <span class="ot">&lt;-</span> <span class="fu">ip_weights</span>(nhefs_all<span class="sc">$</span>qsmk, <span class="at">p_denominator =</span> p_quit, <span class="at">p_numerator =</span> <span class="fu">mean</span>(nhefs_all<span class="sc">$</span>qsmk))</span>
-<span id="cb4-4"><a aria-label="4"></a>uncensored <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">-</span> nhefs_all<span class="sc">$</span>cens</span>
-<span id="cb4-5"><a aria-label="5"></a>p_unc_given_l <span class="ot">&lt;-</span> <span class="fu">fitted</span>(<span class="fu">glm</span>(</span>
-<span id="cb4-6"><a aria-label="6"></a>  <span class="fu">nhefs_confounder_formula</span>(<span class="st">"uncensored"</span>, <span class="at">extra =</span> <span class="st">"qsmk"</span>),</span>
-<span id="cb4-7"><a aria-label="7"></a>  <span class="at">family =</span> <span class="fu">binomial</span>(),</span>
-<span id="cb4-8"><a aria-label="8"></a>  <span class="at">data =</span> <span class="fu">cbind</span>(nhefs_all, uncensored)</span>
-<span id="cb4-9"><a aria-label="9"></a>))</span>
-<span id="cb4-10"><a aria-label="10"></a>p_unc_given_a <span class="ot">&lt;-</span> <span class="fu">fitted</span>(<span class="fu">glm</span>(uncensored <span class="sc">~</span> qsmk, <span class="at">family =</span> <span class="fu">binomial</span>(), <span class="at">data =</span> nhefs_all))</span>
-<span id="cb4-11"><a aria-label="11"></a>sw_ac <span class="ot">&lt;-</span> (sw_a <span class="sc">*</span> p_unc_given_a <span class="sc">/</span> p_unc_given_l)[uncensored <span class="sc">==</span> <span class="dv">1</span>]</span>
-<span id="cb4-12"><a aria-label="12"></a>ipw_fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(wt82_71 <span class="sc">~</span> qsmk, <span class="at">data =</span> nhefs, <span class="at">weights =</span> sw_ac)</span>
-<span id="cb4-13"><a aria-label="13"></a>ipw_ci <span class="ot">&lt;-</span> <span class="fu">robust_ci</span>(ipw_fit)</span>
-<span id="cb4-14"><a aria-label="14"></a>ipw_effect <span class="ot">&lt;-</span> ipw_ci[ipw_ci<span class="sc">$</span>term <span class="sc">==</span> <span class="st">"qsmk"</span>, ]</span>
-<span id="cb4-15"><a aria-label="15"></a><span class="co"># The text says the two methods give the same estimate to one decimal.</span></span>
-<span id="cb4-16"><a aria-label="16"></a><span class="fu">stopifnot</span>(<span class="fu">fmt_num</span>(ipw_effect<span class="sc">$</span>estimate) <span class="sc">==</span> <span class="fu">fmt_num</span>(g_effect))</span>
-<span id="cb4-17"><a aria-label="17"></a><span class="co"># The callout below says the two intervals differ, as the book's do.</span></span>
-<span id="cb4-18"><a aria-label="18"></a><span class="fu">stopifnot</span>(<span class="fu">fmt_num</span>(g_ci[<span class="dv">1</span>]) <span class="sc">!=</span> <span class="fu">fmt_num</span>(ipw_effect<span class="sc">$</span>lower))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<details class="code-fold"><summary>R code: Chapter 12’s IP weighted estimate, for comparison</summary><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a aria-label="1"></a><span class="co"># Stabilized weights for treatment and censoring, SW^{A,C}, as built step by</span></span>
+<span id="cb4-2"><a aria-label="2"></a><span class="co"># step in Chapter 12 (the package helper nhefs_sw_ac() does the same).</span></span>
+<span id="cb4-3"><a aria-label="3"></a>sw_ac <span class="ot">&lt;-</span> <span class="fu">nhefs_sw_ac</span>(nhefs_all)</span>
+<span id="cb4-4"><a aria-label="4"></a>ipw_fit <span class="ot">&lt;-</span> <span class="fu">lm</span>(wt82_71 <span class="sc">~</span> qsmk, <span class="at">data =</span> nhefs, <span class="at">weights =</span> sw_ac)</span>
+<span id="cb4-5"><a aria-label="5"></a>ipw_ci <span class="ot">&lt;-</span> <span class="fu">robust_ci</span>(ipw_fit)</span>
+<span id="cb4-6"><a aria-label="6"></a>ipw_effect <span class="ot">&lt;-</span> ipw_ci[ipw_ci<span class="sc">$</span>term <span class="sc">==</span> <span class="st">"qsmk"</span>, ]</span>
+<span id="cb4-7"><a aria-label="7"></a><span class="co"># The text says the two methods give the same estimate to one decimal.</span></span>
+<span id="cb4-8"><a aria-label="8"></a><span class="fu">stopifnot</span>(<span class="fu">fmt_num</span>(ipw_effect<span class="sc">$</span>estimate) <span class="sc">==</span> <span class="fu">fmt_num</span>(g_effect))</span>
+<span id="cb4-9"><a aria-label="9"></a><span class="co"># The callout below says the two intervals differ, as the book's do.</span></span>
+<span id="cb4-10"><a aria-label="10"></a><span class="fu">stopifnot</span>(<span class="fu">fmt_num</span>(g_ci[<span class="dv">1</span>]) <span class="sc">!=</span> <span class="fu">fmt_num</span>(ipw_effect<span class="sc">$</span>lower))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <div class="callout callout-warning callout-titled callout-style-default">
