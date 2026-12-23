@@ -39,7 +39,7 @@ arrows_20_1 <- paste(arrows_20_2, "A0 -> L1; A0 -> U1", sep = "; ")
 
 # Book Figures 20.3-20.10: the smallest diagrams with feedback.
 pos_small <- paste(
-  'A0 [pos="0,1.3"]; L1 [pos="1,0.3"]; A1 [pos="2,0.6"]; Y [pos="3,1.5"]',
+  'A0 [pos="0,1.3"]; L1 [pos="1,0.3"]; A1 [pos="2,0.5"]; Y [pos="3,1.5"]',
   'U1 [pos="2,-0.5"]',
   sep = "; "
 )
@@ -107,7 +107,7 @@ the time-varying confounder affects treatment ($L_k \to A_k$)
 The book's one-line description is the effect form (a directed path $A_j \to \cdots \to L_k$ for some $j < k$):
 "the confounder affects the treatment and the treatment affects the confounder"
 [@hernan2020causal, p. 267].
-The book gives the same name to the case in which $L_1$ shares an unmeasured cause $W_0$ with $A_0$ (@fig-dag-20-4 and @fig-dag-20-6),
+The book gives the same name to the case in which $L_1$ shares an unmeasured cause $W_0$ with $A_0$ (@fig-dag-20-4 and @fig-dag-20-6, drawn below),
 because conditioning on $L_1$ produces the same bias in that case as in the effect form;
 the observed data also cannot tell the two cases apart [@hernan2020causal, pp. 269 and 272].
 The second clause of @def-treatment-confounder-feedback covers that case only.
@@ -141,7 +141,6 @@ draw_dag(paste("dag {", pos_20_1, arrows_20_1, "}", sep = "\n"), unmeasured = c(
 :::
 
 ::: {.notes}
-@fig-dag-20-1 is the same diagram as the book's Figure 19.2.
 As in Chapter 19, the example has no censoring, so we can focus on confounding.
 
 :::
@@ -208,8 +207,8 @@ It makes four simplifications relative to @fig-dag-20-1:
 
 ```{r}
 #| label: fig-dag-20-3
-#| fig-cap: "Book Figure 20.3: the smallest diagram with treatment-confounder feedback: $A_0$ affects $L_1$, which affects $A_1$, and the unmeasured $U_1$ causes both $L_1$ and $Y$."
-#| fig-alt: "Causal diagram with nodes A0, L1, A1 and Y, and U1 below L1. Arrows: A0 to L1, L1 to A1, U1 to L1 and U1 to Y. No arrow enters Y from A0, L1 or A1. U1 is gray because it is unmeasured."
+#| fig-cap: "Book Figure 20.3: the smallest part of Book Figure 20.1 that still has treatment-confounder feedback: $A_0$ affects $L_1$, which affects $A_1$, and the unmeasured $U_1$ causes both $L_1$ and $Y$."
+#| fig-alt: "Causal diagram with nodes A0, L1, A1 and Y, and U1 below A1. Arrows: A0 to L1, L1 to A1, U1 to L1 and U1 to Y. No arrow enters Y from A0, L1 or A1. U1 is gray because it is unmeasured."
 #| fig-height: 3.0
 draw_dag(small_dag(arrows_20_3), unmeasured = "U1")
 ```
@@ -260,7 +259,7 @@ as examples of treatment-confounder feedback (@def-treatment-confounder-feedback
 ```{r}
 #| label: fig-dag-20-4
 #| fig-cap: "Book Figure 20.4: as Book Figure 20.3, but an unmeasured $W_0$ causes both $A_0$ and $L_1$ instead of an arrow from $A_0$ to $L_1$."
-#| fig-alt: "Causal diagram with nodes A0, L1, A1 and Y, U1 below L1 and W0 below A0. Arrows: W0 to A0, W0 to L1, L1 to A1, U1 to L1 and U1 to Y. W0 and U1 are gray because they are unmeasured."
+#| fig-alt: "Causal diagram with nodes A0, L1, A1 and Y, U1 below A1 and W0 below A0. Arrows: W0 to A0, W0 to L1, L1 to A1, U1 to L1 and U1 to Y. W0 and U1 are gray because they are unmeasured."
 #| fig-height: 3.0
 draw_dag(small_dag(arrows_20_4, w0 = TRUE), unmeasured = c("U1", "W0"))
 ```
@@ -842,12 +841,13 @@ Adding $A_0 \to A_1$ to @fig-dag-20-3 and @fig-dag-20-4 gives @fig-dag-20-8 and 
 Under treatment-confounder feedback (@def-treatment-confounder-feedback),
 adjusting for $L_1$ alone no longer closes every backdoor path from $A_1$ to $Y$.
 $L_1$ is a collider on each of the following paths,
-so conditioning on it opens them:
+so conditioning on it opens them
+(the first path is in @fig-dag-20-8, the second in @fig-dag-20-9):
 
 $$
 \begin{aligned}
-&A_1 \leftarrow A_0 \to L_1 \leftarrow U_1 \to Y && \text{(Book Figure 20.8)}, \\
-&A_1 \leftarrow A_0 \leftarrow W_0 \to L_1 \leftarrow U_1 \to Y && \text{(Book Figure 20.9)}.
+&A_1 \leftarrow A_0 \to L_1 \leftarrow U_1 \to Y, \\
+&A_1 \leftarrow A_0 \leftarrow W_0 \to L_1 \leftarrow U_1 \to Y.
 \end{aligned}
 $$
 
@@ -923,7 +923,7 @@ Without adjustment for $A_0$:
 - if $A_0$ affects $Y$ directly, there is generically confounding.
 
 So $\E{Y \mid A_1 = 1, L_1} - \E{Y \mid A_1 = 0, L_1}$ need not be zero
-even if $A_1$ has no effect on anyone's outcome (@fig-dag-20-8 to @fig-dag-20-10).
+even if $A_1$ has no effect on anyone's outcome (@fig-dag-20-8, @fig-dag-20-9 and @fig-dag-20-10).
 
 :::
 
@@ -962,7 +962,7 @@ As in [Section 9.3](09-measurement-bias.qmd#mismeasured-confounders-and-collider
 
 Suppose HIV investigators lack medical records and ascertain prior treatment by questionnaire,
 so they observe a mismeasured $A_0^*$ rather than $A_0$.
-Adding the arrow $A_0 \to A_0^*$ to @fig-dag-20-8 to @fig-dag-20-10 shows the problem.
+Adding the arrow $A_0 \to A_0^*$ to each of @fig-dag-20-8, @fig-dag-20-9 and @fig-dag-20-10 shows the problem.
 $A_0^*$ is only a noisy child of $A_0$,
 so conditioning on it leaves open the backdoor paths from $A_1$ to $Y$ on which $A_0$ lies.
 Investigators would generically (under faithfulness) find an association between $A_1$ and $Y$
