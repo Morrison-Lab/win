@@ -211,7 +211,7 @@ so that it predicts well for those individuals and poorly for new ones.
 ::: {#exm-overfitting}
 ## A Model That Memorizes
 
-With $n$ individuals and $n$ linearly [independent](01-introduction.qmd#def-independence) predictors (counting the intercept term), least squares fits every observed [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) exactly.
+With $n$ individuals and $n$ linearly independent predictors (counting the intercept term), least squares fits every observed [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) exactly.
 The error in the data is 0, even if none of the predictors has anything to do with the outcome.
 :::
 
@@ -331,7 +331,7 @@ so the *unadjusted* contrast $\condE{Y}{A = 1} - \condE{Y}{A = 0}$ equals the [a
 and any difference between it and the [adjusted contrast](#def-adjusted-contrast) is bias.
 
 ::: {#prp-adjusted-contrast-difference}
-## Adjusting for a Variable Unrelated to Treatment or to the Outcome Has No Effect on the Contrast <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
+## Adjusting for a Variable Unrelated to Treatment, or to the Outcome Given Treatment, Has No Effect on the Contrast <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
 
 Let the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) $Y$ have a finite mean, and let $L$ be discrete.
 Suppose [positivity](02-randomized-experiments.qmd#def-positivity-ch2) holds: $\Pr[A = 1 \given L = l] \in (0, 1)$ for every value $l$ that occurs in the population.
@@ -397,6 +397,8 @@ So in this [stratum](04-effect-modification.qmd#def-stratified-analysis) the dif
 purely because we conditioned on $L$.
 (The stratum $L = 0$ has no treated individuals.)
 :::
+
+[Chapter 8](08-selection-bias.qmd#def-selection-bias) shows more structures with colliders and their descendants.
 
 ---
 
@@ -687,7 +689,7 @@ so we focus on $\E{Y^{a=1}}$.
 ::: {#def-nuisance-functions}
 ## Nuisance Function
 
-A **nuisance function** is a function of the covariates that an [estimator](01-introduction.qmd#def-estimator-ch1) of a [causal effect](01-introduction.qmd#def-individual-causal-effect) must [estimate](10-random-variability.qmd#def-estimate) along the way,
+A **nuisance function** is a function of the covariates that an [estimator](01-introduction.qmd#def-estimator-ch1) of an [average causal effect](01-introduction.qmd#def-average-causal-effect) must [estimate](10-random-variability.qmd#def-estimate) along the way,
 although it is not itself the target of inference.
 :::
 
@@ -777,7 +779,7 @@ Most [estimators](01-introduction.qmd#def-estimator-ch1) $\hE{Y^{a=1}}$ have a s
 For a Wald interval centered on the [estimate](10-random-variability.qmd#def-estimate) to be valid, we generally need
 
 1. a bias much smaller than the standard error, i.e., much smaller than $1/\sqrt{n}$; and
-2. an estimator that is [asymptotically](10-random-variability.qmd#def-small-large-sample-valid) normal, which is usually easier to achieve [@hernan2020causal, p. 247].
+2. an estimator that is asymptotically normal, which is usually easier to achieve [@hernan2020causal, p. 247].
 :::
 
 ::: {#exm-bias-coverage}
@@ -802,7 +804,10 @@ because the Wald interval is then centered on a [biased](10-random-variability.q
 ## Second-Order Bias
 
 - [**Doubly robust estimators**](13-standardization-parametric-g-formula.qmd#def-doubly-robust):
-  [the bias depends on the *product*](#prp-conditional-bias) of the errors in $1/\hat\pi(x)$ and $\hat b(x)$.
+  [the bias depends on the *product*](#prp-conditional-bias) of the errors in $1/\hat\pi(x)$ and $\hat b(x)$ (Technical Point 13.2).
+  If both errors are much smaller than $n^{-1/4}$, the bias is much smaller than $1/\sqrt{n}$,
+  because $n^{-1/4} \times n^{-1/4} = n^{-1/2}$,
+  and then a Wald interval can be valid.
 - **IP weighted and [plug-in g-formula](21-g-methods-time-varying.qmd#def-plug-in-g-formula) [estimators](01-introduction.qmd#def-estimator-ch1)**:
   the bias can be as large as the error in $1/\hat\pi(x)$ alone or in $\hat b(x)$ alone.
   With high-dimensional $X$, any estimator of $\pi$ or $b$ has an error larger than $1/\sqrt{n}$,
@@ -832,7 +837,7 @@ Machine learning can often get both errors well below $n^{-1/4}$ when $\pi$ and 
 
 **Sample splitting** randomly divides the individuals into two parts:
 the nuisance functions are estimated in one part,
-and the [causal effect](01-introduction.qmd#def-individual-causal-effect) is estimated in the other part with those nuisance [estimates](10-random-variability.qmd#def-estimate).
+and the [average causal effect](01-introduction.qmd#def-average-causal-effect) is estimated in the other part with those nuisance [estimates](10-random-variability.qmd#def-estimate).
 :::
 
 ::: {#alg-split-sample-estimator}
@@ -872,7 +877,7 @@ with $\hat b$ and $\hat\pi$ fit on **all** $n$ individuals.
 - Each individual's own data then help to determine the $\hat b$ and $\hat\pi$ applied to that individual.
   This dependence can change the [estimator](01-introduction.qmd#def-estimator-ch1)'s bias, variance, and asymptotic normality in ways we cannot predict or measure well.
 - In the split-sample version, $\hat b$ and $\hat\pi$ are [independent](01-introduction.qmd#def-independence) of the estimation sample.
-  The estimator is then [asymptotically](10-random-variability.qmd#def-small-large-sample-valid) normal under weak conditions,
+  The estimator is then asymptotically normal under weak conditions,
   and only the [product bias](#prp-conditional-bias) remains [@hernan2020causal, p. 248].
 :::
 
@@ -1017,7 +1022,7 @@ which is the double robustness of Chapter 13.
 ::: {.callout-note title="Technical Point 18.2: Statistical Properties of Split-Sample and Cross-Fit Estimators"}
 Given the training data $Tr$, $\hat b$ and $\hat\pi$ are fixed functions,
 so $\hat\psi$ is an average of [independent](01-introduction.qmd#def-independence) and identically distributed terms.
-By the central limit theorem it is [asymptotically](10-random-variability.qmd#def-small-large-sample-valid) normal given $Tr$, with standard error proportional to $n^{-1/2}$.
+By the central limit theorem it is asymptotically normal given $Tr$, with standard error proportional to $n^{-1/2}$.
 Its bias given $Tr$ is in @prp-conditional-bias.
 
 Suppose that
