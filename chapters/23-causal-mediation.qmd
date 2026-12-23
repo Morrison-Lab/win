@@ -12,6 +12,15 @@ format:
 
 {{< include ../latex-macros/macros.qmd >}}
 
+```{r}
+#| label: setup
+#| echo: false
+#| message: false
+#| warning: false
+# draw_dag() is the win package's shared helper (R/draw_dag.R).
+pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
+```
+
 Part III asked how [outcomes](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) would change under sustained [treatment strategies](19-time-varying-treatments.qmd#def-treatment-strategy).
 It did not ask *how* treatment produces its effect.
 [**Causal mediation**](#def-causal-mediation-analysis), defined later in Section 23.1, asks which causal pathways carry the effect of a treatment $A$ on an outcome $Y$,
@@ -45,6 +54,23 @@ and its assumptions can be refuted by a future randomized trial.
 
 ---
 
+```{r}
+#| label: fig-dag-23-1
+#| echo: false
+#| fig-width: 3.2
+#| fig-height: 1.6
+#| fig-cap: "Book Figure 23.1: smoking cessation $A$ may affect myocardial infarction $Y$ through hypertension $M$ and directly."
+#| fig-alt: "Causal diagram with nodes A, M and Y. Arrows run from A to M, from M to Y and from A to Y."
+draw_dag(
+  'dag {
+    A [pos="0,0"]; M [pos="1,0.5"]; Y [pos="2,0"]
+    A -> M; M -> Y; A -> Y
+  }'
+)
+```
+
+---
+
 ::: {#def-causal-mediation-analysis}
 ## Causal Mediation Analysis
 
@@ -64,7 +90,7 @@ i.e., $\condE{Y}{A = 1} > \condE{Y}{A = 0}$.
 The investigators then ask whether the benefit operates
 through reduced hypertension $M$, measured at 6 months
 (assume no one has the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) during the first 6 months).
-The book's Figure 23.1 is the causal diagram $A \to M \to Y$ with an additional arrow $A \to Y$,
+The causal diagram in @fig-dag-23-1 has the arrows $A \to M \to Y$ and an additional arrow $A \to Y$,
 assuming interventions on $M$ are [sufficiently well defined](03-observational-studies.qmd#def-sufficiently-well-defined) [@hernan2020causal, p. 323].
 :::
 
@@ -217,7 +243,7 @@ Let $A$ be dichotomous with $\Pr[A = 1] \in (0, 1)$, let $M$ be discrete,
 and let the means below be finite.
 Suppose that
 
-- the book's Figure 23.1 represents an [FFRCISTG](06-graphical-representation.qmd#def-ffrcistg),
+- @fig-dag-23-1 represents an [FFRCISTG](06-graphical-representation.qmd#def-ffrcistg),
   so that $A$, $M^{a}$, and $Y^{a, m}$ are mutually [independent](01-introduction.qmd#def-independence) for each pair $(a, m)$;
 - for every $m$, the cross-world [independence](01-introduction.qmd#def-independence) $Y^{a=1, m} \ind M^{a=0}$ holds;
 - [consistency](01-introduction.qmd#def-consistency-ch1) holds: $M = M^{A}$ and $Y = Y^{A, M}$; and
@@ -291,7 +317,7 @@ Only the second move is controversial [@hernan2020causal, p. 324].
 ---
 
 ::: {.callout-warning title="Unmeasured Common Causes of the Mediator and the Outcome"}
-Figure 23.1 has no unmeasured [common causes](07-confounding.qmd#def-confounding) of $M$ and $Y$.
+@fig-dag-23-1 has no unmeasured [common causes](07-confounding.qmd#def-confounding) of $M$ and $Y$.
 With such common causes,
 the data would identify neither controlled direct effects
 nor the pure direct and total indirect effects,
@@ -305,7 +331,7 @@ even in a trial that randomizes $A$ [@hernan2020causal, p. 324].
 ::: {#prp-npsem-ie-cross-world}
 ## Independent Errors Imply Cross-World Independence <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
 
-Suppose the book's Figure 23.1 represents an [NPSEM-IE](06-graphical-representation.qmd#def-npsem-ie),
+Suppose @fig-dag-23-1 represents an [NPSEM-IE](06-graphical-representation.qmd#def-npsem-ie),
 with $M^{a} = f_M(a, \Noise_M)$, $Y^{a, m} = f_Y(a, m, \Noise_Y)$, and $\Noise_M \ind \Noise_Y$.
 Then the cross-world [independence](01-introduction.qmd#def-independence) holds:
 
@@ -417,7 +443,7 @@ Pearl (2001) gave a similar argument.
 The book observes two oddities in this defense [@hernan2020causal, p. 325]:
 
 - The intervention in the story changes what cigarettes contain, and never mentions the [mediator](18-variable-selection-causal-inference.qmd#def-mediator) $M$.
-- Assumptions (i) and (ii) concern direct effects of variables that are missing from Figure 23.1.
+- Assumptions (i) and (ii) concern direct effects of variables that are missing from @fig-dag-23-1.
 :::
 
 ---
@@ -451,17 +477,35 @@ In the trial, everyone has $A = N = O = 1$ (kept smoking regular cigarettes) or 
 
 ---
 
+```{r}
+#| label: fig-dag-23-2
+#| echo: false
+#| fig-width: 3.6
+#| fig-height: 2.2
+#| fig-cap: "Book Figure 23.2: treatment $A$ split into its nicotine component $N$ and its other components $O$. The arrows from $A$ to $N$ and $O$ are deterministic (bold in the book)."
+#| fig-alt: "Causal diagram with nodes A, N, O, M and Y. Arrows run from A to N, from A to O, from N to M, from M to Y and from O to Y. There is no arrow from N to Y and none from O to M."
+draw_dag(
+  'dag {
+    A [pos="0,1"]; N [pos="1,2"]; O [pos="1,0"]; M [pos="2,2"]; Y [pos="3,1"]
+    A -> N; A -> O; N -> M; M -> Y; O -> Y
+  }'
+)
+```
+
+---
+
 ::: {#rem-expanded-diagram}
 ## The Expanded Causal Diagram
 
-Figure 23.2 of the book is the [FFRCISTG](06-graphical-representation.qmd#def-ffrcistg) causal diagram for this story [@hernan2020causal, p. 326]:
+The [FFRCISTG](06-graphical-representation.qmd#def-ffrcistg) causal diagram for this story [@hernan2020causal, p. 326],
+in @fig-dag-23-2, has
 
-- deterministic arrows $A \to N$ and $A \to O$, drawn in bold;
+- deterministic arrows $A \to N$ and $A \to O$, which the book draws in bold;
 - arrows $N \to M$, $M \to Y$, and $O \to Y$;
 - no arrow $N \to Y$, which encodes assumption (i): $Y^{n, o, m} = Y^{o, m}$;
 - no arrow $O \to M$, which encodes assumption (ii): $M^{n, o} = M^{n}$.
 
-Figure 23.3 is the corresponding [SWIG](07-confounders-adjustment.qmd#def-swig).
+The book's Figure 23.3 is the corresponding [SWIG](07-confounders-adjustment.qmd#def-swig).
 :::
 
 ::: {.notes}
@@ -480,7 +524,7 @@ if we read an absent arrow as an absent direct effect for every individual.
 Let $N$ and $O$ be [separable components](#def-separable-components) of a dichotomous $A$ with $\Pr[A = 1] \in (0, 1)$,
 let $M$ be discrete,
 and let the means below be finite.
-Suppose the book's Figure 23.2 represents an [FFRCISTG](06-graphical-representation.qmd#def-ffrcistg), so that
+Suppose @fig-dag-23-2 represents an [FFRCISTG](06-graphical-representation.qmd#def-ffrcistg), so that
 
 - (i) and (ii) hold: $Y^{n, o, m} = Y^{o, m}$ and $M^{n, o} = M^{n}$; and
 - $A$, $M^{n}$, and $Y^{o, m}$ are mutually [independent](01-introduction.qmd#def-independence) for each triple $(n, o, m)$.
@@ -552,7 +596,7 @@ Under the conditions of the theorem,
 ::: {.callout-note title="Technical Point 23.2: The Mediation Formula as a g-Formula"}
 The book reaches @thm-mediation-g-formula through the [g-formula](21-g-methods-time-varying.qmd#def-g-formula-tv) [@hernan2020causal, p. 326].
 
-- $N$ and $O$ are [exchangeable](02-randomized-experiments.qmd#def-exchangeability) (Figure 23.3),
+- $N$ and $O$ are [exchangeable](02-randomized-experiments.qmd#def-exchangeability) (the book's Figure 23.3),
   so the g-formula should identify $\E{Y^{n=0, o=1}}$ as
   $\sum_m \condE{Y}{O = 1, M = m} \Pr[M = m \given N = 0]$.
   $N$ drops out of the first factor and $O$ out of the second
@@ -571,7 +615,7 @@ and refers to Robins et al. (2022) for a rigorous proof,
 which uses the property of [SWIGs](07-confounders-adjustment.qmd#def-swig) in Technical Point 21.12.
 The proof of @thm-mediation-g-formula avoids such events by working with the counterfactuals directly.
 
-Similarly, in the expanded diagram of Figure 23.7 [the g-formula equals the front door formula](#prp-front-door-separable),
+Similarly, in the expanded diagram of @fig-dag-23-7 [the g-formula equals the front door formula](#prp-front-door-separable),
 as shown later in Section 23.4.
 :::
 
@@ -712,7 +756,7 @@ Only the second contrast adds to the [total indirect effect](#def-total-indirect
 
 Reading $\E{Y^{a=1, M^{a=0}}}$ as $\E{Y^{n=0, o=1}}$ is valid only if the story about the components is correct.
 The [mediation formula](#def-mediation-formula) then gives its value
-if Figure 23.2 also represents an [FFRCISTG](06-graphical-representation.qmd#def-ffrcistg).
+if @fig-dag-23-2 also represents an [FFRCISTG](06-graphical-representation.qmd#def-ffrcistg).
 The advantage of this reading is that a randomized trial can *refute* the story [@hernan2020causal, p. 327].
 
 ::: {#exm-three-arm-trial}
@@ -776,7 +820,7 @@ at least one of these assumptions is false [@hernan2020causal, p. 327]:
 
 - (i) nicotine has no direct effect on $Y$;
 - (ii) the other components have no direct effect on $M$;
-- (iii) there is no unmeasured [common cause](07-confounding.qmd#def-confounding) $U$ of $M$ and $Y$ in Figure 23.2.
+- (iii) there is no unmeasured [common cause](07-confounding.qmd#def-confounding) $U$ of $M$ and $Y$ in @fig-dag-23-2.
 
 ::: {#prp-locating-the-failure}
 ## Each Assumption Implies That Two Arms Agree <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
@@ -820,7 +864,7 @@ which does not depend on $n$.
 So the three arms can locate the failure [@hernan2020causal, pp. 327-328]:
 
 - A difference in the first comparison refutes (ii),
-  and we add the arrow $O \to M$ to Figure 23.2.
+  and we add the arrow $O \to M$ to @fig-dag-23-2.
 - A difference in the second comparison refutes (i), (iii), or both,
   and we add the arrow $N \to Y$, the common cause $U$, or both.
 
@@ -836,10 +880,10 @@ So the three arms can locate the failure [@hernan2020causal, pp. 327-328]:
   If $M$ and $Y$ share no unmeasured [common cause](07-confounding.qmd#def-confounding),
   setting $M$ and merely observing it give the same outcome distribution.
 
-**How can Figure 23.2 lack a common cause of $M$ and $Y$ when Figure 23.1 is an [FFRCISTG](06-graphical-representation.qmd#def-ffrcistg)?**
+**How can @fig-dag-23-2 lack a common cause of $M$ and $Y$ when @fig-dag-23-1 is an [FFRCISTG](06-graphical-representation.qmd#def-ffrcistg)?**
 [The common cause may be active](#exm-hidden-common-cause),
 as a later example shows, only when $N$ and $O$ take different values,
-and the FFRCISTG for Figure 23.1 considers only $A = N = O = 1$ and $A = N = O = 0$ [@hernan2020causal, p. 328].
+and the FFRCISTG for @fig-dag-23-1 considers only $A = N = O = 1$ and $A = N = O = 0$ [@hernan2020causal, p. 328].
 :::
 
 ::: {#exm-hidden-common-cause}
@@ -897,13 +941,13 @@ but its nicotine-free arm differs from the [mediation formula](#def-mediation-fo
 ::: {#rem-not-always-decomposable}
 ## A Suitable Decomposition Need Not Exist
 
-Suppose Figure 23.1 is an [FFRCISTG](06-graphical-representation.qmd#def-ffrcistg),
+Suppose @fig-dag-23-1 is an [FFRCISTG](06-graphical-representation.qmd#def-ffrcistg),
 but the nicotine-free arm differs from the [mediation formula](#def-mediation-formula).
 Could we always split $A$ into some other components $N'$ and $O'$, possibly unknown,
-for which Figure 23.2 is an FFRCISTG and (i) and (ii) hold?
+for which @fig-dag-23-2 is an FFRCISTG and (i) and (ii) hold?
 
 **No.**
-If we could, @thm-mediation-g-formula and @prp-same-counterfactual would make the mediation formula equal to $\E{Y^{a=1, M^{a=0}}}$ in every FFRCISTG for Figure 23.1.
+If we could, @thm-mediation-g-formula and @prp-same-counterfactual would make the mediation formula equal to $\E{Y^{a=1, M^{a=0}}}$ in every FFRCISTG for @fig-dag-23-1.
 @exm-mediation-formula-fails is one where it is not.
 The book makes the same argument from the sharp bounds of Robins and Richardson (2010) [@hernan2020causal, p. 329].
 :::
@@ -1001,6 +1045,26 @@ The effects of $N$ and $O$ still exist,
 as long as $N$ and $O$ are meaningful components on which we can intervene [@hernan2020causal, p. 330].
 :::
 
+---
+
+```{r}
+#| label: fig-dag-23-4
+#| echo: false
+#| fig-width: 3.2
+#| fig-height: 2
+#| fig-cap: "Book Figure 23.4: $M$ is a surrogate for the unknown true mediator $H$."
+#| fig-alt: "Causal diagram with nodes A, H, M and Y. Arrows run from A to H, from H to Y, from A to Y and from H to M. There is no arrow out of M. H is gray because it is unknown and unmeasured."
+draw_dag(
+  'dag {
+    A [pos="0,0"]; H [pos="1,0.5"]; M [pos="1,1.5"]; Y [pos="2,0"]
+    A -> H; H -> Y; A -> Y; H -> M
+  }',
+  unmeasured = "H"
+)
+```
+
+---
+
 ::: {#def-surrogate-mediator}
 ## Surrogate Mediator
 
@@ -1008,36 +1072,53 @@ A **surrogate mediator** is a variable $M$ that is affected by the true [mediato
 and does not itself affect $Y$ [@hernan2020causal, p. 330].
 :::
 
-In the book's Figure 23.4, $A \to H \to Y$ and $A \to Y$, with $H \to M$.
-
 ::: {#exm-surrogate-mediator}
 ## A Blood Pressure Reading
 
 A blood pressure reading $M$ is a [surrogate](#def-surrogate-mediator) for the state of the arteries $H$:
 changing how we record the reading would not prevent heart disease.
+In @fig-dag-23-4, $A \to H \to Y$ and $A \to Y$, with $H \to M$.
 :::
 
 ---
 
 ::: {.callout-note title="Fine Point 23.2: Separable Effects with a Surrogate Mediator"}
 Without [well-defined interventions](03-observational-studies.qmd#def-well-defined-intervention) on $M$,
-the arrow $M \to Y$ in Figure 23.1 has no causal meaning (Section 9.5),
+the arrow $M \to Y$ in @fig-dag-23-1 has no causal meaning (Section 9.5),
 and $M$ is a [surrogate](#def-surrogate-mediator) for an unknown mediator $H$.
-Adding $N$ and $O$ to Figure 23.4 gives Figure 23.5,
-in which $N$ and $Y$ are **not** [d-separated](06-graphical-representation.qmd#def-d-separation) given $M$ and $O$, unlike in Figure 23.2.
+Adding $N$ and $O$ to @fig-dag-23-4 gives @fig-dag-23-5,
+in which $N$ and $Y$ are **not** [d-separated](06-graphical-representation.qmd#def-d-separation) given $M$ and $O$, unlike in @fig-dag-23-2.
 
 Suppose the three-arm trial nevertheless shows that $N$ and $Y$ are [independent](01-introduction.qmd#def-independence) given $M$ and $O$.
 There are four explanations:
 
-- (a) Figure 23.1 is the true diagram after all, and $M$ is the true [mediator](18-variable-selection-causal-inference.qmd#def-mediator);
+- (a) @fig-dag-23-1 is the true diagram after all, and $M$ is the true [mediator](18-variable-selection-causal-inference.qmd#def-mediator);
 - (b) $M$ determines $H$ exactly and is determined by it,
   so that the two carry the same information;
-- (c) [faithfulness](06-graphical-representation.qmd#def-faithfulness) fails in Figure 23.4 without determinism; or
+- (c) [faithfulness](06-graphical-representation.qmd#def-faithfulness) fails in @fig-dag-23-4 without determinism; or
 - (d) the dependence exists, but the trial was too small to detect it.
 
 If the trial was large,
 advocates of [causal discovery](06-graphical-representation.qmd#def-causal-discovery) would tend to choose (a) (Technical Point 10.7) [@hernan2020causal, p. 330].
 :::
+
+---
+
+```{r}
+#| label: fig-dag-23-5
+#| echo: false
+#| fig-width: 3.6
+#| fig-height: 3
+#| fig-cap: "Book Figure 23.5: @fig-dag-23-4 with the separable components $N$ and $O$ of $A$. The arrows from $A$ to $N$ and $O$ are deterministic (bold in the book)."
+#| fig-alt: "Causal diagram with nodes A, N, O, H, M and Y. Arrows run from A to N, from A to O, from N to H, from H to M, from H to Y and from O to Y. H is gray because it is unknown and unmeasured."
+draw_dag(
+  'dag {
+    A [pos="0,1"]; N [pos="1,1.6"]; O [pos="1,0"]; H [pos="2,1.6"]; M [pos="2,2.6"]; Y [pos="3,1"]
+    A -> N; A -> O; N -> H; H -> M; H -> Y; O -> Y
+  }',
+  unmeasured = "H"
+)
+```
 
 ---
 
@@ -1062,6 +1143,42 @@ The approach allows more than two components, including components that vary ove
 
 ### Path-Specific Effects and the Front Door Formula
 
+```{r}
+#| label: fig-dag-23-6
+#| echo: false
+#| fig-width: 3.2
+#| fig-height: 2
+#| fig-cap: "Book Figure 23.6: BMI $L$ affects $Y$ through the drug $A$ and directly; the unmeasured $H$ affects $L$ and $Y$."
+#| fig-alt: "Causal diagram with nodes H, L, A and Y. Arrows run from L to A, from A to Y, from L to Y, from H to L and from H to Y. H is gray because it is unmeasured."
+draw_dag(
+  'dag {
+    L [pos="0,1"]; A [pos="1,1.6"]; Y [pos="2,1"]; H [pos="0,0"]
+    L -> A; A -> Y; L -> Y; H -> L; H -> Y
+  }',
+  unmeasured = "H"
+)
+```
+
+---
+
+```{r}
+#| label: fig-dag-23-7
+#| echo: false
+#| fig-width: 3.6
+#| fig-height: 2.4
+#| fig-cap: "Book Figure 23.7: @fig-dag-23-6 with BMI $L$ split into the reported value $N$ and the value $O$ used for referral. The arrows from $L$ to $N$ and $O$ are deterministic (bold in the book)."
+#| fig-alt: "Causal diagram with nodes H, L, N, O, A and Y. Arrows run from H to L, from L to N, from L to O, from N to A, from A to Y, from O to Y and from H to Y. H is gray because it is unmeasured."
+draw_dag(
+  'dag {
+    L [pos="0,1.4"]; N [pos="1,2.2"]; O [pos="1,1"]; A [pos="2,2.2"]; Y [pos="3,1.4"]; H [pos="0,0"]
+    H -> L; L -> N; L -> O; N -> A; A -> Y; O -> Y; H -> Y
+  }',
+  unmeasured = "H"
+)
+```
+
+---
+
 ::: {#exm-reported-bmi}
 ## Reporting a Different BMI to the Physician
 
@@ -1070,16 +1187,16 @@ BMI $L$ affects the prescription of a drug $A$,
 which affects the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) $Y$,
 and an unmeasured $H$ affects $L$ and $Y$.
 Now $L$ also affects $Y$ directly,
-because it determines referral to physical therapy and diet counseling (book Figure 23.6).
+because it determines referral to physical therapy and diet counseling (@fig-dag-23-6).
 
-Split $L$ into two variables (Figure 23.7):
+Split $L$ into two variables (@fig-dag-23-7):
 
 - $N$, the BMI reported to the physician who prescribes $A$;
 - $O$, the BMI used for the referral.
 
 In the data, $L = N = O$.
 An (unethical) intervention could report a value $n$ to the physician
-while the true value still determines the referral (Figure 23.8).
+while the true value still determines the referral (the book's Figure 23.8).
 It would change $Y$ only along the [path](06-graphical-representation.qmd#def-path) through $A$ [@hernan2020causal, p. 331].
 :::
 
@@ -1147,12 +1264,12 @@ $$ {#eq-front-door-separable-proof-2}
 ---
 
 ::: {.callout-note title="Technical Point 23.3: Path-Specific Effects and the Front Door Formula"}
-With the arrow $L \to Y$ (Figure 23.6),
+With the arrow $L \to Y$ (@fig-dag-23-6),
 no formula in the observed data gives the total effect of $L$ on $Y$:
 we cannot separate what travels along $L \to Y$ from the [confounding](07-confounding.qmd#def-confounding) by $H$.
 The effect along $L \to A \to Y$ is [identified](01-introduction.qmd#def-identified-ch1), by [the same front door formula](#prp-front-door-separable) as without that arrow.
 
-- The book derives this result from the [g-formula](21-g-methods-time-varying.qmd#def-g-formula-tv) for Figure 23.7.
+- The book derives this result from the [g-formula](21-g-methods-time-varying.qmd#def-g-formula-tv) for @fig-dag-23-7.
   It calls the derivation heuristic,
   because determinism creates events of probability zero.
   A rigorous proof combines determinism with the approach of Technical Point 21.12.
@@ -1160,7 +1277,8 @@ The effect along $L \to A \to Y$ is [identified](01-introduction.qmd#def-identif
 - $N$ and $O$ need not be separable components of $L$ in a substantive sense.
   What matters is that the story implies an expanded graph with a variable $N$ that equals $L$ in the actual world (Stensrud et al. 2023).
 - Wen et al. (2023) obtained essentially equivalent results.
-  Fulcher et al. (2020) had shown that the front door formula identifies the cross-world mean $\E{Y^{L, A^{l=n}}}$ under the [NPSEM-IE](06-graphical-representation.qmd#def-npsem-ie) for Figure 23.6 [@hernan2020causal, p. 331].
+  Fulcher et al. (2020) had shown that the front door formula identifies the cross-world mean $\E{Y^{L, A^{l=n}}}$ under the [NPSEM-IE](06-graphical-representation.qmd#def-npsem-ie) [@hernan2020causal, p. 331]
+  for @fig-dag-23-6.
 :::
 
 ---
