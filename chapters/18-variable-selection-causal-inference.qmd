@@ -311,8 +311,38 @@ Imagine unlimited computing power and a quasi-infinite number of individuals,
 with $A$, $Y$, and a few discrete covariates $X$ that may include [confounders](07-confounding.qmd#def-confounder-ch7).
 No statistical or computational limit then stops us from adjusting for all of $X$.
 
+::: {#exr-mean-or-median-predictor}
+## Predicting with the Mean or the Median
+
+In one group of people with the same treatment and covariate values,
+the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) takes the values 2, 4, and 9, each in one third of the group.
+The group's mean outcome is 5, and its median is 4.
+
+Which prediction, 4 or 5, has the smaller mean squared error in this group?
+:::
+
+---
+
+::: {#sol-mean-or-median-predictor .solution}
+In @exr-mean-or-median-predictor,
+average the squared errors over the three equally likely values:
+
+$$
+\begin{aligned}
+\text{predict 5:} \quad & (9 + 1 + 16) / 3 = 26 / 3 \approx 8.7 \\
+\text{predict 4:} \quad & (4 + 0 + 25) / 3 = 29 / 3 \approx 9.7
+\end{aligned}
+$$ {#eq-mean-or-median-predictor}
+
+The mean, 5, has the smaller mean squared error,
+even though the median is closer to two of the three values.
+@prp-best-predictor states that no other prediction does better than the conditional mean.
+:::
+
+---
+
 ::: {#prp-best-predictor}
-## The Conditional Mean Is the Best Predictor Under Squared-Error Loss <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
+## The Conditional Mean Is the Best Predictor Under Squared-Error Loss
 
 Let the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) $Y$ have a finite second moment.
 Among all functions $g$ of $(A, X)$ for which $g(A, X)$ has a finite second moment,
@@ -379,8 +409,70 @@ The examples in which treatment affects $L$ (book Figures 18.1-18.4) have [no co
 so the *unadjusted* contrast $\condE{Y}{A = 1} - \condE{Y}{A = 0}$ equals the [average causal effect](01-introduction.qmd#def-average-causal-effect),
 and any difference between it and the [adjusted contrast](#def-adjusted-contrast) is bias.
 
+::: {#exr-adjusted-contrast-unrelated-to-treatment}
+## A Covariate Unrelated to Treatment
+
+In a population, $L$ is 1 in 30% of the treated and in 30% of the untreated.
+The mean [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) is as follows (made up for this exercise).
+
+| | $L = 0$ | $L = 1$ |
+|---|---|---|
+| Treated | 10 | 16 |
+| Untreated | 7 | 9 |
+
+: Made-up mean outcomes by treatment and covariate {#tbl-adjusted-contrast-unrelated-to-treatment}
+
+What are the [$L$-adjusted contrast](#def-adjusted-contrast) and the unadjusted contrast?
+:::
+
+---
+
+::: {#sol-adjusted-contrast-unrelated-to-treatment .solution}
+In @exr-adjusted-contrast-unrelated-to-treatment,
+$L$ is 1 in 30% of the whole population too,
+so the adjusted contrast weights the two differences by 0.7 and 0.3.
+The unadjusted means weight each row by the same shares:
+
+$$
+\begin{aligned}
+\text{adjusted:} \quad & 3 \times 0.7 + 7 \times 0.3 = 4.2 \\
+\text{unadjusted:} \quad & (10 \times 0.7 + 16 \times 0.3) - (7 \times 0.7 + 9 \times 0.3) = 11.8 - 7.6 = 4.2
+\end{aligned}
+$$ {#eq-adjusted-contrast-unrelated-to-treatment}
+
+The two contrasts agree,
+because $L$ has the same distribution among the treated and the untreated.
+:::
+
+---
+
+::: {#exr-adjusted-contrast-unrelated-to-outcome}
+## A Covariate That Does Not Change the Mean Outcome
+
+In another population, $L$ is 1 in 60% of the treated and in 20% of the untreated,
+and 40% of the whole population.
+The mean [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) is 12 among the treated and 8 among the untreated,
+whatever the value of $L$.
+
+What are the [$L$-adjusted contrast](#def-adjusted-contrast) and the unadjusted contrast?
+:::
+
+---
+
+::: {#sol-adjusted-contrast-unrelated-to-outcome .solution}
+In @exr-adjusted-contrast-unrelated-to-outcome,
+the difference between the treated and the untreated is 4 at each value of $L$,
+so the adjusted contrast is 4 whatever weights the distribution of $L$ gives.
+The unadjusted contrast is 12 minus 8, also 4.
+The two contrasts agree although $L$ is associated with treatment,
+because the mean outcome does not depend on $L$.
+@prp-adjusted-contrast-difference states both conditions in general.
+:::
+
+---
+
 ::: {#prp-adjusted-contrast-difference}
-## Adjusting for a Variable Unrelated to Treatment, or to the Outcome Given Treatment, Has No Effect on the Contrast <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
+## Adjusting for a Variable Unrelated to Treatment, or to the Outcome Given Treatment, Has No Effect on the Contrast
 
 Let the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) $Y$ have a finite mean, and let $L$ be discrete.
 Suppose [positivity](02-randomized-experiments.qmd#def-positivity-ch2) holds: $\Pr[A = 1 \given L = l] \in (0, 1)$ for every value $l$ that occurs in the population.
@@ -732,8 +824,42 @@ But it can push the $A$-$Y$ [association](01-introduction.qmd#def-association) f
 
 ---
 
+::: {#exr-z-bias-numbers}
+## Bias With and Without an Instrument
+
+Suppose $Z$, $U$, $\Noise_A$, and $\Noise_Y$ are mutually [independent](https://morrison-lab.github.io/pds/independence.html#def-indpt), each with mean 0 and variance 1,
+and
+
+$$
+\begin{aligned}
+A &= Z + U + \Noise_A \\
+Y &= \beta A + 2 U + \Noise_Y.
+\end{aligned}
+$$ {#eq-z-bias-numbers}
+
+By how much does the coefficient of $A$ differ from $\beta$
+in the linear regression of $Y$ on $A$,
+and in the linear regression of $Y$ on $A$ and $Z$?
+:::
+
+---
+
+::: {#sol-z-bias-numbers .solution}
+In @exr-z-bias-numbers,
+the [confounder](07-confounding.qmd#def-confounder-ch7) $U$ adds $2 \Var{U} = 2$ to the covariance of $A$ and $Y$ beyond $\beta \Var{A}$.
+Without $Z$, the variance of $A$ is $1 + 1 + 1 = 3$,
+so the coefficient differs from $\beta$ by $2/3$.
+With $Z$, only the part of $A$ that $Z$ does not explain is left,
+with variance $1 + 1 = 2$,
+so the coefficient differs from $\beta$ by $2/2 = 1$.
+Adjusting for the [instrument](16-instrumental-variable-estimation.qmd#def-instrumental-conditions) raises the bias from about 0.67 to 1,
+as @prp-z-bias-linear states.
+:::
+
+---
+
 ::: {#prp-z-bias-linear}
-## Amplification Is Guaranteed in a Linear Model <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
+## Amplification Is Guaranteed in a Linear Model
 
 Let $Z$, $U$, $\Noise_A$, and $\Noise_Y$ be mutually [independent](01-introduction.qmd#def-independence),
 with mean 0 and finite variances,
@@ -1167,8 +1293,36 @@ and not much larger variance [@hernan2020causal, p. 249].
 
 ### The Conditional Bias Is a Product of Errors
 
+::: {#exr-conditional-bias-one-stratum}
+## The Bias When Both Nuisance Estimates Are Off
+
+Suppose $X$ takes a single value,
+so that $\pi(X)$ and $b(X)$ are numbers.
+The true values are $\pi = 0.5$ and $b = 10$.
+The training data give the estimates $\est{\pi} = 0.4$ and $\est{b} = 12$.
+
+What is the bias of the split-sample [AIPW estimator](13-standardization-parametric-g-formula.qmd#def-aipw) given the training data?
+:::
+
+---
+
+::: {#sol-conditional-bias-one-stratum .solution}
+In @exr-conditional-bias-one-stratum,
+the error in the inverse treatment probability is $1/0.5 - 1/0.4 = 2 - 2.5 = -0.5$,
+and the error in the outcome mean is $12 - 10 = 2$.
+@prp-conditional-bias gives the bias as $\pi$ times their product:
+
+$$
+0.5 \times (-0.5) \times 2 = -0.5.
+$$ {#eq-conditional-bias-one-stratum}
+
+If either estimate were exact, the product, and so the bias, would be 0.
+:::
+
+---
+
 ::: {#prp-conditional-bias}
-## The Conditional Bias of the Split-Sample AIPW Estimator Is a Mean Product of Errors <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
+## The Conditional Bias of the Split-Sample AIPW Estimator Is a Mean Product of Errors
 
 Let $A$ be dichotomous, and let $\psi$ denote $\E{Y^{a=1}}$.
 Let $Tr$ be the training data,
