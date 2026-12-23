@@ -98,9 +98,9 @@ stopifnot(
 In the NHEFS analysis, the population is the `r n_smokers` smokers aged 25-74 at baseline
 who were still alive in 1982.
 Follow-up runs from January 1, 1983 to December 31, 1992,
-so everyone has the same administrative censoring time of `r k_end` months.
+so everyone has the same [administrative censoring](#def-administrative-censoring) time of `r k_end` months.
 Only `r n_died` of the `r n_smokers` died during this period.
-The other `r n_censored` have administratively censored survival times.
+The other `r n_censored` have [administratively censored](#def-administrative-censoring) [survival](#def-survival-risk-hazard) times.
 @fig-nhefs-follow-up shows when the deaths happened.
 
 ```{r}
@@ -151,7 +151,7 @@ $T$ is known for `r died_by_arm[["1"]]` treated ($A = 1$) and `r died_by_arm[["0
 who died during follow-up
 ($`r died_by_arm[["1"]]` + `r died_by_arm[["0"]]` = `r n_died`$),
 and is administratively censored (all we know is $T > `r k_end`$) for the remaining `r n_censored`.
-Therefore we cannot estimate the mean survival $\E{T}$ as we did with the outcomes of previous chapters.
+Therefore we cannot [estimate](10-random-variability.qmd#def-estimate) the mean survival $\E{T}$ as we did with the outcomes of previous chapters.
 We need measures that accommodate administrative censoring.
 :::
 
@@ -223,9 +223,9 @@ Equivalently, the `r k_end`-month risk was
 $100\% - `r fmt_num(100 * km_end[["1"]])`\% = `r fmt_num(100 * (1 - km_end[["1"]]))`\%$ among quitters
 and $100\% - `r fmt_num(100 * km_end[["0"]])`\% = `r fmt_num(100 * (1 - km_end[["0"]]))`\%$ among non-quitters.
 A log-rank test comparing the two survival curves gave $P = `r fmt_num(logrank_p, 3)`$.
-These figures are not adjusted for confounding,
+These figures are not adjusted for [confounding](07-confounding.qmd#def-confounding),
 so they do not have a causal interpretation.
-Section 17.4 gives the adjusted estimates.
+Section 17.4 gives the adjusted [estimates](10-random-variability.qmd#def-estimate).
 
 ```{r}
 #| label: fig-nhefs-km
@@ -324,7 +324,7 @@ A survival dataset can be laid out in two ways.
 - **One row per person**: the layout used so far in the book,
   called the "wide" format when treatments and confounders vary over time.
   In the previous section the data had `r n_smokers` rows.
-- **One row per person-time**: person 1 at $k = 0$, then person 1 at $k = 1$,
+- **One row per person-time**: person 1 at time 0, then person 1 at time 1,
   and so on until that person's follow-up stops, then person 2, and so on.
   This "long" layout is used for most of this chapter
   and for all of Part III's time-varying treatments.
@@ -495,7 +495,7 @@ Multiplying the fitted values of one minus the hazard over time,
 separately for each treatment group,
 gives estimates of the survival $\Pr[D_{k+1} = 0 \mid A = a]$.
 These curves (@fig-nhefs-hazards-model, our version of the book's Figure 17.4)
-are smoothed versions of the Kaplan-Meier curves of @fig-nhefs-km.
+are smoothed versions of the [Kaplan-Meier](#def-kaplan-meier) curves of @fig-nhefs-km.
 
 Over the `r k_end` months, the parametric and Kaplan-Meier survival estimates never differ by more than `r fmt_num(100 * gap_km)` percentage points.
 
@@ -622,7 +622,7 @@ Shorter units mean more person-time rows for fitting the logistic model.
 In the NHEFS example the only censoring is administrative, at the same time $k_\text{end} = 120$ for everyone.
 Then the hazard-based procedure is more than needed:
 $\Pr[D_{k+1} = 0 \mid A = a]$ can be estimated directly as the proportion of people with treatment $a$ still alive at $k + 1$,
-or with a separate logistic model for $\condPr{D_{k+1} = 0}{A}$ at each $k = 0, 1, \ldots, k_\text{end} - 1$.
+or with a separate logistic [model](11-why-model.qmd#def-model) for $\condPr{D_{k+1} = 0}{A}$ at each $k = 0, 1, \ldots, k_\text{end} - 1$.
 
 Things change with staggered entry.
 
@@ -778,7 +778,7 @@ stopifnot(age_gap > 0, death_by_age[["older"]] > death_by_age[["younger"]])
 
 Without exchangeability between treated and untreated,
 comparing their survival curves does not estimate a causal effect.
-In the smoking cessation data, `r k_end`-month survival was lower among quitters than among non-quitters
+In the smoking cessation data, `r k_end`-month [survival](#def-survival-risk-hazard) was lower among quitters than among non-quitters
 (`r pct(km_end[["1"]])` versus `r pct(km_end[["0"]])`),
 which need not mean that quitting raises mortality:
 quitters tend to be older, and older people die more often.
@@ -922,7 +922,7 @@ and ranged from `r fmt_num(min(ipw$sw), 2)` to `r fmt_num(max(ipw$sw), 2)`.
 ::: {#exm-nhefs-ipw-survival}
 ## NHEFS: IP weighted survival curves
 
-Estimated `r k_end`-month survival: `r pct(ipw$surv_1[k_end])` if everyone had quit
+Estimated `r k_end`-month [survival](#def-survival-risk-hazard): `r pct(ipw$surv_1[k_end])` if everyone had quit
 and `r pct(ipw$surv_0[k_end])` if no one had quit,
 a difference of `r fmt_num(100 * ipw_diff[k_end])` percentage points
 (95% confidence interval $`r fmt_num(100 * ipw_ci_end[1])`$ to $`r fmt_num(100 * ipw_ci_end[2])`$,
@@ -935,7 +935,8 @@ The curve under quitting lay below the one under not quitting in `r sum(ipw_diff
 The largest difference, at month `r ipw_k_min`, was $`r fmt_num(100 * ipw_diff[ipw_k_min])`$ percentage points
 (95% confidence interval $`r fmt_num(100 * ipw_ci_min[1])`$ to $`r fmt_num(100 * ipw_ci_min[2])`$).
 The book reports $-1.4$ percentage points for this largest difference (95% confidence interval $-3.4$ to $0.7$)
-with the models of @alg-ipw-survival-curves [@hernan2020causal, p. 235],
+with the [models](11-why-model.qmd#def-model) of @alg-ipw-survival-curves,
+according to @hernan2020causal [p. 235],
 and we have not found the source of this discrepancy.
 After IP weighting for $L$, then, the data show little evidence that quitting affects mortality at any point during follow-up.
 
@@ -1108,12 +1109,12 @@ stopifnot(
 ## NHEFS: Parametric g-formula survival curves
 
 Applying @alg-gformula-survival to the NHEFS,
-the survival curve under quitting lay below the one under not quitting
+the [survival curve](#def-survival-risk-hazard-time) under quitting lay below the one under not quitting
 in `r sum(g_diff < 0)` of the `r k_end` months
 (@fig-nhefs-gformula-survival).
 The largest difference was $`r fmt_num(100 * g_diff[g_k_min])`$ percentage points, at month `r g_k_min`.
 The book gives the 95% confidence interval for that difference as $-5.6$ to $1.8$ [@hernan2020causal, p. 237].
-Estimated `r k_end`-month survival was `r pct(g_surv_1[k_end])` under quitting
+Estimated `r k_end`-month [survival](#def-survival-risk-hazard) was `r pct(g_surv_1[k_end])` under quitting
 and `r pct(g_surv_0[k_end])` under not quitting,
 a difference of $`r fmt_num(100 * g_diff[k_end], 2)`$ percentage points.
 <!-- check-hardcoded-values: allow: the book's own reported survivals, quoted to compare with ours -->
@@ -1122,7 +1123,7 @@ although its own survivals of 80.4% and 80.6% imply a negative difference [@hern
 The book also describes the curve under quitting as lower throughout follow-up.
 Ours lies slightly above it in the first `r min(which(g_diff < 0)) - 1` months.
 We do not repeat the bootstrap here,
-because each resample refits the model to all `r format(nrow(nhefs_long), big.mark = ",")` person-months.
+because each resample refits the [model](11-why-model.qmd#def-model) to all `r format(nrow(nhefs_long), big.mark = ",")` person-months.
 As with IP weighting, standardization for $L$ yields little evidence of an effect of quitting on mortality during follow-up.
 
 ```{r}
@@ -1146,10 +1147,10 @@ ggplot2::ggplot(g_data, ggplot2::aes(x = month, y = surv, color = group)) +
 ```
 :::
 
-The hazards model behind these numbers also includes `smkintensity82_71`,
+The hazards [model](11-why-model.qmd#def-model) behind these numbers also includes `smkintensity82_71`,
 the change in cigarettes smoked per day between 1971 and 1982.
-That variable is measured after quitting began,
-so it is not a baseline confounder.
+That variable is [measured](09-measurement-bias.qmd#def-measurement-error) after quitting began,
+so it is not a baseline [confounder](07-confounding.qmd#def-confounder-ch7).
 Conditioning on a variable that quitting itself affects can bias the estimated effect of quitting.
 For quitters it is simply minus their 1971 intensity.
 So setting everyone to "no one quits"
@@ -1157,7 +1158,7 @@ while keeping that value
 describes former quitters who kept smoking
 yet smoked nothing in 1982.
 We keep it
-because the book's estimates are reproduced only with it in the model.
+because the book's [estimates](10-random-variability.qmd#def-estimate) are reproduced only with it in the model.
 Without it, the `r k_end`-month difference becomes `r fmt_num(100 * b_diff[k_end])` percentage points
 and the largest difference `r fmt_num(100 * min(b_diff))`,
 which leaves the conclusion unchanged.
@@ -1488,7 +1489,7 @@ the statistic is a step function of $\psi^\dagger$,
 and its minimum is a short interval rather than a single point.
 Our upper confidence limit matches the book's.
 Our lower limit differs from the book's in the second decimal.
-We have not reproduced the exact statistic of the book's code for this analysis.
+We have not reproduced the exact statistic of the book's code for this analysis. <!-- check-term-links: allow: "exact" here means "the very same", not an exact confidence interval -->
 
 Survival analysis with instrumental variables, described by Tchetgen Tchetgen et al. (2015) and Robins (1997b),
 runs into problems like the ones described here for structural nested models.
