@@ -12,19 +12,25 @@ format:
 
 {{< include ../latex-macros/macros.qmd >}}
 
-Every adjustment method in this book (stratification and outcome regression, standardization and the parametric g-formula, IP weighting, g-estimation) relies on the same condition:
-the adjustment set $L$ must be enough to make the treated and the untreated conditionally exchangeable,
-i.e., to block all backdoor paths between $A$ and $Y$ without opening other biasing paths.
-This chapter asks **how to choose $L$**, and how to estimate effects when the candidate covariates $X$ are high-dimensional.
+[Stratification](02-randomized-experiments.qmd#def-stratification-ch2), [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) regression, [standardization](02-randomized-experiments.qmd#def-standardization), the [parametric g-formula](13-standardization-parametric-g-formula.qmd#def-parametric-g-formula), [IP weighting](02-randomized-experiments.qmd#def-ip-weights), and g-estimation all need an adjustment set $L$ that makes the treated and the untreated [conditionally exchangeable](02-randomized-experiments.qmd#def-conditional-exchangeability).
+In graph terms,
+once we condition on $L$,
+every [backdoor path](07-confounding.qmd#def-backdoor-path-ch7) between $A$ and $Y$ is blocked,
+and we have not opened a new [noncausal](06-graphical-representation.qmd#def-path) [path](06-graphical-representation.qmd#def-path).
+This chapter asks *how to choose $L$*,
+and how to [estimate](10-random-variability.qmd#def-estimate) effects
+when the candidate covariates $X$ are high-dimensional.
 
 ::: {.notes}
 This chapter is based on @hernan2020causal [Chapter 18, pp. 241-251].
 
 **Key theme**: variable selection for causal inference is not variable selection for prediction.
-Some variables induce or amplify bias when adjusted for, and no purely statistical algorithm can find them;
-subject-matter knowledge is needed.
-Given a good set of candidate covariates, machine learning can estimate the nuisance functions,
-but valid confidence intervals need **doubly robust** estimators combined with **sample splitting and cross-fitting**.
+Some variables induce or amplify bias when adjusted for,
+and no purely statistical algorithm can find them.
+Subject-matter knowledge is needed.
+Given a good set of candidate covariates,
+machine learning can [estimate](10-random-variability.qmd#def-estimate) the [nuisance functions](#def-nuisance-functions) (defined later, in Section 18.3),
+but valid confidence intervals need **[doubly robust](13-standardization-parametric-g-formula.qmd#def-doubly-robust)** [estimators](01-introduction.qmd#def-estimator-ch1) combined with [**sample splitting**](#def-sample-splitting) and [**cross-fitting**](#def-cross-fitting) (both defined later, in Section 18.4).
 :::
 
 ## 18.1 The Different Goals of Variable Selection (pp. 241-242)
@@ -33,17 +39,37 @@ but valid confidence intervals need **doubly robust** estimators combined with *
 
 ### Prediction Does Not Need Confounding Adjustment
 
-- **Causal analysis**: if confounders $L$ may explain part of the $A$-$Y$ association, adjustment is required before the association can be read as an effect.
-- **Predictive analysis**: no adjustment for confounding is needed, because there is no treatment whose effect could be confounded.
-  To predict weight gain we simply include whatever predicts it (e.g., smoking cessation, baseline weight, income).
+::: {#rem-prediction-versus-causation}
+## Two Goals, Two Roles for Covariates
+
+- **Causal analysis**: if [confounders](07-confounding.qmd#def-confounder-ch7) $L$ may explain part of the $A$-$Y$ [association](01-introduction.qmd#def-association),
+  we must adjust for them before reading the association as an effect.
+- **Predictive analysis**: there is no treatment
+  whose effect could be confounded,
+  so there is nothing to adjust for.
+  All covariates have the same status,
+  and we include whichever ones predict the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) [@hernan2020causal, pp. 241-242].
+:::
+
+::: {#exm-predicting-weight-gain}
+## Predicting Weight Gain
+
+To predict weight gain in NHEFS, we would include any variable that helps:
+smoking cessation, baseline weight, income, and so on.
+To [estimate](10-random-variability.qmd#def-estimate) the *effect* of smoking cessation,
+we would choose covariates to block the [backdoor paths](07-confounding.qmd#def-backdoor-path-ch7) between cessation and weight gain.
+:::
 
 ::: {.notes}
-Confounding is a causal concept;
-it does not apply when the estimand is an association [@hernan2020causal, p. 241].
-The distinction between predictive and causal models was discussed in Section 15.5.
+[Confounding](07-confounding.qmd#def-confounding) is a causal concept.
+It has no meaning when we only want to describe an [association](01-introduction.qmd#def-association) [@hernan2020causal, p. 241].
+The distinction between predictive and causal [models](11-why-model.qmd#def-model) was discussed in Section 15.5.
+:::
 
-Even an outcome model that includes all confounders of the effect of $A$ on $Y$ does not give the coefficients of those confounders a causal interpretation,
-because nothing adjusts for the confounders of the confounders [@hernan2020causal, p. 241].
+::: {.callout-warning title="Do Not Read Confounder Coefficients as Effects"}
+Suppose an [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) [model](11-why-model.qmd#def-model) includes every [confounder](07-confounding.qmd#def-confounder-ch7) of the effect of $A$ on $Y$.
+The coefficients of those confounders still have no causal interpretation,
+because the model does not adjust for what confounds the effect of each of them on $Y$ [@hernan2020causal, p. 241].
 :::
 
 ---
@@ -51,70 +77,218 @@ because nothing adjusts for the confounders of the confounders [@hernan2020causa
 ::: {#exm-heart-failure}
 ## Prediction Is Not Intervention
 
-Investigators use outcome regression to identify patients at high risk of heart failure, a classification (prediction) task.
-A prior hospitalization may be a useful predictor, yet nobody would propose to stop admitting people to hospitals to prevent heart failure.
-Identifying patients with bad prognosis is different from identifying the best action to prevent or treat a disease [@hernan2020causal, pp. 241-242].
+A regression [model](11-why-model.qmd#def-model) may flag who is likely to develop heart failure.
+A past hospital admission can be a strong flag,
+but as a marker of illness and not a cause of it,
+so refusing admissions would not lower anyone's [risk](17-causal-survival-analysis.qmd#def-survival-risk-hazard).
+Finding the patients who will do badly is one question.
+Finding what to do for them is another [@hernan2020causal, pp. 241-242].
 :::
-
-In a predictive model all covariates have the same status: there is no treatment $A$ and no adjustment set $L$.
 
 ---
 
 ### Choosing Predictors: Tuning Parameters and Black Boxes
 
-- Most prediction algorithms have **tuning parameters** chosen to optimize predictive accuracy,
-  e.g., the regularization parameter of the lasso or ridge regression (degree of shrinkage), or the depth and width of a neural network.
-- They are usually chosen by **cross-validation** (Fine Point 18.2), which is also used to choose between algorithms, since no single algorithm predicts best in all data sets.
-- **Black-box** algorithms (e.g., deep neural nets): one view is that anything that improves prediction is fair game;
-  another is that interpretability matters [@hernan2020causal, p. 242].
+::: {#def-tuning-parameter}
+## Tuning Parameter
 
-::: {.notes}
-Arguments for interpretable algorithms [@hernan2020causal, p. 242]:
+A **tuning parameter** of a prediction algorithm is a quantity that is not estimated by the fit itself
+but is chosen beforehand, or by comparing fits, to make predictions as accurate as possible.
+:::
 
-- Physicians may not feel comfortable acting on predictions they cannot explain to themselves and to the patient, especially for unusual combinations of symptoms.
-- Black-box algorithms may perform poorly in new settings because they may rely on local, often noncausal, features of the training setting.
-- They can bake in predictive but socially discriminatory practices that were in place when the training data were collected.
+::: {#exm-tuning-parameters}
+## Tuning Parameters of Three Algorithms
+
+- [Lasso](#def-lasso) and [ridge regression](#def-ridge-regression), defined later in this section:
+  the size of the penalty, which sets the degree of [shrinkage](#def-shrinkage).
+- Neural networks: the depth and width of the network [@hernan2020causal, p. 242].
+:::
+
+[Tuning parameters](#def-tuning-parameter) are usually chosen by [**cross-validation**](#def-cross-validation), defined later in this section.
+So is the algorithm itself, because no single algorithm predicts best in all data sets.
+
+::: {#def-black-box-algorithm}
+## Black-Box Algorithm
+
+A prediction algorithm is a **black box**
+if we cannot readily explain how it uses the covariates to arrive at its predictions.
+:::
+
+::: {#exm-black-box-algorithm}
+## Deep Neural Networks
+
+A deep neural network combines the covariates through thousands of weights or more,
+so we cannot say in plain terms why it predicts a high [risk](17-causal-survival-analysis.qmd#def-survival-risk-hazard) for one patient and a low one for another.
+:::
+
+One view is that anything that improves prediction may be used.
+Another is that interpretability matters [@hernan2020causal, p. 242].
+
+---
+
+::: {.callout-warning title="Three Risks of Black-Box Predictions"}
+
+- Physicians may hesitate to act on predictions they cannot explain to themselves or to the patient,
+  especially for unusual combinations of symptoms.
+- Predictions may be poor in a new setting,
+  because what helped to predict in the training setting may be a local pattern with no causal basis.
+- They can perpetuate discriminatory practices that were in place
+  when the training data were collected [@hernan2020causal, p. 242].
+:::
+
+::: {.callout-important title="Automatic Selection Can Introduce Bias"}
+A causal analysis requires a thoughtful selection of [confounders](07-confounding.qmd#def-confounder-ch7).
+A procedure that works well for prediction may select adjustment variables that bias the effect [estimate](10-random-variability.qmd#def-estimate) [@hernan2020causal, p. 242].
+Section 18.2 shows which ones.
 :::
 
 ---
 
-### Causal Analysis Needs Thoughtful Selection
+### Selecting Variables for Prediction
 
-A causal analysis requires a thoughtful selection of confounders.
-Automatic variable selection may work for prediction but not, in general, for causal inference:
-it may select adjustment variables that **introduce bias** [@hernan2020causal, p. 242].
+::: {#def-subset-selection}
+## Subset Selection
+
+**Subset selection** fits the regression [model](11-why-model.qmd#def-model) with only some of the candidate predictors,
+chosen by a criterion specified in advance,
+such as Akaike's information criterion.
+:::
+
+::: {#exm-subset-selection-methods}
+## Four Ways to Pick a Subset
+
+- **Best subset**: fit every [model](11-why-model.qmd#def-model) with a given number of variables and keep the best one.
+- **Forward selection**: start with no variables, and at each step add the one that improves the fit most.
+- **Backward elimination**: start with all variables, and at each step drop the one
+  whose loss matters least.
+- **Stepwise selection**: combine forward and backward steps.
+
+The last three stop when no step improves the criterion [@hernan2020causal, p. 243].
+:::
+
+---
+
+::: {#def-shrinkage}
+## Shrinkage
+
+**Shrinkage** adds to the estimation method a penalty that pulls the parameter [estimates](10-random-variability.qmd#def-estimate) (other than the intercept term) toward zero.
+:::
+
+::: {#def-ridge-regression}
+## Ridge Regression
+
+**Ridge regression** is shrinkage with a penalty proportional to the sum of the squares of the $p$ [parameters](11-why-model.qmd#def-parametric-conditional-mean-model), $\sumjp \th_j^2$.
+:::
+
+::: {#def-lasso}
+## Lasso
+
+The **lasso** ("least absolute shrinkage and selection operator") is shrinkage with a penalty proportional to the sum of the absolute values of the $p$ [parameters](11-why-model.qmd#def-parametric-conditional-mean-model), $\sumjp \abs{\th_j}$.
+:::
+
+::: {#exm-shrinkage-one-predictor}
+## Shrinkage with One Predictor
+
+Let the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) and a single predictor be centered, with $\sumin X_i^2 = 1$,
+and let $\hth = \sumin X_i Y_i$ be the least squares slope.
+Take $\hth = 0.3$ and a penalty multiplier $\lambda = 1$.
+
+- Ridge minimizes $\sumin (Y_i - \th X_i)^2 + \lambda \th^2$,
+  which gives $\hth / (1 + \lambda) = 0.15$.
+- The [lasso](#def-lasso) minimizes $\sumin (Y_i - \th X_i)^2 + \lambda \abs{\th}$,
+  which gives 0 because $\abs{\hth} \le \lambda / 2$.
+
+Ridge halves the slope.
+The lasso drops the predictor.
+:::
 
 ---
 
 ::: {.callout-note title="Fine Point 18.1: Variable Selection Procedures for Regression Models"}
-For prediction with very many candidate predictors (perhaps more than individuals) [@hernan2020causal, p. 243]:
+With very many candidate predictors,
+perhaps more than individuals, a [model](11-why-model.qmd#def-model) with all of them may be impossible to fit or give very unstable predictions.
+Two families of solutions [@hernan2020causal, p. 243]:
 
-- **Best subset selection**: fit every model with a given number of variables and pick the best by a pre-specified criterion (e.g., Akaike's information criterion).
-  Computationally infeasible for many variables, and in a finite data set not guaranteed to give the smallest prediction error.
-- **Forward selection**, **backward elimination**, and **stepwise selection** (a combination): efficient, but do not explore all subsets.
-- **Shrinkage**: add a penalty that pulls parameter estimates (other than the intercept) toward zero, lowering variance and stabilizing predictions.
-  **Ridge regression** shrinks;
-  the **lasso** ("least absolute shrinkage and selection operator") can set some parameters exactly to zero, so it also selects variables.
+- [**Subset selection**](#def-subset-selection).
+  Trying all subsets is infeasible with many variables,
+  and in a finite data set it may still miss the model with the smallest prediction error.
+  Forward, backward, and stepwise selection are fast but do not examine every subset.
+- [**Shrinkage**](#def-shrinkage).
+  Pulling the [estimates](10-random-variability.qmd#def-estimate) toward zero lowers their variance and stabilizes the predictions.
+  The lasso can set some [parameters](11-why-model.qmd#def-parametric-conditional-mean-model) exactly to zero,
+  so it also selects variables.
+  Ridge regression does not.
 :::
 
 ---
 
-::: {.callout-note title="Fine Point 18.2: Overfitting and Cross-Validation"}
-**Overfitting**: a model selected to fit the data as well as possible also fits random variation, so it predicts well for the individuals used to fit it and poorly for new ones.
-The same holds for random forests, neural networks, and other machine learning algorithms.
+### Overfitting and Cross-Validation
 
-- **Training/validation split**: with sample size $n$, fit on $n - v$ individuals and evaluate predictions on the other $v$;
-  with the lasso, the validation performance can guide the degree of shrinkage.
-- **Cross-validation**: repeat the split many times and average the predictive accuracy over the validation samples, so the algorithm effectively uses more individuals.
-- **Leave-$v$-out** examines all partitions with a validation set of size $v$;
-  this can be infeasible, so one can take $v = 1$ or evaluate only some partitions.
-- **$k$-fold**: split into $k$ equal subsamples, use each as the validation sample with the other $k - 1$ as training;
-  $k = 10$ is common [@hernan2020causal, p. 244].
+::: {#def-overfitting}
+## Overfitting
+
+A prediction algorithm **overfits**
+when it captures random variation in the data used to fit it,
+so that it predicts well for those individuals and poorly for new ones.
+:::
+
+::: {#exm-overfitting}
+## A Model That Memorizes
+
+With $n$ individuals and $n$ predictors (counting the intercept term),
+none of them a linear combination of the others, least squares fits every observed [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) exactly.
+The error in the data is 0, even if none of the predictors has anything to do with the outcome.
+:::
+
+::: {#def-validation-sample}
+## Validation Sample
+
+A **validation sample** is a part of the data kept out of the fit and used only to evaluate how accurate the predictions are.
+:::
+
+::: {#def-training-sample}
+## Training Sample
+
+A **training sample** is the part of the data used for the fit.
+:::
+
+---
+
+::: {#def-cross-validation}
+## Cross-Validation
+
+**Cross-validation** splits the sample into training and validation parts repeatedly, in different ways,
+and averages the predictive accuracy over the validation samples.
+:::
+
+::: {#exm-ten-fold}
+## Ten-Fold Cross-Validation
+
+Divide 1000 individuals at random into 10 groups of 100.
+Fit the algorithm on 900 individuals, evaluate it on the 100 left out,
+and repeat so that each group is left out once.
+The average of the 10 results is the estimated accuracy.
+Repeating the procedure for several values of a [tuning parameter](#def-tuning-parameter) shows which value to use.
+:::
+
+::: {.callout-note title="Fine Point 18.2: Overfitting and Cross-Validation"}
+Overfitting affects every way of selecting variables for a regression [model](11-why-model.qmd#def-model),
+and machine learning algorithms such as random forests and neural networks.
+
+- A single split fits on $n - v$ individuals and validates on the other $v$.
+  The measured accuracy then varies a lot from split to split,
+  because the fit uses only part of the sample.
+  Cross-validation reduces that variance.
+- *Leave-$v$-out* cross-validation uses every possible validation sample of size $v$.
+  When there are too many,
+  leave out one individual at a time, or use only some of the possible samples.
+- **$k$-fold** cross-validation uses $k$ equal subsamples, each as the validation sample once.
+  Ten subsamples are common [@hernan2020causal, p. 244].
 :::
 
 ::: {.notes}
-Deep neural networks with many layers can have thousands to billions of parameters and often fit the training data exactly,
-yet with massive training data (e.g., speech recognition, images) they often seem nearly immune to overfitting and still predict new individuals well.
+Deep neural networks can have thousands to billions of [parameters](11-why-model.qmd#def-parametric-conditional-mean-model) and often fit the training data exactly.
+Yet with massive training data (e.g., speech, images) they often still predict new individuals well.
 Explaining this is an active research area [@hernan2020causal, p. 244].
 :::
 
@@ -124,104 +298,421 @@ Explaining this is an active research area [@hernan2020causal, p. 244].
 
 ### An Idealized Setting
 
-Imagine unlimited computing power and a quasi-infinite number of individuals, with $A$, $Y$, and a moderate number of discrete variables $X$, some of which may be confounders.
+Imagine unlimited computing power and a quasi-infinite number of individuals,
+with $A$, $Y$, and a few discrete covariates $X$ that may include [confounders](07-confounding.qmd#def-confounder-ch7).
+No statistical or computational limit then stops us from adjusting for all of $X$.
 
-- For **prediction** (under squared-error loss), the best predictor of $Y$ is the mean of $Y$ in each joint stratum of $A$ and $X$.
-- For the **average causal effect** $\E{Y^{a=1}} - \E{Y^{a=0}}$, we could adjust for all of $X$.
-  Is there any reason to adjust for only a subset?
-  **Yes**: adjusting for some variables induces bias [@hernan2020causal, pp. 242-243].
+::: {#prp-best-predictor}
+## The Conditional Mean Is the Best Predictor Under Squared-Error Loss <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
+
+Let the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) $Y$ have a finite second moment.
+Among all functions $g$ of $(A, X)$ for which $g(A, X)$ has a finite second moment,
+the conditional mean of $Y$ given $(A, X)$ has the smallest mean squared error:
+
+$$
+\E{(Y - \condE{Y}{A, X})^2} \le \E{(Y - g(A, X))^2} \quad \text{for every such } g.
+$$ {#eq-best-predictor}
+:::
+
+::: {.proof}
+Let $m(A, X)$ denote $\condE{Y}{A, X}$,
+and let $h(A, X)$ denote $m(A, X) - g(A, X)$.
+Then
+
+$$
+\begin{aligned}
+\E{(Y - g)^2} &= \E{\paren{(Y - m) + h}^2} \\
+&= \E{(Y - m)^2} + 2\, \E{(Y - m) h} + \E{h^2} && \text{(expand)} \\
+&= \E{(Y - m)^2} + 2\, \E{h\, \condE{Y - m}{A, X}} + \E{h^2} && \text{(iterated expectations)} \\
+&= \E{(Y - m)^2} + \E{h^2}, && (\condE{Y - m}{A, X} = 0)
+\end{aligned}
+$$ {#eq-best-predictor-proof}
+
+which is smallest when $h = 0$.
+:::
+
+So for *prediction*, using all of $X$ is optimal in this setting.
+For the **[average causal effect](01-introduction.qmd#def-average-causal-effect)** $\E{Y^{a=1}} - \E{Y^{a=0}}$ it need not be:
+adjusting for some variables induces bias [@hernan2020causal, pp. 242-243].
 
 ::: {.notes}
-Collapsibility reminder: an adjusted association measure may differ from the unadjusted one even without confounding (Fine Point 4.3) [@hernan2020causal, p. 243].
+An adjusted [association measure](01-introduction.qmd#def-association-measures) may differ from the unadjusted one even without [confounding](07-confounding.qmd#def-confounding) (Fine Point 4.3) [@hernan2020causal, p. 243].
+The rest of this section uses the [average causal effect](01-introduction.qmd#def-average-causal-effect), for which the [g-formula](13-standardization-parametric-g-formula.qmd#def-parametric-g-formula) has no such problem.
 :::
 
 ---
 
 ### Post-Treatment Variables That Induce Bias
 
-- **Colliders** (Figure 18.1, same as Figure 7.7): the effect of $A$ on $Y$ is null and $\E{Y \mid A = 1} - \E{Y \mid A = 0}$ estimates it without bias.
-  The g-formula contrast adjusted for $L$,
+::: {#def-adjusted-contrast}
+## Adjusted Contrast
 
-  $$
-  \textstyle\sum_l \E{Y \mid A = 1, L = l} \Pr(L = l) - \sum_l \E{Y \mid A = 0, L = l} \Pr(L = l),
-  $$
+For dichotomous $A$ and a discrete variable $L$,
+the **$L$-adjusted contrast** is the difference that the [g-formula](13-standardization-parametric-g-formula.qmd#def-parametric-g-formula) gives
+when we adjust for $L$:
 
-  is biased, because $L$ is associated with $Y$ given $A$ and with $A$, so $\Pr(L = l) \neq \Pr(L = l \mid A)$.
-  This is **selection bias under the null**.
-  The same holds for a **descendant of a collider** (Figure 18.2).
-- **Noncolliders affected by treatment** (Figure 18.3): adjusting for $L$ biases a non-null effect,
-  but under the null $A$ no longer affects $L$ and the adjusted contrast is unbiased.
-  This is **selection bias under the alternative** (off the null; Section 6.5).
-- **Mediators** (Figure 18.4, $A \rightarrow L \rightarrow Y$ and $A \rightarrow Y$): adjusting for $L$ or its descendants blocks the part of the effect through $L$,
-  sometimes called **overadjustment for mediators** when the total effect is of interest [@hernan2020causal, pp. 243-245].
+$$
+\E{\condE{Y}{A = 1, L}} - \E{\condE{Y}{A = 0, L}}.
+$$ {#eq-adjusted-contrast}
+
+The outer means average over the distribution of $L$ in the whole population.
+:::
+
+::: {#exm-adjusted-contrast}
+## A Weighted Average of Two Differences
+
+Suppose $L$ is 1 in 40% of the population,
+and the treated and the untreated differ in mean [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) by 2 when $L = 0$ and by 5 when $L = 1$.
+The [$L$-adjusted contrast](#def-adjusted-contrast) is $2 \times 0.6 + 5 \times 0.4 = 3.2$.
+:::
+
+The examples in which treatment affects $L$ (book Figures 18.1-18.4) have [no confounding](07-confounding.qmd#def-confounding),
+so the *unadjusted* contrast $\condE{Y}{A = 1} - \condE{Y}{A = 0}$ equals the [average causal effect](01-introduction.qmd#def-average-causal-effect),
+and any difference between it and the [adjusted contrast](#def-adjusted-contrast) is bias.
+
+::: {#prp-adjusted-contrast-difference}
+## Adjusting for a Variable Unrelated to Treatment, or to the Outcome Given Treatment, Has No Effect on the Contrast <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
+
+Let the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) $Y$ have a finite mean, and let $L$ be discrete.
+Suppose [positivity](02-randomized-experiments.qmd#def-positivity-ch2) holds: $\Pr[A = 1 \given L = l] \in (0, 1)$ for every value $l$ that occurs in the population.
+Suppose that $L$ is [independent](01-introduction.qmd#def-independence) of $A$,
+or that the mean of $Y$ given $A$ and $L$ does not depend on $L$.
+Then the [$L$-adjusted contrast](#def-adjusted-contrast) equals the unadjusted contrast:
+
+$$
+\E{\condE{Y}{A = 1, L}} - \E{\condE{Y}{A = 0, L}} = \condE{Y}{A = 1} - \condE{Y}{A = 0}.
+$$ {#eq-adjusted-contrast-difference}
+:::
+
+::: {.proof}
+By iterated expectations, the unadjusted mean for each $a$ is
+
+$$
+\condE{Y}{A = a} = \condE{\condE{Y}{A = a, L}}{A = a}.
+$$ {#eq-adjusted-contrast-difference-proof}
+
+First suppose $L \ind A$.
+Then $L$ has the same distribution given $A = a$ as in the whole population,
+so the right-hand side equals the adjusted mean $\E{\condE{Y}{A = a, L}}$.
+
+Now suppose $\condE{Y}{A, L} = \condE{Y}{A}$.
+Then the adjusted mean is
+
+$$
+\E{\condE{Y}{A = a, L}} = \E{\condE{Y}{A = a}} = \condE{Y}{A = a}.
+$$ {#eq-adjusted-contrast-difference-proof-2}
+:::
+
+So bias from adjusting requires both that $L$ be [associated](01-introduction.qmd#def-association) with $A$ and that $L$ be associated with the mean of $Y$ given $A$.
+
+---
+
+::: {#exm-adjusting-for-collider}
+## Adjusting for a Collider
+
+In the book's Figure 18.1 (same as Figure 7.7),
+treatment has no effect on the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome),
+and $L$ is a common effect of $A$ and of an unmeasured cause of $Y$.
+$L$ is [associated](01-introduction.qmd#def-association) with $A$, and with $Y$ given $A$,
+so the $L$-adjusted contrast is generally not 0 although the effect is 0:
+[selection bias under the null](08-selection-bias.qmd#def-selection-bias-under-null).
+Adjusting for a [descendant](06-graphical-representation.qmd#def-dag-relatives) of the [collider](06-graphical-representation.qmd#def-collider) (Figure 18.2) does the same [@hernan2020causal, pp. 243-244].
+:::
+
+::: {#exm-collider-numbers}
+## A Collider with Numbers
+
+Let $A$ and $U$ be [independent](01-introduction.qmd#def-independence) coin flips.
+Let the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) $Y$ equal $U$,
+and let $L$ indicate that at least one of $A$ and $U$ is 1.
+Treatment has no effect on $Y$, and the unadjusted contrast is correctly 0:
+
+$$
+\condE{Y}{A = 1} - \condE{Y}{A = 0} = 0.5 - 0.5 = 0.
+$$ {#eq-collider-numbers-unadjusted}
+
+Among individuals with $L = 1$:
+
+- if $A = 1$, $L$ says nothing about $U$, so $\condE{Y}{A = 1, L = 1} = 0.5$;
+- if $A = 0$, then $U$ must be 1, so $\condE{Y}{A = 0, L = 1} = 1$.
+
+So in this [stratum](04-effect-modification.qmd#def-stratified-analysis) the difference between the treated and the untreated is $0.5 - 1 = -0.5$,
+purely because we conditioned on $L$.
+(The stratum $L = 0$ has no treated individuals.)
+:::
+
+[Chapter 8](08-selection-bias.qmd#def-selection-bias) shows more structures with [colliders](06-graphical-representation.qmd#def-collider) and their [descendants](06-graphical-representation.qmd#def-dag-relatives).
+
+---
+
+::: {#def-selection-bias-under-alternative}
+## Selection Bias Under the Alternative
+
+**Selection bias under the alternative**, or off the null,
+is [selection bias](08-selection-bias.qmd#def-selection-bias) that arises when treatment has an effect on the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome)
+and would be absent if treatment had no effect [@hernan2020causal, p. 244].
+:::
+
+::: {#exm-adjusting-for-affected-noncollider}
+## Adjusting for a Noncollider Affected by Treatment
+
+In the book's Figure 18.3, $A \rightarrow Y \rightarrow L$:
+$L$ is affected by $A$ and is not a [collider](06-graphical-representation.qmd#def-collider), and there is [no confounding](07-confounding.qmd#def-confounding).
+If $A$ affects $Y$, the $L$-adjusted contrast generally differs from the effect.
+If $A$ had no effect on $Y$, $A$ would no longer affect $L$ either,
+and the [adjusted contrast](#def-adjusted-contrast) would correctly be 0.
+So this bias is [selection bias under the alternative](#def-selection-bias-under-alternative) only [@hernan2020causal, p. 244].
+:::
 
 ::: {.notes}
-In Figure 18.4, the $L$-adjusted $A$-$Y$ association is a biased estimator of the total effect of $A$ on $Y$
-but an unbiased estimator of the direct effect not mediated through $L$ [@hernan2020causal, p. 245].
-Chapter 8 has more structures with colliders and their descendants.
+Section 6.5 introduced [bias under the null](06-graphical-representation.qmd#def-bias-under-null) and under the alternative.
+:::
+
+---
+
+::: {#def-mediator}
+## Mediator
+
+A **mediator** of the effect of $A$ on $Y$ is a variable that $A$ affects and that affects $Y$ [@hernan2020causal, p. 245].
+:::
+
+::: {#def-overadjustment-mediators}
+## Overadjustment for Mediators
+
+**Overadjustment for mediators** is the bias that arises
+when we want the [average causal effect](01-introduction.qmd#def-average-causal-effect) of $A$ on $Y$
+but adjust for a [mediator](#def-mediator) or for a [descendant](06-graphical-representation.qmd#def-dag-relatives) of one [@hernan2020causal, p. 245].
+:::
+
+::: {#exm-adjusting-for-mediator}
+## Adjusting for a Mediator
+
+In the book's Figure 18.4,
+$A \rightarrow L \rightarrow Y$ and $A \rightarrow Y$, with no other arrows.
+Adjusting for $L$ blocks the part of the effect that goes through $L$.
+The adjusted [association](01-introduction.qmd#def-association) is [biased](10-random-variability.qmd#def-unbiased-estimator) for the total effect,
+but it is unbiased for the direct effect of $A$ on $Y$ not mediated through $L$ [@hernan2020causal, p. 245].
+
+E.g., let $L = A$ with probability 0.9 and $1 - A$ otherwise, and $\condE{Y}{A, L} = 2A + 5L$.
+The total effect is $2 + 5\,(0.9 - 0.1) = 6$,
+but the $L$-adjusted contrast is 2.
 :::
 
 ---
 
 ### "Never Adjust for Post-Treatment Variables" Is Not the Rule
 
-All the variables above are affected by treatment, but avoiding every variable measured after $A$ can exclude useful adjustment variables (Fine Point 7.4).
+All the variables above are affected by treatment.
+But avoiding every variable measured after $A$ can exclude useful adjustment variables (Fine Point 7.4).
 
-- In Figure 18.5, $L$ occurs after $A$ but can block a backdoor path: the $L$-adjusted association is unbiased and the unadjusted one is biased.
-- Causal graphs do not care about temporal order: when $A$ does not affect $L$, the correct analysis is the same whether $L$ comes before or after $A$.
-- But the data cannot tell whether $A$ affects $L$: with temporal order $A, L, Y$, any joint distribution of $(A, L, Y)$ with no independencies is compatible with several causal graphs [@hernan2020causal, p. 245].
+::: {#exm-post-treatment-confounder}
+## A Post-Treatment Variable Worth Adjusting For
 
-So **whether to adjust for $L$ cannot be decided by any automated procedure based only on statistical associations**;
-for example, data alone cannot distinguish a collider from a confounder.
-The book cites Hernán et al. (2002) as an example of applying expert knowledge to adjustment.
+In the book's Figure 18.5, $L$ occurs after $A$ but is not affected by it,
+and it lies on a [backdoor path](07-confounding.qmd#def-backdoor-path-ch7) between $A$ and $Y$ that adjusting for it blocks.
+So the $L$-adjusted [association](01-introduction.qmd#def-association) is unbiased for the effect of $A$,
+and the unadjusted one is [biased](10-random-variability.qmd#def-unbiased-estimator) [@hernan2020causal, p. 245].
+:::
+
+::: {#rem-graphs-ignore-time}
+## Whether Treatment Affects the Variable Matters, Not When It Is Measured
+
+If $A$ does not affect $L$,
+whether to adjust for $L$ does not depend on which of them came first:
+a causal graph shows causes, not dates [@hernan2020causal, p. 245].
+:::
+
+---
+
+::: {.callout-important title="Data Alone Cannot Decide Whether to Adjust"}
+No analysis of the data alone can tell whether $A$ affects $L$.
+Suppose $A$ comes first, then $L$, then $Y$,
+and no two of them are [independent](01-introduction.qmd#def-independence), even given the third.
+Then several causal graphs could have produced the data.
+For the same reason,
+data alone cannot distinguish a [collider](06-graphical-representation.qmd#def-collider) from a [confounder](07-confounding.qmd#def-confounder-ch7).
+
+So an automated procedure based only on statistical [associations](01-introduction.qmd#def-association) cannot determine whether to adjust for $L$:
+we need subject-matter knowledge about the causal structure [@hernan2020causal, p. 245].
+:::
+
+::: {#exm-same-data-two-graphs}
+## Same Data, Opposite Advice
+
+Suppose that any two of $A$, $L$, and $Y$ are [associated](01-introduction.qmd#def-association), both marginally and given the third.
+
+- If $L$ is a [common cause](07-confounding.qmd#def-confounding) of $A$ and $Y$, we must adjust for it.
+- If $L$ is a [mediator](#def-mediator) and we want the total effect, we must not.
+
+Both graphs, each also with $A \rightarrow Y$, can produce exactly the same joint distribution.
+:::
+
+::: {.notes}
+@hernan2002causal give an example of applying expert knowledge to adjustment [@hernan2020causal, p. 245].
+:::
 
 ---
 
 ### Pre-Treatment Variables That Induce Bias: M-Bias
 
-Even with temporal order $L, A, Y$ and a sample so large that only bias matters, adjusting for **all** pre-treatment covariates does not minimize bias, for two reasons [@hernan2020causal, p. 245].
+Now let the temporal order be $L, A, Y$,
+and the sample so large that only bias matters.
+Adjusting for **all** pre-treatment covariates still need not minimize bias, for two reasons [@hernan2020causal, p. 245].
 
-**Reason 1: colliders.**
-In Figure 18.6 (same as Figure 7.4), $L$ shares a cause $U_2$ with $A$ and a cause $U_1$ with $Y$,
-so $L$ is a collider on $A \leftarrow U_2 \rightarrow L \leftarrow U_1 \rightarrow Y$.
-Adjusting for $L$ opens that path: **M-bias**.
+::: {#exm-m-bias-pretreatment}
+## Reason 1: A Pre-Treatment Collider
 
-::: {.notes}
-The data cannot distinguish confounders from colliders, so external information must decide.
-If there were also an arrow $L \rightarrow A$ in Figure 18.6, $L$ would be both a confounder and a collider,
-and the average causal effect would not be identified whether or not we adjust for $L$ [@hernan2020causal, p. 245].
+In the book's Figure 18.6 (same as Figure 7.4),
+$L$ shares a cause $U_2$ with $A$ and a cause $U_1$ with $Y$,
+so $L$ is a [collider](06-graphical-representation.qmd#def-collider) on $A \leftarrow U_2 \rightarrow L \leftarrow U_1 \rightarrow Y$.
+Adjusting for $L$ opens that [path](06-graphical-representation.qmd#def-path) and causes [M-bias](08-selection-bias.qmd#def-m-bias) [@hernan2020causal, p. 245].
+:::
+
+::: {.callout-warning title="A Variable Can Be Both a Confounder and a Collider"}
+Add an arrow $L \rightarrow A$ to Figure 18.6.
+Without adjusting for $L$,
+the [path](06-graphical-representation.qmd#def-path) $A \leftarrow L \leftarrow U_1 \rightarrow Y$ is open.
+Adjusting for $L$ blocks that path but opens the M path.
+The [average causal effect](01-introduction.qmd#def-average-causal-effect) is then not [identified](01-introduction.qmd#def-identified-ch1) either way [@hernan2020causal, p. 245].
 :::
 
 ---
 
 ### Pre-Treatment Variables That Amplify Bias: Z-Bias
 
-**Reason 2: bias amplification.**
-In Figure 18.7 (same as Figure 16.1), $Z \rightarrow A \rightarrow Y$ and an unmeasured $U$ confounds $A$ and $Y$.
-$Z$ is an instrument, not on any backdoor path, so adjusting for $Z$ cannot remove the confounding by $U$.
-But it **can amplify** it: the $Z$-adjusted $A$-$Y$ association may be further from the effect than the unadjusted one.
-This is called **Z-bias** [@hernan2020causal, p. 246].
+::: {#def-z-bias}
+## Bias Amplification by an Instrument
+
+**Z-bias** is the increase in [confounding](07-confounding.qmd#def-confounding) bias caused by adjusting for an [instrument](16-instrumental-variable-estimation.qmd#def-instrumental-conditions) $Z$
+[@hernan2020causal, p. 246].
+:::
+
+::: {#exm-z-bias-diagram}
+## Reason 2: Adjusting for an Instrument
+
+In the book's Figure 18.7 (same as Figure 16.1),
+$Z \rightarrow A \rightarrow Y$,
+and an unmeasured $U$ confounds $A$ and $Y$.
+$Z$ is on no [backdoor path](07-confounding.qmd#def-backdoor-path-ch7),
+so adjusting for $Z$ cannot remove the [confounding](07-confounding.qmd#def-confounding) by $U$.
+But it can push the $A$-$Y$ [association](01-introduction.qmd#def-association) further from the effect [@hernan2020causal, p. 246].
+:::
+
+---
+
+::: {#prp-z-bias-linear}
+## Amplification Is Guaranteed in a Linear Model <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
+
+Let $Z$, $U$, $\Noise_A$, and $\Noise_Y$ be mutually [independent](01-introduction.qmd#def-independence),
+with mean 0 and finite variances,
+and let $A$ and $Y$ be generated by the linear structural equations
+
+$$
+\begin{aligned}
+A &= \alpha Z + \gamma U + \Noise_A \\
+Y &= \beta A + \delta U + \Noise_Y
+\end{aligned}
+$$ {#eq-z-bias-linear}
+
+so that $\beta$ is the [average causal effect](01-introduction.qmd#def-average-causal-effect) on $Y$ of a one-unit increase in $A$.
+Suppose that the coefficients $\alpha$, $\gamma$, and $\delta$ are nonzero,
+and that $Z$, $U$, and $\Noise_A$ have positive variances.
+Then the coefficient of $A$ differs from the effect $\beta$
+
+- in the linear regression of $Y$ on $A$, by $\dfrac{\gamma \delta \Var{U}}{\alpha^2 \Var{Z} + \gamma^2 \Var{U} + \Var{\Noise_A}}$;
+
+- in the linear regression of $Y$ on $A$ and $Z$, by $\dfrac{\gamma \delta \Var{U}}{\gamma^2 \Var{U} + \Var{\Noise_A}}$.
+
+The second is larger in absolute value.
+:::
+
+::: {.proof}
+**Without $Z$.**
+The coefficient is $\Cov{A, Y} / \Var{A}$, and its numerator is
+
+$$
+\begin{aligned}
+\Cov{A, Y} &= \beta \Var{A} + \delta\, \Cov{A, U} && \text{(substitute for } Y\text{; } \Noise_Y \ind A) \\
+&= \beta \Var{A} + \gamma \delta \Var{U}. && \text{(independence of } Z, U, \Noise_A)
+\end{aligned}
+$$ {#eq-z-bias-linear-proof}
+
+Dividing by $\Var{A} = \alpha^2 \Var{Z} + \gamma^2 \Var{U} + \Var{\Noise_A}$ gives $\beta$ plus the first expression.
+
+**With $Z$.**
+The coefficient of $A$ is $\Cov{R, Y} / \Var{R}$,
+where $R$ is the [residual](11-why-model.qmd#def-ols) from the linear regression of $A$ on $Z$.
+Since $Z \ind (U, \Noise_A)$, that residual is $R = \gamma U + \Noise_A$.
+Then
+
+$$
+\begin{aligned}
+\Cov{R, Y} &= \beta\, \Cov{R, A} + \delta\, \Cov{R, U} && \text{(substitute for } Y) \\
+&= \beta \Var{R} + \gamma \delta \Var{U}, && (A = \alpha Z + R \text{, } Z \ind R)
+\end{aligned}
+$$ {#eq-z-bias-linear-proof-2}
+
+and dividing by $\Var{R} = \gamma^2 \Var{U} + \Var{\Noise_A}$ gives $\beta$ plus the second expression.
+
+The numerators are equal and nonzero,
+and the second denominator is smaller by $\alpha^2 \Var{Z} > 0$.
+:::
+
+---
+
+::: {#exm-z-bias-numbers}
+## Adjusting for an Instrument Can Triple the Bias
+
+In @prp-z-bias-linear, let $\alpha = 2$ and $\gamma = \delta = 1$.
+Let all variances be 1.
+The bias is $1/(4 + 1 + 1) \approx 0.17$ without $Z$ and $1/(1 + 1) = 0.5$ with $Z$:
+three times as large.
+
+Intuition: $Z$ explains part of the variation in $A$ that has nothing to do with $U$.
+Holding $Z$ fixed removes that harmless variation,
+so a larger share of what remains is due to $U$.
+:::
+
+::: {.callout-warning title="Usually We Cannot Know Whether Adjustment Amplifies Bias"}
+@prp-z-bias-linear guarantees amplification for linear structural equations
+[@wooldridge2010econometric;
+@pearl2011understanding].
+Amplification can also occur in more realistic settings [@ding2017instrumental],
+but in general adjusting for $Z$ could also reduce the bias due to $U$ [@hernan2020causal, p. 246].
+:::
 
 ::: {.notes}
-Amplification is guaranteed when all equations of the structural equation model for the diagram are linear (Wooldridge 2010, Pearl 2011),
-and may also occur in more realistic settings (Ding et al. 2017).
-It is not guaranteed in general: adjusting for $Z$ could also reduce the bias, and usually we cannot know which [@hernan2020causal, p. 246].
+@prp-z-bias-linear and its proof are ours:
+the book states the guarantee for [linear models](11-why-model.qmd#def-linear-model) without a proof.
 :::
 
 ---
 
 ### Summary of Section 18.2
 
-Even with no computational constraints and a quasi-infinite sample, adjusting for all available variables is not advisable.
-Ideally the adjustment set excludes every variable that may **introduce** (colliders, their descendants, mediators, other variables affected by treatment) or **amplify** (instruments) bias.
-Because these variables cannot be identified by purely statistical algorithms, **expert knowledge must guide variable selection** [@hernan2020causal, p. 246].
+| Variable | What adjusting for it does | Example |
+|---|---|---|
+| [Collider](06-graphical-representation.qmd#def-collider), or its [descendant](06-graphical-representation.qmd#def-dag-relatives) | bias even under the null | @exm-adjusting-for-collider, @exm-m-bias-pretreatment |
+| Noncollider affected by $A$ through $Y$ | bias under the alternative | @exm-adjusting-for-affected-noncollider |
+| [Mediator](#def-mediator), or its descendant | blocks part of the total effect | @exm-adjusting-for-mediator |
+| [Instrument](16-instrumental-variable-estimation.qmd#def-instrumental-conditions) | may amplify [confounding](07-confounding.qmd#def-confounding) bias | @exm-z-bias-diagram |
+
+: What adjusting for each kind of variable does to an [estimate](10-random-variability.qmd#def-estimate) of the [average causal effect](01-introduction.qmd#def-average-causal-effect) of $A$ on $Y$ {#tbl-adjustment-bias}
+
+So we should not adjust for every available variable, however large the sample and however fast the computer.
+No purely statistical algorithm can identify these variables,
+so **expert knowledge must guide variable selection** [@hernan2020causal, p. 246].
 
 ---
 
 ### Supplement: Encoding Expert Knowledge with `dagitty`
 
-Once subject-matter knowledge is written down as a causal diagram, software can list adjustment sets that satisfy the backdoor criterion.
-For the M-bias diagram of Figure 18.6:
+::: {#exm-dagitty-m-bias}
+## Adjustment Sets for the M-Bias Diagram
+
+Once subject-matter knowledge is written down as a causal diagram,
+software can list adjustment sets that satisfy the [backdoor criterion](07-confounding.qmd#def-backdoor-criterion-ch7).
+For the diagram of Figure 18.6:
 
 ```r
 library(dagitty)
@@ -235,9 +726,13 @@ m_bias <- dagitty("dag {
 adjustmentSets(m_bias, exposure = "A", outcome = "Y")
 ```
 
+The only minimal adjustment set is the empty set:
+no adjustment is needed, and adjusting for $L$ alone would open the M [path](06-graphical-representation.qmd#def-path).
+:::
+
 ::: {.notes}
-Here the only minimal adjustment set is the empty set: no adjustment is needed, and adjusting for $L$ alone would open the M path.
-The output is only as good as the diagram, which is exactly the subject-matter knowledge Section 18.2 says cannot come from the data.
+What `dagitty` returns is only as good as the diagram,
+which is exactly the subject-matter knowledge that Section 18.2 says cannot come from the data.
 This supplement is not in the book.
 :::
 
@@ -245,51 +740,99 @@ This supplement is not in the book.
 
 ---
 
-From here on, assume $X$ includes all confounders $L$ and no variable that would induce or amplify bias, and that positivity holds.
-The problem is now **estimation** when $X$ is very high-dimensional or has many continuous variables.
-Since good estimates of $\E{Y^{a=1}}$ and $\E{Y^{a=0}}$ give a good estimate of their difference, focus on $\E{Y^{a=1}}$.
+From here on, assume that $X$ includes all [confounders](07-confounding.qmd#def-confounder-ch7) $L$ and no variable that would induce or amplify bias,
+and that [positivity](02-randomized-experiments.qmd#def-positivity-ch2) holds.
+The problem is now *estimation*
+when $X$ is very high-dimensional or has many continuous variables.
+Good [estimates](10-random-variability.qmd#def-estimate) of $\E{Y^{a=1}}$ and $\E{Y^{a=0}}$ give a good estimate of their difference,
+so we focus on $\E{Y^{a=1}}$.
 
 ::: {#def-nuisance-functions}
-## The Two Nuisance Functions
+## Nuisance Function
+
+A **nuisance function** is a function of the covariates that an [estimator](01-introduction.qmd#def-estimator-ch1) of an [average causal effect](01-introduction.qmd#def-average-causal-effect) must [estimate](10-random-variability.qmd#def-estimate) along the way,
+although it is not itself the target of inference.
+:::
+
+It is the functional counterpart of a [nuisance parameter](15-outcome-regression-propensity-scores.qmd#def-nuisance-parameter).
+For $\E{Y^{a=1}}$ there are two,
+the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) regression among the treated and the [propensity score](15-outcome-regression-propensity-scores.qmd#def-propensity-score) [@hernan2020causal, pp. 246-247]:
 
 $$
-b(X) \eqdef \E{Y \mid A = 1, X}, \qquad \pi(X) \eqdef \Pr[A = 1 \mid X].
-$$
+\begin{aligned}
+b(X) &\eqdef \condE{Y}{A = 1, X} \\
+\pi(X) &\eqdef \Pr[A = 1 \given X]
+\end{aligned}
+$$ {#eq-18-3-causal-inference}
 
-The plug-in g-formula (standardization) estimates $b(X)$;
-IP weighting estimates $\pi(X)$ [@hernan2020causal, pp. 246-247].
+::: {#exm-which-method-needs-which}
+## Each Method Uses Its Own Nuisance Functions
+
+- [Standardization](02-randomized-experiments.qmd#def-standardization) (the [plug-in g-formula](21-g-methods-time-varying.qmd#def-plug-in-g-formula)) [estimates](10-random-variability.qmd#def-estimate) $b(X)$ and averages it over $X$.
+- [IP weighting](02-randomized-experiments.qmd#def-ip-weights) estimates $\pi(X)$ and weights the treated by its inverse.
+- The [augmented IP weighted estimator](13-standardization-parametric-g-formula.qmd#def-aipw) uses both.
 :::
 
 ---
 
 ### Why Traditional Parametric Models Fail Here
 
-- With high-dimensional $X$, low-dimensional parametric models for $b$ and $\pi$ are certain to be misspecified, so $\hat b$ and $\hat\pi$ are inconsistent.
-- **Richly parameterized** generalized linear models use a linear predictor $\theta^\top s(x) = \sum_j \theta_j s_j(x)$,
-  where $s(X)$ is a high-dimensional vector of transformations of $X$ (e.g., cubic splines and their cross-products),
-  e.g., $\hat b(x) = \expitf{\hth^\top s(x)}$ and $\hat\pi(x) = \expitf{\hth_\pi^\top s(x)}$.
-- Even when consistent, their finite-sample errors are much larger than those of a correct low-dimensional model,
-  and if the dimension of $s(X)$ exceeds $n$ the fit fails to converge [@hernan2020causal, p. 247].
+::: {.callout-warning title="With High-Dimensional Covariates, Small Models Are Wrong and Large Models Are Unstable"}
+
+- **Few [parameters](11-why-model.qmd#def-parametric-conditional-mean-model)**: such [models](11-why-model.qmd#def-model) for $b$ and $\pi$ are certain to be [misspecified](11-why-model.qmd#def-model),
+  so $\est{b}$ and $\est{\pi}$ are inconsistent.
+- **Many parameters**: even if $\est{b}$ and $\est{\pi}$ are consistent,
+  their finite-sample errors are much larger than those of a correct small model.
+  With more parameters than individuals,
+  the fit fails [@hernan2020causal, pp. 246-247].
+:::
+
+::: {#exm-rich-parametric-model}
+## A Richly Parameterized Logistic Model
+
+Use the linear predictor $\tp{\th} s(x) = \sumjp \th_j s_j(x)$,
+where $s(X)$ is a vector of $p$ transformations of $X$, with $p$ large,
+such as cubic splines of each variable and products of those splines across variables.
+With a logit link,
+
+$$
+\est{b}(x) = \expitf{\tp{\hth} s(x)}, \qquad \est{\pi}(x) = \expitf{\tp{\hth_\pi} s(x)}
+$$ {#eq-rich-parametric-model}
+
+[@hernan2020causal, p. 247].
+With 50 variables, 5 spline terms each,
+and all products of two terms from different variables,
+$s(X)$ has $p = 250 + \binomial{50}{2} \times 25 = 30\,875$ components.
+:::
 
 ::: {.notes}
-Remember that some variables in $X$ may not be confounders;
-we would not need to adjust for them if we knew which they were [@hernan2020causal, p. 247].
+Some variables in $X$ may not be [confounders](07-confounding.qmd#def-confounder-ch7).
+Adjusting for such variables is unnecessary,
+but we cannot tell which they are [@hernan2020causal, p. 247].
 :::
 
 ---
 
 ### Machine Learning for the Nuisance Functions
 
-Options [@hernan2020causal, p. 247]:
+::: {#exm-ml-for-nuisance}
+## Three Kinds of Algorithm for the Nuisance Functions
 
-- the parametric model with a **lasso or ridge penalty** (Fine Point 18.1);
-- a variable selection algorithm such as **stepwise selection**;
-- other machine learning algorithms: **tree-based** (e.g., random forests) or **neural networks** (deep learning), which effectively fit thousands or millions of parameters.
+- The richly parameterized [model](11-why-model.qmd#def-model) with a [lasso or ridge penalty](#def-shrinkage).
+- The same model after *stepwise selection* or another [subset selection](#def-subset-selection).
+- Other predictive algorithms:
+  *tree-based* ones (e.g., random forests) or *neural networks*,
+  which effectively fit thousands or millions of [parameters](11-why-model.qmd#def-parametric-conditional-mean-model) [@hernan2020causal, p. 247].
+:::
 
-With large samples and many covariates, machine learning usually predicts conditional expectations better than traditional parametric models.
+With large samples and many covariates,
+machine learning usually predicts conditional expectations better than traditional parametric [models](11-why-model.qmd#def-model).
 
-**But prediction is not enough**: to get valid 95% Wald confidence intervals (covering the true parameter at least 95% of the time),
-machine learning must be combined with **doubly robust** estimators using **sample splitting** and **cross-fitting** (Section 18.4).
+::: {.callout-important title="Good Prediction Is Not Enough"}
+To get [valid](10-random-variability.qmd#def-valid-ci) 95% [Wald confidence intervals](10-random-variability.qmd#def-wald-ci),
+machine learning must be combined with [doubly robust estimators](13-standardization-parametric-g-formula.qmd#def-doubly-robust) that use [sample splitting](#def-sample-splitting) and [cross-fitting](#def-cross-fitting),
+both defined later, in Section 18.4 [@hernan2020causal, p. 247].
+:::
 
 ## 18.4 Doubly Robust Machine Learning Estimators (pp. 247-250)
 
@@ -297,199 +840,409 @@ machine learning must be combined with **doubly robust** estimators using **samp
 
 ### What a Valid Wald Interval Requires
 
-For $\psi = \E{Y^{a=1}}$ [@hernan2020causal, p. 247]:
+::: {#rem-wald-interval-requirements}
+## Two Requirements
 
-- The standard error of most estimators $\hE{Y^{a=1}}$ scales as $1/\sqrt{n}$, so the **bias must be much smaller than $1/\sqrt{n}$**.
-- The estimator must also be asymptotically normal (usually easier than small bias).
+Most [estimators](01-introduction.qmd#def-estimator-ch1) $\hE{Y^{a=1}}$ have a standard error that is a constant times $1/\sqrt{n}$.
+For a Wald interval centered on the [estimate](10-random-variability.qmd#def-estimate) to be valid, we generally need
+
+1. a bias much smaller than the standard error, i.e., much smaller than $1/\sqrt{n}$; and
+2. an estimator whose distribution is close to normal when $n$ is large,
+   which is usually easier to achieve [@hernan2020causal, p. 247].
+:::
+
+::: {#exm-bias-coverage}
+## Bias Lowers Coverage
+
+Suppose the [estimator](01-introduction.qmd#def-estimator-ch1) is normal with a known standard error,
+and its bias equals one standard error.
+The 95% interval covers the truth
+when a standard normal variable falls between $-1.96 - 1 = -2.96$ and $1.96 - 1 = 0.96$,
+which has probability about 0.83, not 0.95.
+If the bias shrinks more slowly than $1/\sqrt{n}$,
+coverage gets worse as the sample grows.
+:::
 
 ::: {.notes}
-Undercoverage is worse when there is confounding in the superpopulation, because the Wald interval is then centered on a biased estimator (Chapter 10) [@hernan2020causal, p. 247].
+Undercoverage is worse when there is [confounding](07-confounding.qmd#def-confounding) in the superpopulation,
+because the Wald interval is then centered on a [biased](10-random-variability.qmd#def-unbiased-estimator) [estimator](01-introduction.qmd#def-estimator-ch1) (Chapter 10) [@hernan2020causal, p. 247].
 :::
 
 ---
 
 ### Why Double Robustness Helps
 
-- The bias of a **doubly robust** estimator depends on the **product** of the errors in $1/\hat\pi(x)$ and $\hat b(x)$,
-  so it is below $1/\sqrt{n}$ if both errors are much smaller than $n^{-1/4}$ (since $n^{-1/4} \times n^{-1/4} = n^{-1/2}$).
-  Machine learning can often achieve that when $\pi$ and $b$ are **smooth** (many derivatives) or **sparse** (depend on few, unknown components of $X$).
-  This is the **second-order bias** property (Technical Point 13.2).
-- The **IP weighted** and **plug-in g-formula** estimators can have bias as large as the error in $1/\hat\pi$ or in $\hat b$ alone,
-  and with high-dimensional $X$ those errors must exceed $1/\sqrt{n}$, so neither can generally center a valid Wald interval [@hernan2020causal, pp. 247-248].
+::: {#rem-second-order-bias}
+## Second-Order Bias
+
+- [**Doubly robust estimators**](13-standardization-parametric-g-formula.qmd#def-doubly-robust):
+  [the bias depends on the *product*](#prp-conditional-bias) of the errors in $1/\est{\pi}(x)$ and $\est{b}(x)$,
+  as proved later in this section (see also Technical Point 13.2).
+  Two errors much smaller than $n^{-1/4}$ have a product much smaller than $n^{-1/4} \times n^{-1/4} = 1/\sqrt{n}$,
+  and then a Wald interval can be valid. <!-- hybrid-ok: the rate is named in words and given once as a formula -->
+- **IP weighted and [plug-in g-formula](21-g-methods-time-varying.qmd#def-plug-in-g-formula) [estimators](01-introduction.qmd#def-estimator-ch1)**:
+  the bias can be as large as the error in $1/\est{\pi}(x)$ alone or in $\est{b}(x)$ alone.
+  With high-dimensional $X$,
+  any estimator of $\pi$ or $b$ has an error larger than $1/\sqrt{n}$,
+  so these estimators generally cannot center a valid Wald interval [@hernan2020causal, pp. 247-248].
+:::
+
+::: {#exm-product-of-errors}
+## The Product Is Much Smaller Than Its Factors
+
+With 10,000 individuals, $1/\sqrt{n}$ is 0.01, and $n^{-1/4}$ is 0.1.
+If the errors in $1/\est{\pi}$ and $\est{b}$ are each 0.03,
+below $n^{-1/4}$ but above $1/\sqrt{n}$,
+their product is 0.0009, well below $1/\sqrt{n}$.
+:::
+
+Machine learning can often get both errors well below $n^{-1/4}$
+when $\pi$ and $b$ are
+
+- *smooth*, with many derivatives, or
+- *sparse*, depending on only a few components of $X$,
+  even if we do not know which or how many [@hernan2020causal, pp. 247-248].
 
 ---
 
 ### Sample Splitting
 
-1. Randomly divide the $n$ individuals into an **estimation sample** and a **training sample**, each of size $n/2$.
-2. Apply machine learning to the training sample to estimate $\hat b(x)$ and $\hat\pi(x)$.
-3. Compute the doubly robust estimator in the estimation sample, using $\hat b$ and $\hat\pi$ from the training sample [@hernan2020causal, p. 248].
+::: {#def-sample-splitting}
+## Sample Splitting
+
+**Sample splitting** randomly divides the individuals into two parts:
+the nuisance functions are estimated in one part,
+and the [average causal effect](01-introduction.qmd#def-average-causal-effect) is estimated in the other part with those nuisance [estimates](10-random-variability.qmd#def-estimate).
+:::
+
+::: {#alg-split-sample-estimator}
+## Split-Sample AIPW Estimator
+
+1. Randomly divide the $n$ individuals into an *estimation sample* of size $q$
+   and a [**training sample**](#def-training-sample) of size $n_{tr} = n - q$,
+   with $q / n \approx 1/2$.
+2. In the training sample,
+   use machine learning to [estimate](10-random-variability.qmd#def-estimate) the [nuisance functions](#def-nuisance-functions) $b(x)$ and $\pi(x)$.
+3. In the estimation sample,
+   compute the [AIPW estimator](13-standardization-parametric-g-formula.qmd#def-aipw) of $\E{Y^{a=1}}$ with the $\est{b}$ and $\est{\pi}$ from the training sample:
+
+$$
+\est{\psi} = \frac{1}{q} \sumto{i}{q} \cb{\est{b}(X_i) + \frac{A_i}{\est{\pi}(X_i)} \sb{Y_i - \est{b}(X_i)}}
+$$ {#eq-split-sample-estimator}
+
+[@hernan2020causal, pp. 248-249].
+:::
 
 ::: {.notes}
-The training sample is also called the **nuisance sample**, since it estimates the nuisance regressions (Fine Point 15.1).
-Sample splitting and cross-fitting are not new;
-combining them with machine learning has only recently been emphasized [@hernan2020causal, p. 248].
+Another name for the training sample is the *nuisance sample* [@hernan2020causal, p. 248].
+Neither sample splitting nor cross-fitting is new.
+What is recent is the emphasis on combining them with machine learning.
 :::
 
 ---
 
-### Why Split? The Full-Sample AIPW Estimator
+::: {#rem-why-split}
+## Using the Whole Sample Twice Is Not Enough
 
-The full-sample augmented IP weighted (AIPW) estimator of $\E{Y^{a=1}}$ (Technical Point 13.2) is
+Consider the full-sample [AIPW estimator](13-standardization-parametric-g-formula.qmd#def-aipw),
 
 $$
-\frac{1}{n} \sumin \cb{\hat b(X_i) + \frac{A_i}{\hat\pi(X_i)} \sb{Y_i - \hat b(X_i)}},
-$$
+\frac{1}{n} \sumin \cb{\est{b}(X_i) + \frac{A_i}{\est{\pi}(X_i)} \sb{Y_i - \est{b}(X_i)}},
+$$ {#eq-why-split}
 
-with $\hat b$ and $\hat\pi$ fit by machine learning on **all** $n$ individuals.
+with $\est{b}$ and $\est{\pi}$ fit on **all** $n$ individuals.
 
-- Then $\hat b$ and $\hat\pi$ are correlated with the estimator itself, which can affect its bias, variance, and asymptotic normality in unpredictable ways, by an unknown amount.
-- In the split-sample version, the estimation sample is independent of $\hat b$ and $\hat\pi$, so under weak conditions (Technical Point 18.2) the estimator is asymptotically normal with standard error of order $1/\sqrt{n}$ and only the product bias.
-  If the product bias is below $1/\sqrt{n}$, Wald intervals are valid [@hernan2020causal, p. 248].
+- Each individual's own data then help to determine the $\est{b}$ and $\est{\pi}$ applied to that individual.
+  This dependence can change the [estimator](01-introduction.qmd#def-estimator-ch1)'s bias, variance, and asymptotic normality in ways we cannot predict or measure well.
+- In the split-sample version,
+  $\est{b}$ and $\est{\pi}$ are [independent](01-introduction.qmd#def-independence) of the estimation sample.
+  The estimator's distribution is then close to normal for large $n$ under weak conditions,
+  and only the [product bias](#prp-conditional-bias) remains,
+  as proved later in this section [@hernan2020causal, p. 248].
+:::
+
+::: {#exm-memorizing-outcome-model}
+## An Outcome Model That Memorizes
+
+Suppose $\est{b}$ [overfits](#def-overfitting) so badly that $\est{b}(X_i) = Y_i$ for every treated individual in the data used to fit it.
+In the full-sample [estimator](01-introduction.qmd#def-estimator-ch1),
+every correction term $\frac{A_i}{\est{\pi}(X_i)} \sb{Y_i - \est{b}(X_i)}$ is 0,
+so the estimator reduces to the [plug-in g-formula](21-g-methods-time-varying.qmd#def-plug-in-g-formula)
+and has lost its double robustness.
+In a separate estimation sample,
+the correction terms are not 0, and they do their job.
+:::
 
 ---
 
 ### Cross-Fitting
 
-Sample splitting's cost: the standard error corresponds to a sample of size $n/2$, so intervals are wider.
-**Cross-fitting** recovers the lost efficiency [@hernan2020causal, pp. 248-249]:
+::: {#def-cross-fitting}
+## Cross-Fitting
 
-1. Swap the roles: the former estimation half becomes the training sample and vice versa, and recompute the doubly robust estimate.
-2. Average the two estimates to estimate the effect in the whole study population.
-3. Get a 95% confidence interval by bootstrapping (estimate $\pm 1.96$ bootstrap standard errors, or the 2.5 and 97.5 percentiles of the bootstrap estimates).
+**Cross-fitting** repeats [sample splitting](#def-sample-splitting) with the roles of the parts exchanged,
+so that every individual is used for estimation once,
+and averages the resulting [estimates](10-random-variability.qmd#def-estimate).
+:::
+
+[Sample splitting](#def-sample-splitting) alone gives the standard error of a sample of size $n/2$,
+so the intervals are wider than they need to be.
+[Cross-fitting](#def-cross-fitting) recovers the lost efficiency [@hernan2020causal, pp. 248-249].
+
+::: {#alg-cross-fit-estimator}
+## Cross-Fit AIPW Estimator
+
+1. Compute $\est{\psi}$ by Algorithm [-@alg-split-sample-estimator].
+2. Exchange the training and estimation samples and repeat,
+   which gives $\est{\psi}'$.
+3. Average the two: $\est{\psi}_{\text{cross-fit}} = (\est{\psi} + \est{\psi}') / 2$.
+4. Bootstrap the procedure to get a 95% confidence interval:
+   either the [estimate](10-random-variability.qmd#def-estimate) $\pm 1.96$ bootstrap standard errors,
+   or the 2.5 and 97.5 percentiles of the bootstrap estimates.
+:::
+
+::: {#exm-five-fold-cross-fit}
+## Cross-Fitting with Five Parts
+
+Split 1000 individuals into $M = 5$ parts of 200.
+For each part, [estimate](10-random-variability.qmd#def-estimate) $b$ and $\pi$ from the other 800 individuals,
+and compute the AIPW estimate in the 200.
+The cross-fit estimate is the average of the 5 estimates.
+Each nuisance fit uses 80% of the data instead of 50%.
+:::
 
 ---
 
 ::: {.callout-note title="Technical Point 18.1: Augmented IP Weighted Split-Sample and Cross-Fit Estimator"}
-For $\psi = \E{Y^{a=1}}$ [@hernan2020causal, p. 249]:
+Hernán and Robins give two algorithms together [@hernan2020causal, p. 249]:
+Algorithm [-@alg-split-sample-estimator] computes the split-sample [estimator](01-introduction.qmd#def-estimator-ch1),
+and steps 1-3 of Algorithm [-@alg-cross-fit-estimator] compute the cross-fit estimator.
 
-1. Randomly split the $n$ subjects into an estimation sample of size $q$ and a training sample of size $n_{tr} = n - q$, with $q/n \approx 1/2$.
-2. From the training sample, estimate $b(x) = \E{Y \mid A = 1, X = x}$ and $\pi(x) = \Pr[A = 1 \mid X = x]$ by machine learning.
-3. In the estimation sample, compute
-   $$
-   \hat\psi = \frac{1}{q} \sum_{i=1}^{q} \cb{\hat b(X_i) + \frac{A_i}{\hat\pi(X_i)} \sb{Y_i - \hat b(X_i)}}.
-   $$
-4. Compute $\hat\psi_{\text{cross-fit}} = (\hat\psi + \tilde\psi)/2$, where $\tilde\psi$ is $\hat\psi$ with the training and estimation samples swapped.
-
-A version with better finite-sample behavior uses $M > 2$ equal-sized random subsamples:
-compute $\hat\psi^{(m)}$ using subsample $m$ for estimation and the other $M - 1$ for training, and set $\hat\psi_{\text{cross-fit}} = \frac{1}{M} \sum_{m=1}^{M} \hat\psi^{(m)}$.
+A version that behaves better in finite samples uses $M > 2$ random parts of equal size.
+Let $\est{\psi}^{(m)}$ use part $m$ for estimation and the other $M - 1$ parts for training.
+Then $\est{\psi}_{\text{cross-fit}} = \frac{1}{M} \sumto{m}{M} \est{\psi}^{(m)}$.
 :::
 
 ::: {.notes}
-Open problems: detecting whether the bias of split-sample doubly robust estimators is as large as the standard error,
-and reducing it without redoing the machine learning.
-Lin et al. (2020) built estimators based on higher-order influence functions with smaller bias than doubly robust cross-fit estimators and without much larger variance [@hernan2020causal, p. 249].
+Two problems are still open:
+detecting whether the bias of a split-sample [doubly robust estimator](13-standardization-parametric-g-formula.qmd#def-doubly-robust) is as large as its standard error or larger,
+and reducing that bias without redoing the machine learning.
+@liu2020nearly used higher-order influence functions to build [estimators](01-introduction.qmd#def-estimator-ch1) with smaller bias than [doubly robust](13-standardization-parametric-g-formula.qmd#def-doubly-robust) cross-fit estimators
+and not much larger variance [@hernan2020causal, p. 249].
+:::
+
+---
+
+### The Conditional Bias Is a Product of Errors
+
+::: {#prp-conditional-bias}
+## The Conditional Bias of the Split-Sample AIPW Estimator Is a Mean Product of Errors <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
+
+Let $A$ be dichotomous, and let $\psi$ denote $\E{Y^{a=1}}$.
+Let $Tr$ be the training data,
+and let $\est{\psi}$ be the split-sample [AIPW estimator](13-standardization-parametric-g-formula.qmd#def-aipw) (Algorithm [-@alg-split-sample-estimator]),
+computed in an estimation sample of [independent](01-introduction.qmd#def-independence) draws from the same population that is independent of $Tr$.
+Suppose that
+
+- [conditional exchangeability](02-randomized-experiments.qmd#def-conditional-exchangeability) $Y^{a=1} \ind A \given X$ and [consistency](01-introduction.qmd#def-consistency-ch1) hold;
+- [positivity](02-randomized-experiments.qmd#def-positivity-ch2) holds: $\pi(X) > 0$ with probability 1;
+- the [estimate](10-random-variability.qmd#def-estimate) $\est{\pi}$ is bounded away from 0; and
+- $\E{\abs{Y}}$, $\E{\abs{Y^{a=1}}}$, and $\condE{\abs{\est{b}(X)}}{Tr}$ are finite.
+
+Then the bias given the training data is the mean of a product of the two nuisance estimation errors, weighted by $\pi(X)$:
+
+$$
+\condE{\est{\psi} - \psi}{Tr} = \condE{\pi(X) \paren{\frac{1}{\pi(X)} - \frac{1}{\est{\pi}(X)}} \paren{\est{b}(X) - b(X)}}{Tr}
+$$ {#eq-conditional-bias}
+
+[@hernan2020causal, p. 250].
+:::
+
+---
+
+::: {.proof}
+**Step 1: $\psi = \E{b(X)}$.**
+
+$$
+\begin{aligned}
+\E{Y^{a=1}} &= \E{\condE{Y^{a=1}}{X}} && \text{(iterated expectations)} \\
+&= \E{\condE{Y^{a=1}}{A = 1, X}} && \text{(conditional exchangeability; positivity)} \\
+&= \E{b(X)}. && \text{(consistency)}
+\end{aligned}
+$$ {#eq-conditional-bias-proof}
+
+**Step 2: the correction term.**
+Given $Tr$, $\est{b}$ and $\est{\pi}$ are fixed functions and each term of $\est{\psi}$ has the same mean,
+so $\condE{\est{\psi}}{Tr}$ is the mean of one term.
+Conditioning on $X$ first,
+
+$$
+\begin{aligned}
+\condE{\frac{A}{\est{\pi}(X)} \sb{Y - \est{b}(X)}}{X, Tr}
+&= \frac{\Pr[A = 1 \given X]}{\est{\pi}(X)} \condE{Y - \est{b}(X)}{A = 1, X, Tr} && (A = 1 \text{ only)} \\
+&= \frac{\pi(X)}{\est{\pi}(X)} \paren{b(X) - \est{b}(X)}. && \text{(independent of } Tr)
+\end{aligned}
+$$ {#eq-conditional-bias-proof-2}
+
+**Step 3: combine.**
+Since $X$ in the estimation sample is [independent](01-introduction.qmd#def-independence) of $Tr$,
+$\psi = \condE{b(X)}{Tr}$, and
+
+$$
+\begin{aligned}
+\condE{\est{\psi} - \psi}{Tr}
+&= \condE{\est{b}(X) + \frac{\pi(X)}{\est{\pi}(X)} \paren{b(X) - \est{b}(X)} - b(X)}{Tr} && \text{(Steps 1 and 2)} \\
+&= \condE{\paren{\est{b}(X) - b(X)} \paren{1 - \frac{\pi(X)}{\est{\pi}(X)}}}{Tr} && \text{(collect terms)} \\
+&= \condE{\pi(X) \paren{\frac{1}{\pi(X)} - \frac{1}{\est{\pi}(X)}} \paren{\est{b}(X) - b(X)}}{Tr} . && \text{(factor out } \pi(X))
+\end{aligned}
+$$ {#eq-conditional-bias-proof-3}
+:::
+
+::: {.notes}
+Hernán and Robins write the same product with both factors negated:
+
+$$\condE{\pi(X) \paren{\frac{1}{\est{\pi}(X)} - \frac{1}{\pi(X)}} \paren{b(X) - \est{b}(X)}}{Tr}$$ {#eq-conditional-bias-negated}
+
+If either $\est{\pi} = \pi$ or $\est{b} = b$, the bias is 0,
+which is the double robustness of Chapter 13.
 :::
 
 ---
 
 ::: {.callout-note title="Technical Point 18.2: Statistical Properties of Split-Sample and Cross-Fit Estimators"}
-Conditional on the training data $Tr$, $\hat b$ and $\hat\pi$ are fixed functions, so $\hat\psi$ is an average of independent and identically distributed terms
-and, by the central limit theorem, is asymptotically normal given $Tr$ with standard error proportional to $n^{-1/2}$.
+Given the training data $Tr$, $\est{b}$ and $\est{\pi}$ are fixed functions,
+so $\est{\psi}$ is an average of [independent](01-introduction.qmd#def-independence) and identically distributed terms.
+By the central limit theorem its distribution given $Tr$ is close to normal for large $n$,
+with standard error proportional to $n^{-1/2}$.
+Its bias given $Tr$ is in @prp-conditional-bias.
 
-If (i) $\hat b$ and $\hat\pi$ are consistent in mean square and (ii) the conditional bias divided by the standard error converges to 0 in probability,
-then $\hat\psi$ and $\hat\psi_{\text{cross-fit}}$ are asymptotically normal and unbiased, and their Wald intervals (with bootstrap standard errors) are valid and calibrated.
-$\hat\psi_{\text{cross-fit}}$ is then semiparametric efficient, with standard error smaller than that of $\hat\psi$ by a factor of $1/\sqrt{2}$ [@hernan2020causal, p. 250].
+Suppose that
+
+- (i) $\est{b}$ and $\est{\pi}$ are consistent for $b$ and $\pi$ in mean square, and
+- (ii) the bias given $Tr$, divided by the standard error, converges to 0 in probability.
+
+Then $\est{\psi}$ and $\est{\psi}_{\text{cross-fit}}$ have distributions close to normal and centered at the target for large $n$,
+and their Wald intervals, with bootstrap standard errors, are valid and calibrated.
+The cross-fit [estimator](01-introduction.qmd#def-estimator-ch1) is then also semiparametric efficient,
+with a standard error smaller than that of $\est{\psi}$ by a factor of $1/\sqrt{2}$ [@hernan2020causal, p. 250].
 :::
 
 ---
 
-::: {#prp-conditional-bias}
-## Conditional Bias of the Split-Sample AIPW Estimator
+::: {#rem-rates}
+## The Nuisance Estimates May Converge More Slowly Than $1/\sqrt{n}$
 
-Assume conditional exchangeability given $X$ and positivity, so $\psi = \E{b(X)}$.
-Then
-
-$$
-\E{\hat\psi - \psi \mid Tr} = \E{\pi(X) \paren{\frac{1}{\pi(X)} - \frac{1}{\hat\pi(X)}} \paren{\hat b(X) - b(X)} \mid Tr} .
-$$
+If the error in $\est{\pi}(x)$ is of order $n^{-\alpha}$ and the error in $\est{b}(x)$ is of order $n^{-\epsilon}$,
+the bias given $Tr$ is $o(n^{-1/2})$
+when $\alpha + \epsilon > 1/2$ [@hernan2020causal, p. 250].
+So one [estimate](10-random-variability.qmd#def-estimate) may converge more slowly than $n^{-1/4}$
+if the other converges fast enough.
 :::
 
-::: {.proof}
-Given $Tr$, each term of $\hat\psi$ has the same mean, so $\E{\hat\psi \mid Tr}$ is the mean of one term.
-Conditioning on $X$ first:
+::: {#exm-trading-rates}
+## Trading One Rate for the Other
 
-$$
-\begin{aligned}
-\E{\frac{A}{\hat\pi(X)} \sb{Y - \hat b(X)} \mid X, Tr}
-&= \frac{\Pr[A = 1 \mid X]}{\hat\pi(X)} \E{Y - \hat b(X) \mid A = 1, X, Tr} && \text{(only } A = 1 \text{ contributes)} \\
-&= \frac{\pi(X)}{\hat\pi(X)} \paren{b(X) - \hat b(X)}. && (\text{estimation sample independent of } Tr)
-\end{aligned}
-$$
-
-So
-
-$$
-\begin{aligned}
-\E{\hat\psi - \psi \mid Tr}
-&= \E{\hat b(X) + \frac{\pi(X)}{\hat\pi(X)} \paren{b(X) - \hat b(X)} - b(X) \mid Tr} && (\psi = \E{b(X)}) \\
-&= \E{\paren{\hat b(X) - b(X)} \paren{1 - \frac{\pi(X)}{\hat\pi(X)}} \mid Tr} && \text{(collect terms)} \\
-&= \E{\pi(X) \paren{\frac{1}{\pi(X)} - \frac{1}{\hat\pi(X)}} \paren{\hat b(X) - b(X)} \mid Tr} . && \text{(factor out } \pi(X))
-\end{aligned}
-$$
+- Errors of order $n^{-0.3}$ in both:
+  $0.3 + 0.3 = 0.6 > 0.5$, so the bias is negligible.
+- Errors of order $n^{-0.2}$ in $\est{b}$ and $n^{-0.4}$ in $\est{\pi}$:
+  again $0.6$, although $\est{b}$ is slower than $n^{-1/4}$.
+- Errors of order $n^{-0.2}$ in both:
+  $0.4 < 0.5$, so there is no such guarantee.
 :::
 
 ::: {.notes}
-The bias is a **product** of the two errors, the second-order property used in this section.
-(The book writes the same product with both factors negated,
-$\E{\pi(X) \paren{\frac{1}{\hat\pi(X)} - \frac{1}{\pi(X)}} \paren{b(X) - \hat b(X)} \mid Tr}$.)
-
-**Rates**: if $1/\hat\pi(x) - 1/\pi(x)$ converges at rate $n^{-\alpha}$ and $\hat b(x) - b(x)$ at rate $n^{-\epsilon}$,
-the conditional bias is $o(n^{-1/2})$ when $\alpha + \epsilon > 1/2$.
-So $\hat b$ may converge more slowly than $n^{-1/4}$ if $\hat\pi$ converges fast enough, and vice versa [@hernan2020causal, p. 250].
-
-The efficient standard error of $\hat\psi_{\text{cross-fit}}$ (scaled by $n^{1/2}$) is
-$\cb{\Var{b(X) + \frac{A}{\pi(X)} \sb{Y - b(X)}}}^{1/2}$.
+Scaled by $n^{1/2}$, the efficient standard error of $\est{\psi}_{\text{cross-fit}}$ is
+$\cb{\Var{b(X) + \frac{A}{\pi(X)} \sb{Y - b(X)}}}^{1/2}$ [@hernan2020causal, p. 250].
 :::
 
 ## 18.5 Variable Selection Is a Difficult Problem (pp. 250-251)
 
 ---
 
-Doubly robust machine learning refutes the belief that **any** data-adaptive selection of adjustment variables must give incorrect confidence intervals.
-But it does not solve every problem, for at least three reasons [@hernan2020causal, p. 250]:
+[Doubly robust](13-standardization-parametric-g-formula.qmd#def-doubly-robust) machine learning refutes the belief that **any** data-adaptive selection of adjustment variables must give incorrect confidence intervals.
+But it does not solve every problem [@hernan2020causal, p. 250].
 
-1. **Knowledge**: subject-matter knowledge may be insufficient to include all important confounders or to exclude bias-inducing or bias-amplifying variables, so small bias is not guaranteed.
-2. **Implementation**: doubly robust estimators have been hard (and, with machine learning, computationally expensive) to implement for high-dimensional time-varying treatments, especially in survival analysis.
-   Most published longitudinal analyses use singly robust estimators, the ones emphasized in Part III, although these methods are becoming routine in some fields.
-3. **Variance**: the estimator can reach the variance we would have if $b(X)$ and $\pi(X)$ were known, but that variance may still be too large to be useful.
+::: {.callout-warning title="Knowledge May Be Insufficient"}
+We may not know enough to include all important [confounders](07-confounding.qmd#def-confounder-ch7),
+or to exclude the variables that induce or amplify bias.
+Then nothing guarantees a small bias.
+:::
+
+::: {.callout-warning title="Implementation Can Be Hard"}
+In high-dimensional settings with time-varying treatments,
+and especially in survival analysis,
+[doubly robust estimators](13-standardization-parametric-g-formula.qmd#def-doubly-robust) have been hard to implement, and computationally expensive with machine learning.
+Most published analyses of complex longitudinal data use singly robust [estimators](01-introduction.qmd#def-estimator-ch1), the ones emphasized in Part III.
+The [doubly robust](13-standardization-parametric-g-formula.qmd#def-doubly-robust) ones are becoming routine in some fields.
+:::
+
+::: {.callout-warning title="The Variance May Be Too Large"}
+A cross-fit [estimator](01-introduction.qmd#def-estimator-ch1) can reach the variance we would have
+if $b(X)$ and $\pi(X)$ were known,
+but that variance may still be too large for the [estimate](10-random-variability.qmd#def-estimate) to be useful.
+:::
 
 ---
 
 ### The Variance Problem
 
-- If some covariates in $X$ are strongly associated with $A$, $\pi(X)$ can be near 0 or 1 for some individuals,
-  giving a very wide (but often correct) 95% confidence interval, even with small product bias.
-- Discarding the covariates that cause the "problem" after seeing the data **changes the game**:
-  dropping covariates that are associated with treatment but not much with the outcome makes it impossible to guarantee that the interval is valid.
-- The tension between including all potential confounders (less bias) and excluding some (less variance) is hard to resolve [@hernan2020causal, p. 251].
+::: {#exm-strong-predictor-of-treatment}
+## A Covariate That Nearly Determines Treatment
+
+If some covariates in $X$ are strongly [associated](01-introduction.qmd#def-association) with $A$,
+$\pi(X)$ may be near 0 or 1 for some individuals.
+A treated individual with $\pi(X) = 0.01$ gets a weight of $1/0.01 = 100$,
+so a few people drive the [estimate](10-random-variability.qmd#def-estimate).
+The 95% confidence interval can then be very wide, though often correct,
+even when the product bias is small [@hernan2020causal, p. 251].
+:::
+
+::: {.callout-warning title="Dropping Covariates After Seeing the Data"}
+Faced with a wide interval, we may be tempted to discard the covariates that cause it and repeat the analysis.
+But if we use the data to discard covariates that are [associated](01-introduction.qmd#def-association) with treatment and not much with the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome),
+we can no longer guarantee that the new interval is valid.
+Including all potential [confounders](07-confounding.qmd#def-confounder-ch7) limits bias, excluding some limits variance,
+and no simple rule reconciles the two aims [@hernan2020causal, p. 251].
+:::
 
 ::: {.notes}
-The book poses a puzzle: if the interval is invalid when we use the data to discard, say, 5 variables that make the variance too large,
-why would it be valid had we received a data set that never included those 5 variables?
-Since some potential confounders are always unrecorded, how should we interpret confidence intervals from any observational analysis [@hernan2020causal, p. 251]?
+Hernán and Robins pose a puzzle [@hernan2020causal, p. 251].
+Suppose that dropping five covariates after looking at the data makes the interval invalid.
+Would the interval be valid if those five had never been recorded?
+Every observational data set lacks some potential [confounders](07-confounding.qmd#def-confounder-ch7),
+so the puzzle bears on what a confidence interval from any observational analysis means.
 :::
 
 ---
 
 ### Practical Advice
 
-General, prescriptive guidelines for variable selection may not be possible while so much research is ongoing.
-As in Section 13.5, the book's advice is to run **multiple sensitivity analyses**: apply several analytic methods and compare the estimates.
-If they agree, we gain confidence;
-if they disagree, our job is to understand why [@hernan2020causal, p. 251].
+::: {.callout-tip title="Run Several Analyses and Compare Them"}
+General guidelines for variable selection may not be possible
+while so much research is under way.
+As in Section 13.5, the book's advice is to run **multiple sensitivity analyses**:
+apply several analytic methods and compare the [estimates](10-random-variability.qmd#def-estimate).
+If they agree, we gain confidence.
+If they disagree, our job is to understand why [@hernan2020causal, p. 251].
+:::
 
 ## Summary
 
 ---
 
-- **Prediction** needs no confounding adjustment and may use any algorithm that predicts well;
-  **causal inference** needs a carefully chosen adjustment set.
-- Adjusting for some variables **induces** bias (colliders and their descendants, noncolliders affected by treatment, mediators, M-bias structures) or **amplifies** it (instruments;
-  Z-bias).
-  Data alone cannot find them, so **expert knowledge** must guide selection.
-- Temporal order alone is not the rule: a post-treatment variable can be a valid adjustment variable, and a pre-treatment variable can be a collider.
-- With high-dimensional $X$, estimate $b(X)$ and $\pi(X)$ with machine learning inside a **doubly robust** estimator, with **sample splitting and cross-fitting**, to get valid Wald intervals.
+- *Prediction* needs no adjustment for [confounding](07-confounding.qmd#def-confounding) and may use any algorithm that predicts well.
+  *Causal inference* needs a [carefully chosen adjustment set](#rem-prediction-versus-causation).
+- Adjusting for some variables *induces* bias ([colliders](06-graphical-representation.qmd#def-collider) and their [descendants](06-graphical-representation.qmd#def-dag-relatives), noncolliders affected by treatment through the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome), [mediators](#def-mediator)),
+  and adjusting for [instruments](16-instrumental-variable-estimation.qmd#def-instrumental-conditions) [may *amplify* it](#def-z-bias).
+  Data alone cannot find these variables,
+  so *expert knowledge* must guide selection.
+- Temporal order alone is not the rule:
+  a post-treatment variable [can be a valid adjustment variable](#exm-post-treatment-confounder),
+  and a pre-treatment variable [can be a collider](#exm-m-bias-pretreatment).
+- With high-dimensional $X$,
+  [estimate](10-random-variability.qmd#def-estimate) $b(X)$ and $\pi(X)$ with machine learning inside a [**doubly robust estimator**](13-standardization-parametric-g-formula.qmd#def-doubly-robust),
+  with [**sample splitting**](#def-sample-splitting) and [**cross-fitting**](#def-cross-fitting) (Algorithm [-@alg-cross-fit-estimator]), to get valid Wald intervals.
+  [The bias is a mean product of two errors](#prp-conditional-bias).
 - Valid intervals may still be very wide;
   dropping covariates after seeing the data threatens validity.
   Run multiple sensitivity analyses.

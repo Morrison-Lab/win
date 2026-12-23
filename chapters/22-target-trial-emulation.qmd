@@ -12,6 +12,26 @@ format:
 
 {{< include ../latex-macros/macros.qmd >}}
 
+```{r}
+#| label: setup
+#| include: false
+# draw_dag() lives in R/.
+pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
+
+# Book Figures 22.1 and 22.2: assignment Z, received treatment A, outcome Y
+# and unmeasured U. A sits above the line from Z to Y so that the arrow
+# Z -> Y does not pass through it.
+pos_22_1 <- 'Z [pos="0,1"]; A [pos="1,1.4"]; Y [pos="2,1"]; U [pos="0,0"]'
+arrows_22_2 <- "Z -> A; A -> Y; U -> A; U -> Y"
+# Book Figures 22.3 and 22.4: measured L blocks the backdoor paths.
+pos_22_3 <- paste(
+  'Z [pos="0,1.5"]; L [pos="1,0.9"]; A [pos="2,1.5"]; Y [pos="3,1"]',
+  'U [pos="0.5,0"]',
+  sep = "; "
+)
+arrows_22_3 <- "Z -> A; L -> A; A -> Y; U -> L; U -> Y"
+```
+
 Part I described causal inference from observational data
 as an attempt to emulate a hypothetical randomized trial, the **[target trial](03-observational-studies.qmd#def-target-trial)**,
 but only for simple target trials comparing time-fixed treatments.
@@ -59,8 +79,23 @@ some people assigned to vaccine refuse it,
 and some assigned to no vaccine get vaccinated outside the study.
 :::
 
+---
+
+@fig-dag-22-1 shows the trial.
+
+```{r}
+#| label: fig-dag-22-1
+#| fig-cap: "Book Figure 22.1: a randomized trial with non-adherence. Assignment $Z$ affects death $Y$ through the treatment received, $A$, and directly; unmeasured $U$ affects both $A$ and $Y$."
+#| fig-alt: "Causal diagram with nodes Z, A, Y and U. Arrows run from Z to A, from Z to Y, from A to Y, from U to A and from U to Y. U is gray because it is unmeasured."
+#| fig-height: 2.6
+draw_dag(
+  paste("dag {", pos_22_1, arrows_22_2, "Z -> Y", "}", sep = "\n"),
+  unmeasured = "U"
+)
+```
+
 ::: {.notes}
-In the book's Figure 22.1, $Z$ affects $Y$ through two pathways:
+In @fig-dag-22-1, $Z$ affects $Y$ through two pathways:
 
 - $Z \to A \to Y$: assignment changes the treatment received,
   which in turn affects mortality;
@@ -74,6 +109,8 @@ $Z \to A$ (the degree of adherence),
 and $Z \to Y$ (concurrent behavioral changes).
 :::
 
+---
+
 ::: {.callout-note title="Fine Point 22.1: The Exclusion Restriction (Again)"}
 An arrow $Z \to Y$ means the exclusion restriction does not hold
 (see Technical Point 16.1 and Chapter 16).
@@ -86,6 +123,21 @@ side effects reveal who is treated),
 and it is not advisable when the goal is the effect of treatment in the real world,
 where there is no blinding or placebo [@hernan2020causal, Fine Point 22.1, p. 306].
 :::
+
+---
+
+@fig-dag-22-2 is the blinded version of the trial.
+
+```{r}
+#| label: fig-dag-22-2
+#| fig-cap: "Book Figure 22.2 (same as Book Figure 16.1): Book Figure 22.1 without the arrow from $Z$ to $Y$: the exclusion restriction holds, as in a double-blind placebo-controlled trial."
+#| fig-alt: "Causal diagram with nodes Z, A, Y and U. Arrows run from Z to A, from A to Y, from U to A and from U to Y. There is no arrow from Z to Y. U is gray because it is unmeasured."
+#| fig-height: 2.6
+draw_dag(
+  paste("dag {", pos_22_1, arrows_22_2, "}", sep = "\n"),
+  unmeasured = "U"
+)
+```
 
 ### The Intention-to-Treat Effect
 
@@ -103,6 +155,35 @@ not "the effect of treating with $A$" [@hernan2020causal, p. 306].
 
 Because $Z$ is randomized, there are no backdoor paths from $Z$ to $Y$,
 so $Y^z \ind Z$.
+
+::: {#exr-itt-risk-ratio}
+## The Intention-to-Treat Risk Ratio from Trial Counts
+
+In a trial, 1,000 people are randomly assigned to vaccination and 1,000 to no vaccination,
+and some people do not follow their assignment.
+By the end of follow-up, 30 people assigned to vaccination have died,
+and 50 assigned to no vaccination have died.
+Assume [consistency](01-introduction.qmd#def-consistency-ch1) for the assignment,
+and ignore random variability.
+
+What is the [intention-to-treat](#def-itt) [risk ratio](01-introduction.qmd#def-causal-risk-ratio)?
+:::
+
+---
+
+::: {#sol-itt-risk-ratio .solution}
+In the trial of @exr-itt-risk-ratio,
+the [risks](01-introduction.qmd#def-conditional-risk) by assignment are $30 / 1000 = 0.03$ and $50 / 1000 = 0.05$,
+so the [associational risk ratio](01-introduction.qmd#def-associational-risk-ratio) is $0.03 / 0.05 = 0.6$.
+By [consistency](01-introduction.qmd#def-consistency-ch1),
+each arm's observed risk is the risk its members would have had under the assignment they received.
+Because assignment was randomized,
+the people assigned to each arm are [exchangeable](02-randomized-experiments.qmd#def-exchangeability),
+so this associational risk ratio is the [intention-to-treat](#def-itt) [risk ratio](01-introduction.qmd#def-causal-risk-ratio),
+whatever share of people took the vaccine.
+It measures the effect of being assigned to vaccination,
+not the effect of being vaccinated.
+:::
 
 ::: {#prp-itt-association}
 ## The ITT effect equals the association between assignment and outcome
@@ -184,16 +265,53 @@ adjustment under conditional exchangeability given measured covariates,
 or alternative assumptions such as those of instrumental variable estimation (Chapter 16).
 :::
 
+---
+
+@fig-dag-22-3 adds recorded factors $L$ to the trial,
+and @fig-dag-22-4 adds the indicator $S$ of adhering to the assigned treatment.
+Fine Point 22.3 uses both.
+
+```{r}
+#| label: fig-dag-22-3
+#| fig-cap: "Book Figure 22.3: measured factors $L$ lie on the backdoor path from $A$ through $U$ to $Y$."
+#| fig-alt: "Causal diagram with nodes Z, L, A, Y and U. Arrows run from Z to A, from L to A, from A to Y, from U to L and from U to Y. There is no arrow from Z to Y. U is gray because it is unmeasured."
+#| fig-height: 2.6
+draw_dag(
+  paste("dag {", pos_22_3, arrows_22_3, "}", sep = "\n"),
+  unmeasured = "U"
+)
+```
+
+---
+
+```{r}
+#| label: fig-dag-22-4
+#| fig-cap: "Book Figure 22.4: Book Figure 22.3 plus the indicator $S$ of adhering to the assigned treatment, which depends on $Z$ and $A$; a per-protocol analysis conditions on it (square)."
+#| fig-alt: "Causal diagram with nodes Z, L, A, Y, U and S. Arrows run from Z to A, from L to A, from A to Y, from U to L, from U to Y, from Z to S and from A to S. There is no arrow from Z to Y. S is a square because the analysis conditions on it. U is gray because it is unmeasured."
+#| fig-height: 3.0
+draw_dag(
+  paste(
+    "dag {", pos_22_3, 'S [pos="3,2.2"]', arrows_22_3, "Z -> S; A -> S", "}",
+    sep = "\n"
+  ),
+  conditioned = "S", unmeasured = "U"
+)
+```
+
+---
+
 ::: {.callout-note title="Fine Point 22.3: Naive Per-Protocol Analyses"}
 
 - **As-treated analysis**: compares $A = 1$ with $A = 0$ regardless of $Z$.
-  It is confounded by unmeasured $U$ (Figures 22.1 and 22.2);
-  if measured factors $L$ block all backdoor paths (Figure 22.3), it must adjust for $L$.
+  It is confounded by unmeasured $U$ (@fig-dag-22-1 and @fig-dag-22-2).
+  If [measured](09-measurement-bias.qmd#def-measurement-error) factors $L$
+  block all [backdoor paths](07-confounding.qmd#def-backdoor-path-ch7) (@fig-dag-22-3),
+  it must adjust for $L$.
 - **Conventional per-protocol (on-treatment) analysis**:
   an ITT analysis (@def-itt-analysis) restricted to the "per-protocol population" with $A = Z$.
   With selection indicator $S$ ($S = 1$ if $A = Z$),
   conditioning on $S = 1$ opens the noncausal path
-  $Z \to A \leftarrow L \leftarrow U \to Y$ (Figure 22.4),
+  $Z \to A \leftarrow L \leftarrow U \to Y$ (@fig-dag-22-4),
   so the analysis is biased unless it measures and adjusts for $L$.
 
 Both are observational analyses of a randomized experiment
@@ -215,7 +333,7 @@ Two common justifications deserve "a grain of salt" [@hernan2020causal, p. 307]:
    $\Pr[Y = 1 \mid Z = 1] / \Pr[Y = 1 \mid Z = 0] = \Pr[Y^{a=1} = 1] / \Pr[Y^{a=0} = 1] = 1$.
    Without the exclusion restriction (no double-blind placebo control),
    the effect of $A$ can be null while the effect of $Z$ is not:
-   erase $A \to Y$ in Figure 22.1 and $Z \to Y$ remains.
+   erase $A \to Y$ in @fig-dag-22-1 and $Z \to Y$ remains.
 2. **It is conservative** (between 1 and the PP risk ratio).
    This holds only if non-adherence attenuates the effect, which is not guaranteed.
    Even when it holds, a near-null ITT effect on an adverse outcome
