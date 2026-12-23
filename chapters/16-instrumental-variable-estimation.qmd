@@ -85,7 +85,7 @@ Condition (ii) could fail if, for example, side effects revealed to participants
   for each individual $i$, $Y_i^{z,a} = Y_i^{z',a} = Y_i^{a}$ for all $z, z'$ and all $a$.
   Some results only need the population-level version $\E{Y^{z,a}} = \E{Y^{z',a}}$.
 - **(iii)** as [**marginal exchangeability**](02-randomized-experiments.qmd#def-exchangeability), $Y^{z,a} \ind Z$ for all $a, z$.
-  A stronger version is **joint [exchangeability](02-randomized-experiments.qmd#def-exchangeability)**, $\{Y^{z,a};\ a \in \{0,1\},\ z \in \{0,1\}\} \ind Z$ (dichotomous $A$ and $Z$).
+  A stronger version is [**joint exchangeability**](02-randomized-experiments.qmd#def-full-exchangeability), $\{Y^{z,a};\ a \in \{0,1\},\ z \in \{0,1\}\} \ind Z$ (dichotomous $A$ and $Z$).
 
 All of these are expected to hold in a double-blind randomized trial [@hernan2020causal, p. 210].
 :::
@@ -215,8 +215,9 @@ but do narrow the values it could have.
 ::: {#def-causal-bounds}
 ## Bounds
 
-**Bounds** on a [partially identified](#def-partial-identification) effect are the ends of the range of values
-that the data distribution and the assumptions allow.
+**Bounds** on a [partially identified](#def-partial-identification) effect are a lower limit and an upper limit, computed from the data distribution,
+between which the effect must lie if the assumptions hold.
+They need not be the tightest such limits.
 :::
 
 ---
@@ -282,18 +283,6 @@ $$\Pr[Y = 1, A = 1 \given Z = 1] - \Pr[Y = 1, A = 0 \given Z = 0] + \Pr[A = 0 \g
 The distance between the two [bounds](#def-causal-bounds) is $\Pr[A = 1 \given Z = 0] + \Pr[A = 0 \given Z = 1]$ [@hernan2020causal, p. 212].
 :::
 
-::: {#def-natural-bounds}
-## Natural Bounds
-
-The **natural bounds** are the lower and upper [bounds](#def-causal-bounds) on the [causal risk difference](01-introduction.qmd#def-causal-risk-difference) in @prp-natural-bounds.
-:::
-
-::: {#def-sharp-bounds}
-## Sharp Bounds
-
-[Bounds](#def-causal-bounds) are **sharp bounds** if the data distribution and the assumptions rule out no value between them.
-:::
-
 ::: {.proof}
 By [consistency](01-introduction.qmd#def-consistency-ch1), $Y^a = Y^{z,a}$ for an individual with $Z = z$, so for each $a$
 
@@ -320,6 +309,18 @@ The unknown term in the first line lies between 0 and $\Pr[A = 0 \given Z = 1]$,
 and the unknown term in the second line lies between 0 and $\Pr[A = 1 \given Z = 0]$.
 Taking the extremes gives the two [bounds](#def-causal-bounds),
 and subtracting the lower from the upper gives the distance between them.
+:::
+
+::: {#def-natural-bounds}
+## Natural Bounds
+
+The **natural bounds** are the lower and upper [bounds](#def-causal-bounds) on the [causal risk difference](01-introduction.qmd#def-causal-risk-difference) in @prp-natural-bounds.
+:::
+
+::: {#def-sharp-bounds}
+## Sharp Bounds
+
+[Bounds](#def-causal-bounds) are **sharp bounds** if the data distribution and the assumptions rule out no value between them.
 :::
 
 ---
@@ -350,7 +351,7 @@ For a dichotomous $Y$, the [average causal effect](01-introduction.qmd#def-avera
 - With an instrument, coded so that $\Pr[A = 1 \given Z = 1] > \Pr[A = 1 \given Z = 0]$,
   the [natural bounds](#def-natural-bounds) are less than 1 apart.
   Both pairs of bounds hold, so the effect lies where the two ranges overlap.
-- [**Sharp bounds**](#def-sharp-bounds), sometimes narrower still, are available under joint [exchangeability](02-randomized-experiments.qmd#def-exchangeability) (Technical Point 16.1).
+- [**Sharp bounds**](#def-sharp-bounds), sometimes narrower still, are available under [joint exchangeability](02-randomized-experiments.qmd#def-full-exchangeability) (Technical Point 16.1).
 
 These bounds are often too wide to be informative.
 Sufficiently strong parametric assumptions about the effect of $A$ on $Y$ (Section 16.2 onward) collapse them to a single number [@hernan2020causal, p. 212].
@@ -551,7 +552,7 @@ All of these [estimators](01-introduction.qmd#def-estimator-ch1) [estimate](10-r
 ---
 
 Conditions (i)-(iii) do not make the [usual IV estimand](#def-usual-iv-estimand) equal the [average causal effect](01-introduction.qmd#def-average-causal-effect).
-Closing the gap takes a fourth condition, **[effect homogeneity](#def-general-homogeneity) (iv)**.
+Closing the gap takes a fourth condition, (iv) *effect homogeneity*.
 The book describes four versions, in order of historical appearance,
 and then a more general one [@hernan2020causal, pp. 214-216].
 
@@ -879,6 +880,7 @@ which cannot pin down both $\beta_0$ and $\beta_1$.
 Any fixed value of $\beta_1$ (0, or 2, or another) would give a solution for $\beta_0$,
 and the data cannot favor one value over another.
 So setting $\beta_1 = 0$ is an extra, untestable assumption.
+In this sense, an instrument by itself does not identify the [average causal effect](01-introduction.qmd#def-average-causal-effect).
 
 Even with $\beta_1 = 0$, $\beta_0$ is the effect **in the treated**.
 Interpreting it as the effect in the population needs a further untestable assumption:
@@ -983,7 +985,7 @@ because the [saturated models](11-why-model.qmd#def-saturated-model) have more u
 ::: {#rem-bypassing-homogeneity}
 ## Two Ways Around Homogeneity
 
-Because the [homogeneity](#def-general-homogeneity) conditions are often implausible, the book describes two ways around them [@hernan2020causal, p. 216]:
+Because these homogeneity conditions are often implausible, the book describes two ways around them [@hernan2020causal, p. 216]:
 
 1. *Add baseline covariates* to the IV [models](11-why-model.qmd#def-model),
    preferably with structural mean models, whose parametric assumptions are weaker than those of two-stage least squares.
@@ -1253,11 +1255,11 @@ where the second line uses (ii) and (iii).
 
 ### Criticisms of the Complier Effect
 
-[Monotonicity](#def-monotonicity) once looked like the way to save IV methods from [homogeneity](#def-general-homogeneity),
+[Monotonicity](#def-monotonicity) once looked like the way to save IV methods from the homogeneity conditions of Section 16.3,
 but the book raises four problems [@hernan2020causal, pp. 219-220].
 
 ::: {.callout-warning title="The Complier Effect May Not Be Relevant"}
-Compliers cannot be [identified](01-introduction.qmd#def-identified-ch1),
+We cannot tell which individuals are [compliers](#def-complier),
 and their proportion (the denominator, about 6% in NHEFS) varies across instruments and studies.
 So the effect is hard to use for decisions.
 :::
@@ -1492,7 +1494,7 @@ each added instrument is another chance for a condition to fail [@hernan2020caus
 1. **Different assumptions**: IV estimation replaces [conditional exchangeability](02-randomized-experiments.qmd#def-conditional-exchangeability) of the treated and the untreated with conditions (i)-(iv).
    The choice depends on which is easier:
    to measure the [confounders](07-confounding.qmd#def-confounder-ch7),
-   or to find an [instrument](#def-instrumental-conditions) and defend [homogeneity](#def-general-homogeneity) or [monotonicity](#def-monotonicity).
+   or to find an [instrument](#def-instrumental-conditions) and defend a homogeneity condition (Section 16.3) or [monotonicity](#def-monotonicity).
 2. **Sensitivity to violations**: because the denominator inflates the numerator,
    small violations or a weak instrument can cause large bias in either direction,
    possibly larger than that of an unadjusted [estimate](10-random-variability.qmd#def-estimate).
@@ -1508,7 +1510,7 @@ Standard IV estimation has the most to offer when [@hernan2020causal, p. 223]
 - [confounders](07-confounding.qmd#def-confounder-ch7) are mostly unmeasured, so that other methods would do badly;
 - the [instrument](#def-instrumental-conditions) is causal and strongly related to treatment;
 - treatment is given once and really has only two levels; and
-- we can defend [homogeneity](#def-general-homogeneity), or we want the [complier](#def-complier) effect and can defend [monotonicity](#def-monotonicity).
+- we can defend a homogeneity condition (Section 16.3), or we want the [complier](#def-complier) effect and can defend [monotonicity](#def-monotonicity).
 
 So it is mostly used for point interventions and plays a small role in Part III (time-varying treatments).
 :::
@@ -1593,7 +1595,7 @@ if a few patients under 65 got the antiviral and a few older patients declined i
 - **Assumption**: the counterfactual means are continuous in $L$, at least around the threshold,
   so individuals close to it on either side are comparable.
   This replaces [positivity](02-randomized-experiments.qmd#def-positivity-ch2).
-- **Estimation**: compare mean [outcomes](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) within a chosen **[bandwidth](11-why-model.qmd#def-kernel-regression)** around the threshold,
+- **Estimation**: compare mean [outcomes](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) within a chosen **bandwidth**, the distance from the threshold within which individuals are kept,
   typically with a regression [model](11-why-model.qmd#def-model) fit on each side.
   A wide bandwidth may compare individuals who are not [exchangeable](02-randomized-experiments.qmd#def-exchangeability).
   A narrow one leaves few individuals.
