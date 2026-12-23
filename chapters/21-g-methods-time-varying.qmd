@@ -262,6 +262,39 @@ $$SW^{\bar{A}} = \prod_{k=0}^{K} \frac{f\paren{A_k \mid \trthist{k-1}}}{f\paren{
 For $K = 1$: $W^{\bar{A}} = \dfrac{1}{f(A_0 \mid L_0)} \times \dfrac{1}{f(A_1 \mid A_0, L_0, L_1)}$.
 :::
 
+::: {#exr-ipw-tv-identification}
+## Weighted Mean in a Sequentially Randomized Trial
+
+A [sequentially randomized](19-time-varying-treatments.qmd#def-seq-randomized) trial has two time points and no baseline covariate.
+It assigns $A_0 = 1$ with probability $0.4$.
+It then assigns $A_1 = 1$ with probability $0.7$ if $L_1 = 1$ and $0.3$ if $L_1 = 0$.
+Everyone takes the treatment assigned.
+An analyst gives each person the [IP weight](#def-ipw-tv) $W^{\bar{A}}$
+and computes the weighted mean [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) among people with $A_0 = A_1 = 1$.
+
+Does that weighted mean [estimate](10-random-variability.qmd#def-estimate) the counterfactual mean $\E{Y^{a_0 = 1, a_1 = 1}}$?
+:::
+
+---
+
+::: {#sol-ipw-tv-identification .solution}
+Yes: the weighted mean [estimates](10-random-variability.qmd#def-estimate) $\E{Y^{a_0 = 1, a_1 = 1}}$.
+Randomization at each time gives [sequential exchangeability](19-time-varying-treatments.qmd#def-seq-exchangeability),
+every assignment probability lies strictly between 0 and 1,
+so [positivity](02-randomized-experiments.qmd#def-positivity-ch2) holds,
+and full adherence gives [consistency](01-introduction.qmd#def-consistency-ch1).
+Among people with $A_0 = A_1 = 1$, the weights are
+$$
+\begin{aligned}
+W^{\bar{A}} &= \frac{1}{0.4 \times 0.7} = \frac{25}{7} &&\text{if } L_1 = 1, \\
+W^{\bar{A}} &= \frac{1}{0.4 \times 0.3} = \frac{25}{3} &&\text{if } L_1 = 0.
+\end{aligned}
+$$ {#eq-ipw-tv-exercise-weights}
+These weights undo the dependence of $A_1$ on $L_1$,
+so in the [pseudo-population](02-randomized-experiments.qmd#def-pseudo-population-ch2) treatment at each time is [independent](https://morrison-lab.github.io/pds/independence.html#def-indpt) of $L_1$.
+@prp-ipw-tv-identification states the general result.
+:::
+
 ::: {#prp-ipw-tv-identification}
 ## IP weighting identifies the counterfactual mean
 
@@ -366,6 +399,30 @@ This model is unsaturated: one unknown per strategy on the left, two parameters 
 The average causal effect is $\E{Y^{\bar{a}}} - \E{Y^{\bar{a} = \bar{0}}} = \beta_1 \times \mathrm{cum}(\bar{a})$.
 :::
 
+::: {#exr-msm-tv-unweighted}
+## Unweighted Fit of a Marginal Structural Model
+
+In an [observational study](03-observational-studies.qmd#def-observational-study) with [treatment-confounder feedback](20-treatment-confounder-feedback.qmd#def-treatment-confounder-feedback),
+each covariate $L_k$ affects later treatment and the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome),
+and is itself affected by earlier treatment.
+The [marginal structural model](#def-msm-tv) $\E{Y^{\bar{a}}} = \beta_0 + \beta_1 \mathrm{cum}(\bar{a})$ is correct.
+An analyst fits $\condE{Y}{\bar{A}} = \theta_0 + \theta_1 \mathrm{cum}(\bar{A})$ by ordinary least squares, without weights.
+
+Is the unweighted [estimate](10-random-variability.qmd#def-estimate) of $\theta_1$ [consistent](01-introduction.qmd#def-consistent-estimator) for the causal $\beta_1$?
+:::
+
+---
+
+::: {#sol-msm-tv-unweighted .solution}
+No: in general the unweighted [estimate](10-random-variability.qmd#def-estimate) is not [consistent](01-introduction.qmd#def-consistent-estimator) for $\beta_1$.
+The unweighted fit estimates the associational $\theta_1$,
+which mixes the effect of treatment with the [confounding](07-confounding.qmd#def-confounding) by $L_k$ of later treatment and the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome).
+Weighting each person by $SW^{\bar{A}}$ or $W^{\bar{A}}$ creates a [pseudo-population](02-randomized-experiments.qmd#def-pseudo-population-ch2)
+in which treatment at each time no longer depends on $L_k$.
+Under the [identifiability conditions](03-observational-studies.qmd#def-identifiability-conditions), the [weighted least squares](12-ip-weighting-marginal-structural-models.qmd#def-weighted-least-squares) fit in that pseudo-population is consistent for $\beta_1$,
+as @prp-msm-tv-wls states.
+:::
+
 ---
 
 ::: {#prp-msm-tv-wls}
@@ -412,6 +469,31 @@ Its parameters are estimated by fitting the associational model
 $\E{Y \mid \bar{A}, V} = \theta_0 + \theta_1 \mathrm{cum}(\bar{A}) + \theta_2 V + \theta_3 \mathrm{cum}(\bar{A}) V$
 by weighted least squares with $W^{\bar{A}}$ or, better,
 $SW^{\bar{A}}(V) = \prod_{k=0}^{K} f(A_k \mid \trthist{k-1}, V) / f(A_k \mid \trthist{k-1}, \covhist{k})$.
+:::
+
+::: {#exr-msm-effect-modification-tv}
+## Effect Modification by a Baseline Variable
+
+An analyst studies [effect modification](04-effect-modification.qmd#def-effect-modification) by $V$, a dichotomous variable measured at baseline as part of $L_0$.
+The [marginal structural model](#def-msm-effect-modification-tv) with the product term $\mathrm{cum}(\bar{a}) V$ is correct,
+and [sequential exchangeability](19-time-varying-treatments.qmd#def-seq-exchangeability), [positivity](02-randomized-experiments.qmd#def-positivity-ch2), and [consistency](01-introduction.qmd#def-consistency-ch1) hold.
+The analyst fits the associational [model](11-why-model.qmd#def-model) with the same terms by [weighted least squares](12-ip-weighting-marginal-structural-models.qmd#def-weighted-least-squares),
+with weights $SW^{\bar{A}}(V)$ from a correct treatment model.
+
+Is the weighted-fit coefficient of $\mathrm{cum}(\bar{A}) V$ [consistent](01-introduction.qmd#def-consistent-estimator) for the causal $\beta_3$?
+:::
+
+---
+
+::: {#sol-msm-effect-modification-tv .solution}
+Yes: the weighted-fit coefficient is [consistent](01-introduction.qmd#def-consistent-estimator) for $\beta_3$.
+The numerator of $SW^{\bar{A}}(V)$ depends only on past treatment and $V$,
+so the weights still remove the dependence of treatment on the rest of $\covhist{k}$.
+In the resulting [pseudo-population](02-randomized-experiments.qmd#def-pseudo-population-ch2),
+treatment is [independent](https://morrison-lab.github.io/pds/independence.html#def-cind) of the [confounders](07-confounding.qmd#def-confounder-ch7) given $V$,
+and $V$, measured at baseline, is not affected by treatment.
+The associational [model](11-why-model.qmd#def-model) there has the same coefficients as the causal one,
+as @prp-msm-effect-modification-tv-wls states.
 :::
 
 ---
@@ -527,6 +609,33 @@ For a continuous $Y$, use a linear model [@hernan2020causal, p. 288].
 This estimator is due to Bang and Robins (2005), building on Robins (2000).
 It is a targeted minimum loss-based estimator (TMLE) in the terminology of van der Laan and coauthors
 [@hernan2020causal, p. 287].
+:::
+
+---
+
+::: {#exr-dr-one-correct-model-per-time}
+## One Correct Model at Each Time
+
+With two time points ($K = 1$), an analyst runs the [doubly robust estimator](#def-doubly-robust-tv) of @alg-dr-time-varying for "always treated".
+The treatment [model](11-why-model.qmd#def-model) at time 0 is correct, and the one at time 1 is wrong.
+The [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) model at time 1 is correct, and the one at time 0 is wrong.
+[Positivity](02-randomized-experiments.qmd#def-positivity-ch2), [sequential exchangeability](19-time-varying-treatments.qmd#def-seq-exchangeability), and [consistency](01-introduction.qmd#def-consistency-ch1) hold.
+
+Is the [estimate](10-random-variability.qmd#def-estimate) of $\E{Y^{\bar{a} = \bar{1}}}$ [consistent](01-introduction.qmd#def-consistent-estimator)?
+:::
+
+---
+
+::: {#sol-dr-one-correct-model-per-time .solution}
+Yes: the [estimate](10-random-variability.qmd#def-estimate) is [consistent](01-introduction.qmd#def-consistent-estimator).
+Neither full set of [models](11-why-model.qmd#def-model) is correct.
+Still, the treatment model is correct up to time 0,
+and the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) model is correct from time 1 on.
+A split of that kind keeps the [estimator](01-introduction.qmd#def-estimator-ch1) consistent.
+It is a third route,
+beyond all treatment models correct or all outcome models correct.
+With $K = 1$ there are $K + 2 = 3$ routes,
+as @prp-dr-k-plus-2-robust states.
 :::
 
 ---
