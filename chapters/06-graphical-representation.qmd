@@ -754,11 +754,27 @@ in at least one level of $L$.
 ::: {#exm-collider-heart-disease}
 ## Haplotype and Smoking Among People with Heart Disease
 
-In @fig-dag-6-4, restrict to people with heart disease ($L=1$, book Figure 6.7).
+In @fig-dag-6-4, restrict to people with heart disease ($L=1$, @fig-dag-6-7).
 Intuitively, among them someone without the haplotype is more likely to have the other cause, smoking,
 which would make $A$ and $Y$ inversely associated given $L=1$.
 In the extreme case where $L = 1$ exactly when $A = 1$ or $Y = 1$,
 among those with $L=1$ the absence of one cause guarantees the presence of the other.
+
+```{r}
+#| label: fig-dag-6-7
+#| echo: false
+#| fig-width: 4
+#| fig-height: 2.5
+#| fig-cap: "Book Figure 6.7: the diagram of Book Figure 6.4 with heart disease $L$ conditioned on (square)."
+#| fig-alt: "Causal diagram with nodes A, L and Y in a row. Arrows run from A to L and from Y to L. L is drawn as a square because the analysis conditions on it."
+draw_dag('dag {
+  A [pos="0,0"]
+  L [pos="1,0"]
+  Y [pos="2,0"]
+  A -> L
+  Y -> L
+}', conditioned = "L")
+```
 :::
 
 ::: {.callout-warning title="The Diagram Does Not Fix the Sign"}
@@ -935,7 +951,8 @@ The **faithfulness assumption** is that this holds
 ::: {#exm-faithfulness-collider}
 ## Faithfulness and a Conditioned-On Collider
 
-In @fig-dag-6-4 with $L$ conditioned on (book Figure 6.7), $A$ and $Y$ are d-connected given $\{L\}$.
+In @fig-dag-6-4 with $L$ conditioned on (@fig-dag-6-7),
+$A$ and $Y$ are [d-connected](#def-d-separation) given $\{L\}$.
 Under faithfulness, then, $A$ and $Y$ are not independent given $L$:
 they are associated in at least one level of $L$.
 :::
@@ -1272,10 +1289,35 @@ Investigators stratify by quality of care $V$ and find effect modification by $V
 
 ### Two Caveats
 
+@fig-dag-6-13 adds therapy complications $N$,
+which lie on a [causal path](#def-path) from quality of care $V$ to death $Y$.
+
+```{r}
+#| label: fig-dag-6-13
+#| echo: false
+#| fig-width: 4
+#| fig-height: 2.5
+#| fig-cap: "Book Figure 6.13: Book Figure 6.12 plus therapy complications $N$, which quality of care $V$ affects and which affect death $Y$."
+#| fig-alt: "Causal diagram with A and Y on the bottom row, V above between them, and N above Y. Arrows run from A to Y, from V to Y, from V to N and from N to Y."
+draw_dag('dag {
+  A [pos="0,0"]
+  V [pos="1,1"]
+  N [pos="2,1.6"]
+  Y [pos="2,0"]
+  V -> N
+  N -> Y
+  V -> Y
+  A -> Y
+}')
+```
+
+---
+
 ::: {.callout-warning title="What the Diagram Does Not Say About Effect Modification"}
 1. @fig-dag-6-12 would be valid **without** $V$, since $V$ is not a common cause of $A$ and $Y$;
    $V$ appears only because the question refers to it.
-   Variables on the path from $V$ to $Y$, such as therapy complications $N$ (book Figure 6.13), could also be effect modifiers.
+   Variables on a causal path from $V$ to $Y$, such as therapy complications $N$ (@fig-dag-6-13),
+   could also be [effect modifiers](04-effect-modification.qmd#def-effect-modification).
 2. @fig-dag-6-12 does **not** show whether, or how, $V$ modifies the effect of $A$.
    It cannot distinguish:
    - effects in the same direction in both strata of $V$;
