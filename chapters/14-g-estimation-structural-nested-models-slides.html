@@ -163,11 +163,11 @@
 </section>
 <section class="slide level2">
 
-<p>Chapters 12 and 13 estimated the average causal effect of smoking cessation on weight gain with IP weighting and standardization. This chapter describes the third <strong>g-method</strong>: <strong>g-estimation</strong>, applied to the same NHEFS data. Models whose parameters are estimated by g-estimation are called <strong>structural nested models</strong>.</p>
+<p>Chapters 12 and 13 used <a href="../chapters/02-randomized-experiments.html#def-ip-weights">IP weighting</a> and <a href="../chapters/02-randomized-experiments.html#def-standardization">standardization</a> to <a href="../chapters/10-random-variability.html#def-estimate">estimate</a> how much weight people gain, on average, because they quit smoking. This chapter applies the third <a href="../chapters/07-confounding.html#def-g-methods-ch7">g-method</a>, <a href="#/def-g-estimation"><strong>g-estimation</strong></a>, to the same NHEFS data. G-estimation estimates the <a href="../chapters/11-why-model.html#def-parametric-conditional-mean-model">parameters</a> of <a href="#/def-snmm"><strong>structural nested models</strong></a>. The chapter defines both terms later.</p>
 <aside class="notes">
 <p>This chapter is based on <span class="citation" data-cites="hernan2020causal">Hernán and Robins (<a href="#/references" role="doc-biblioref" onclick="">2020, chap. 14</a>, pp.&nbsp;187-198)</span>.</p>
-<p><strong>Why g-methods?</strong> IP weighting, standardization, and g-estimation are called g-methods because they are designed for generalized treatment contrasts involving time-varying treatments. For time-fixed treatments they may be overkill, but the simple setting lets us focus on their main features before Part III.</p>
-<p><strong>Why only now?</strong> IP weighting and standardization appeared already in Part I (Chapter 2). G-estimation waits until Part II because it is easiest to describe with a structural model, even a saturated one. The three g-methods rest on different modeling assumptions.</p>
+<p><strong>Why <a href="../chapters/07-confounding.html#def-g-methods-ch7">g-methods</a>?</strong> The “g” in g-methods stands for “generalized”: <a href="../chapters/02-randomized-experiments.html#def-ip-weights">IP weighting</a>, <a href="../chapters/02-randomized-experiments.html#def-standardization">standardization</a>, and g-estimation can all handle contrasts of treatments that change over time. Simpler methods would do for a treatment given once. We use g-methods here to learn them before the harder problems of Part III.</p>
+<p><strong>Why only now?</strong> IP weighting and standardization appeared already in Part I (Chapter 2). G-estimation waits until Part II because it is easiest to describe with a structural <a href="../chapters/11-why-model.html#def-model">model</a>, even a saturated one. Each of the three g-methods makes its own <a href="../chapters/11-why-model.html#def-identifiability-modeling-assumptions">modeling assumptions</a>.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -187,16 +187,20 @@
 </section>
 <section class="slide level2">
 
-<p><strong>Setting</strong> (as in Chapters 12-13): 1566 cigarette smokers aged 25-74 in NHEFS.</p>
+<div id="exm-nhefs-g-estimation-setting" class="theorem example">
+<p><span class="theorem-title"><strong>Example 1 (The NHEFS Question, Again)</strong></span> As in Chapters 12-13, the data are 1566 cigarette smokers aged 25-74 in NHEFS.</p>
 <ul>
 <li>Treatment <span class="math inline">\(A\)</span>: quitting smoking (<span class="math inline">\(A = 1\)</span>) vs.&nbsp;not (<span class="math inline">\(A = 0\)</span>)</li>
-<li>Outcome <span class="math inline">\(Y\)</span>: weight gain (kg)</li>
-<li>Covariates <span class="math inline">\(L\)</span>: sex, age, race, education, intensity and duration of smoking, physical activity in daily life, recreational exercise, and weight</li>
-<li>Assumption: conditional exchangeability given <span class="math inline">\(L\)</span></li>
+<li><a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">Outcome</a> <span class="math inline">\(Y\)</span>: weight gain (kg)</li>
+<li>Covariates <span class="math inline">\(L\)</span>: baseline weight, demographics (age, sex, race, education), smoking history (cigarettes/day, years of smoking), and activity (exercise, activity on a usual day)</li>
+<li>Assumption: <a href="../chapters/02-randomized-experiments.html#def-conditional-exchangeability">conditional exchangeability</a> given <span class="math inline">\(L\)</span></li>
 </ul>
-<p>Chapters 12-13 targeted the <strong>population</strong> average causal effect <span id="eqn-32d79c86" class="equation-anchor-auto"><span class="math display">\[{\mathbb{E}\mathopen{}\left[Y^{a=1,c=0}\right]\mathclose{}} - {\mathbb{E}\mathopen{}\left[Y^{a=0,c=0}\right]\mathclose{}}\]</span></span> the mean weight difference had everybody been treated and uncensored vs.&nbsp;untreated and uncensored.</p>
+<p>Chapters 12-13 targeted the <strong>population</strong> <a href="../chapters/01-introduction.html#def-average-causal-effect">average causal effect</a> <a href="../chapters/12-ip-weighting-marginal-structural-models.html#def-effect-without-censoring">in the absence of censoring</a>,</p>
+<p><span id="eq-nhefs-g-estimation-setting"><span class="math display">\[{\mathbb{E}\mathopen{}\left[Y^{a=1,c=0}\right]\mathclose{}} - {\mathbb{E}\mathopen{}\left[Y^{a=0,c=0}\right]\mathclose{}}, \tag{1}\]</span></span></p>
+<p>the mean weight difference had everybody been treated and uncensored vs.&nbsp;untreated and uncensored.</p>
+</div>
 <aside class="notes">
-<p>The analysis is restricted to individuals with known sex, age, race, weight, height, education, alcohol use, and smoking intensity at baseline (1971-75) and follow-up (1982), who answered the baseline medical history questionnaire.</p>
+<p>As in Chapters 12-13, the analysis keeps only individuals who answered the medical history questionnaire at baseline (1971-75) and whose weight, height, smoking intensity, alcohol use, age, sex, race, and education are known at baseline and follow-up (1982) <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 187</a>)</span>.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -211,14 +215,18 @@
 </section>
 <section id="effects-within-strata-of-l" class="slide level2">
 <h2>Effects Within Strata of <span class="math inline">\(L\)</span></h2>
-<p>This chapter instead targets the effect <strong>within each stratum</strong> of <span class="math inline">\(L\)</span>: <span id="eqn-094844ce" class="equation-anchor-auto"><span class="math display">\[{\mathbb{E}\mathopen{}\left[Y^{a=1,c=0} \mid L\right]\mathclose{}} - {\mathbb{E}\mathopen{}\left[Y^{a=0,c=0} \mid L\right]\mathclose{}}\]</span></span></p>
+<p>This chapter instead targets the effect <strong>within each <a href="../chapters/04-effect-modification.html#def-stratified-analysis">stratum</a></strong> of <span class="math inline">\(L\)</span>:</p>
+<p><span id="eq-effects-within-strata"><span class="math display">\[{{\mathbb{E}\mathopen{}\left[Y^{a=1,c=0} \mid L\right]\mathclose{}}} - {{\mathbb{E}\mathopen{}\left[Y^{a=0,c=0} \mid L\right]\mathclose{}}} \tag{2}\]</span></span></p>
+<div id="rem-routes-to-stratum-effects" class="proof remark">
+<p><span class="proof-title"><em>Remark 1</em> (Three Routes to Stratum-Specific Effects). </span></p>
 <ul>
-<li>With extremely large data, one could estimate the effect separately in every stratum <span class="math inline">\(L = l\)</span> (Chapter 4), e.g., {non-quitter, female, white, age 26, college dropout, 15 cigarettes/day, 12 years of smoking, moderate exercise, very active, weight 112 kg}</li>
-<li>Alternatively, add all of <span class="math inline">\(L\)</span> and all <span class="math inline">\(A \times L\)</span> product terms to the marginal structural model (Section 12.5): then <span class="math inline">\(SW^A(L) = 1\)</span> and the unweighted outcome regression, if correctly specified, adjusts for all confounding by <span class="math inline">\(L\)</span> (Chapter 15)</li>
-<li>G-estimation of a <strong>structural nested model</strong> is a third route</li>
+<li><strong><a href="../chapters/02-randomized-experiments.html#def-stratification-ch2">Stratification</a></strong>: with an enormous dataset, one could <a href="../chapters/10-random-variability.html#def-estimate">estimate</a> the effect separately in every <a href="../chapters/04-effect-modification.html#def-stratified-analysis">stratum</a> of <span class="math inline">\(L\)</span> (Chapter 4). Each stratum fixes <strong>every</strong> covariate at once: sex, race, an exact age, an exact number of cigarettes per day, an exact weight, and so on. E.g., one stratum holds only white women of age 26 who dropped out of college, smoke 15 cigarettes/day, and weigh 112 kg.</li>
+<li><strong><a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">Outcome</a> regression</strong>: add all of <span class="math inline">\(L\)</span> and all <span class="math inline">\(A \times L\)</span> product terms to the <a href="../chapters/12-ip-weighting-marginal-structural-models.html#def-msm">marginal structural model</a>, which makes it a <a href="../chapters/12-ip-weighting-marginal-structural-models.html#def-faux-msm">faux marginal structural model</a>. The <a href="../chapters/12-ip-weighting-marginal-structural-models.html#def-stabilized-weights-v">stabilized weights</a> <span class="math inline">\(SW^A(L)\)</span> are then all equal to 1. The unweighted outcome regression, if <a href="../chapters/11-why-model.html#def-model">correctly specified</a>, adjusts for all <a href="../chapters/07-confounding.html#def-confounding">confounding</a> by <span class="math inline">\(L\)</span> (Chapter 15).</li>
+<li><a href="#/def-g-estimation"><strong>G-estimation</strong></a> of a <a href="#/def-snmm">structural nested model</a>: this chapter.</li>
 </ul>
+</div>
 <aside class="notes">
-<p>For effects in a subset (e.g., individuals aged 45) one could also use marginal structural models with product terms (Chapter 12) or standardize to that subset only (Chapter 13).</p>
+<p>For effects in a subset (e.g., individuals aged 45) one could also use <a href="../chapters/12-ip-weighting-marginal-structural-models.html#def-msm">marginal structural models</a> with product terms (Chapter 12) or standardize to that subset only (Chapter 13).</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -238,10 +246,19 @@
 </section>
 <section class="slide level2">
 
-<p>Conditional exchangeability says that, within levels of <span class="math inline">\(L\)</span>, the treated and untreated would have the same outcome distribution under the same treatment level: <span id="eqn-5d92f9cd" class="equation-anchor-auto"><span class="math display">\[Y^a \perp\!\!\!\perp A \mid L \quad \text{for } a = 0, 1\]</span></span></p>
-<p>For <span class="math inline">\(Y^{a=0}\)</span>: knowing <span class="math inline">\(Y^{a=0}\)</span> does not help distinguish quitters from non-quitters with the same <span class="math inline">\(L\)</span>. For a dichotomous <span class="math inline">\(A\)</span> this is equivalent to <span id="eqn-24a10409" class="equation-anchor-auto"><span class="math display">\[\Pr[A = 1 \mid Y^{a=0}, L] = \Pr[A = 1 \mid L]\]</span></span></p>
+<p><a href="../chapters/02-randomized-experiments.html#def-conditional-exchangeability">Conditional exchangeability</a> says that the <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> distribution under a given treatment level, within levels of <span class="math inline">\(L\)</span>, would be the same among the treated as among the untreated:</p>
+<p><span id="eq-14-2-exchangeability-revisited"><span class="math display">\[Y^a \perp\!\!\!\perp A \mid L \quad \text{for } a = 0, 1 \tag{3}\]</span></span></p>
+<div id="prp-exchangeability-treatment-probability" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1 (Under Exchangeability, the Counterfactual Does Not Predict Treatment, and Conversely <!-- check-exercise-before-result: allow (exercises are added in win#157) -->)</strong></span> Let <span class="math inline">\(A\)</span> be dichotomous. <a href="../chapters/02-randomized-experiments.html#def-conditional-exchangeability">Conditional exchangeability</a> for <span class="math inline">\(Y^{a=0}\)</span> given <span class="math inline">\(L\)</span> holds if and only if, within levels of <span class="math inline">\(L\)</span>, the <a href="../chapters/01-introduction.html#def-counterfactual-outcome">counterfactual outcome</a> <span class="math inline">\(Y^{a=0}\)</span> does not predict treatment. In symbols, <span class="math inline">\(Y^{a=0} \perp\!\!\!\perp A \mid L\)</span> if and only if</p>
+<p><span id="eq-exchangeability-treatment-probability"><span class="math display">\[\Pr[A = 1 \mid Y^{a=0}, L] = \Pr[A = 1 \mid L] \tag{4}\]</span></span></p>
+<p>with probability 1 <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 188</a>)</span>.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>Because <span class="math inline">\(A\)</span> takes only the values 0 and 1, its conditional distribution given <span class="math inline">\((Y^{a=0}, L)\)</span> is determined by <span class="math inline">\(\Pr[A = 1 \mid Y^{a=0}, L]\)</span>, and its conditional distribution given <span class="math inline">\(L\)</span> is determined by <span class="math inline">\(\Pr[A = 1 \mid L]\)</span>. Conditional <a href="../chapters/01-introduction.html#def-independence">independence</a> <span class="math inline">\(Y^{a=0} \perp\!\!\!\perp A \mid L\)</span> means that these two conditional distributions are the same, which holds exactly when the two probabilities are equal.</p>
+</div>
+<p>In words: knowing <span class="math inline">\(Y^{a=0}\)</span> does not help distinguish quitters from non-quitters with the same <span class="math inline">\(L\)</span>.</p>
 <aside class="notes">
-<p>The book’s margin note: if this paragraph feels repetitious given earlier discussions of exchangeability, “we could not be happier” <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 188</a>)</span>.</p>
+<p>A margin note in the book says that if this material feels repetitious after earlier discussions of <a href="../chapters/02-randomized-experiments.html#def-exchangeability">exchangeability</a>, “we could not be happier” <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 188</a>)</span>.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -256,38 +273,66 @@
 </section>
 <section id="a-logistic-model-including-the-counterfactual" class="slide level2">
 <h2>A Logistic Model Including the Counterfactual</h2>
-<p><span id="eqn-11b348a2" class="equation-anchor-auto"><span class="math display">\[\operatorname{logit}\Pr[A = 1 \mid Y^{a=0}, L] = \alpha_0 + \alpha_1 Y^{a=0} + \alpha_2 L\]</span></span></p>
+<p>Suppose we <a href="../chapters/11-why-model.html#def-model">model</a> treatment given the covariates <strong>and</strong> the <a href="../chapters/01-introduction.html#def-counterfactual-outcome">counterfactual outcome</a>:</p>
+<p><span id="eq-logistic-model-including-counterfactual"><span class="math display">\[\operatorname{logit}\Pr[A = 1 \mid Y^{a=0}, L] = \alpha_0 + \alpha_1 Y^{a=0} + {\alpha_2}^{\top} L \tag{5}\]</span></span></p>
 <ul>
-<li><span class="math inline">\(\alpha_2 L = \sum_{j=1}^{p} \alpha_{2j} L_j\)</span> for <span class="math inline">\(L = (L_1, \ldots, L_p)\)</span></li>
+<li><span class="math inline">\({\alpha_2}^{\top} L = \sum_{j=1}^p\alpha_{2j} L_j\)</span> for <span class="math inline">\(L = {(L_1, \ldots, L_p)}^{\top}\)</span></li>
 <li>Same as the model for the IP weight denominator in Chapter 12, plus <span class="math inline">\(Y^{a=0}\)</span> as a covariate</li>
 <li>We cannot fit it, since <span class="math inline">\(Y^{a=0}\)</span> is unknown for the treated</li>
 </ul>
-<p><strong>Question</strong>: If we could fit it, and exchangeability held and the model were correct, what would <span class="math inline">\(\hat\alpha_1\)</span> be?</p>
-<p><strong>Answer</strong>: its expected value is <strong>zero</strong>, because <span class="math inline">\(Y^{a=0}\)</span> does not predict <span class="math inline">\(A\)</span> given <span class="math inline">\(L\)</span>. This is half of g-estimation; the other half is the structural model.</p>
+<p><strong>Question</strong>: Suppose we could fit it, <a href="../chapters/02-randomized-experiments.html#def-exchangeability">exchangeability</a> held, and the model were correct. What would we expect <span class="math inline">\(\hat{\alpha}_1\)</span> to be?</p>
+</section>
+<section class="slide level2">
+
+<div id="prp-alpha1-zero" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 2 (Under Exchangeability, the Counterfactual Has Coefficient Zero <!-- check-exercise-before-result: allow (exercises are added in win#157) -->)</strong></span> Let <span class="math inline">\(A\)</span> be dichotomous. Suppose that</p>
+<ul>
+<li><a href="../chapters/02-randomized-experiments.html#def-conditional-exchangeability">conditional exchangeability</a> holds for <span class="math inline">\(Y^{a=0}\)</span>: <span class="math inline">\(Y^{a=0} \perp\!\!\!\perp A \mid L\)</span>;</li>
+<li><a href="../chapters/02-randomized-experiments.html#def-positivity-ch2">positivity</a> holds: <span class="math inline">\(\Pr[A = 1 \mid L] \in (0, 1)\)</span> with probability 1;</li>
+<li>the logistic <a href="../chapters/11-why-model.html#def-model">model</a> <span class="math inline">\(\operatorname{logit}\Pr[A = 1 \mid Y^{a=0}, L] = \alpha_0 + \alpha_1 Y^{a=0} + {\alpha_2}^{\top} L\)</span> is <a href="../chapters/11-why-model.html#def-model">correctly specified</a>; and</li>
+<li><span class="math inline">\(Y^{a=0}\)</span> still varies within levels of <span class="math inline">\(L\)</span>, so that it is not a function of <span class="math inline">\(L\)</span> alone.</li>
+</ul>
+<p>Then the coefficient of the <a href="../chapters/01-introduction.html#def-counterfactual-outcome">counterfactual outcome</a> is zero <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 189</a>)</span>:</p>
+<p><span id="eq-alpha1-zero"><span class="math display">\[\alpha_1 = 0. \tag{6}\]</span></span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>By <a href="#/prp-exchangeability-treatment-probability" class="quarto-xref">Proposition&nbsp;1</a>, <span class="math inline">\(\operatorname{logit}\Pr[A = 1 \mid Y^{a=0}, L] = \operatorname{logit}\Pr[A = 1 \mid L]\)</span>, where <a href="../chapters/02-randomized-experiments.html#def-positivity-ch2">positivity</a> makes both sides finite. So the right-hand side of the <a href="../chapters/11-why-model.html#def-model">model</a>, <span class="math inline">\(\alpha_0 + \alpha_1 Y^{a=0} + {\alpha_2}^{\top} L\)</span>, is a function of <span class="math inline">\(L\)</span> alone, and therefore <span class="math inline">\(\alpha_1 Y^{a=0}\)</span> is too. If <span class="math inline">\(\alpha_1\)</span> were not 0, then <span class="math inline">\(Y^{a=0}\)</span> would be a function of <span class="math inline">\(L\)</span> alone, which the last condition rules out.</p>
+</div>
+<p><strong>Answer</strong>: so we would expect an <a href="../chapters/10-random-variability.html#def-estimate">estimate</a> near <strong>zero</strong>: within levels of <span class="math inline">\(L\)</span>, the counterfactual <span class="math inline">\(Y^{a=0}\)</span> carries no information about <span class="math inline">\(A\)</span>. This lack of information is half of <a href="#/def-g-estimation">g-estimation</a>, defined later in Section 14.5. The other half is a structural model.</p>
 </section></section>
 <section>
 <section id="structural-nested-mean-models-pp.-189-191" class="title-slide slide level1 center" data-number="3">
 <h1><span class="header-section-number">3</span> 14.3 Structural Nested Mean Models (pp.&nbsp;189-191)</h1>
 
 </section>
-<section class="slide level2">
-
-<p>Target: <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^{a=1} \mid L\right]\mathclose{}} - {\mathbb{E}\mathopen{}\left[Y^{a=0} \mid L\right]\mathclose{}} = {\mathbb{E}\mathopen{}\left[Y^{a=1} - Y^{a=0} \mid L\right]\mathclose{}}\)</span> (the difference of means equals the mean of differences). Ignore censoring for now.</p>
-<p><strong>No effect modification by <span class="math inline">\(L\)</span></strong>: <span id="eqn-4f5d2324" class="equation-anchor-auto"><span class="math display">\[{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid L\right]\mathclose{}} = \beta_1 a\]</span></span></p>
-<ul>
-<li>No intercept <span class="math inline">\(\beta_0\)</span> and no main effect of <span class="math inline">\(L\)</span>: these cancel in the difference</li>
-</ul>
-<p><strong>Effect modification by <span class="math inline">\(L\)</span></strong> (e.g., larger effect in heavy smokers): <span id="eqn-909d1eaa" class="equation-anchor-auto"><span class="math display">\[{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid L\right]\mathclose{}} = \beta_1 a + \beta_2 a L\]</span></span></p>
+<section id="modeling-the-effect-not-the-mean" class="slide level2">
+<h2>Modeling the Effect, Not the Mean</h2>
+<p>The target is the <a href="../chapters/01-introduction.html#def-average-causal-effect">average causal effect</a> within levels of <span class="math inline">\(L\)</span>, which is also the mean of the individual effects:</p>
+<p><span id="eq-modeling-effect-not-mean"><span class="math display">\[{{\mathbb{E}\mathopen{}\left[Y^{a=1} \mid L\right]\mathclose{}}} - {{\mathbb{E}\mathopen{}\left[Y^{a=0} \mid L\right]\mathclose{}}} = {{\mathbb{E}\mathopen{}\left[Y^{a=1} - Y^{a=0} \mid L\right]\mathclose{}}} \tag{7}\]</span></span></p>
+<p>Ignore censoring for now.</p>
+<div id="exm-conditional-effect-models" class="theorem example">
+<p><span class="theorem-title"><strong>Example 2 (Two Models for the Conditional Effect of Quitting)</strong></span> <em>No <a href="../chapters/04-effect-modification.html#def-effect-modification">effect modification</a> by <span class="math inline">\(L\)</span></em>: quitting has the same average effect <span class="math inline">\(\beta_1\)</span> in every <a href="../chapters/04-effect-modification.html#def-stratified-analysis">stratum</a>,</p>
+<p><span id="eq-conditional-effect-models"><span class="math display">\[{{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid L\right]\mathclose{}}} = \beta_1 a. \tag{8}\]</span></span></p>
+<p><em><a href="../chapters/04-effect-modification.html#def-effect-modification">Effect modification</a> by <span class="math inline">\(L\)</span></em>, e.g., a larger effect in heavy smokers:</p>
+<p><span id="eq-conditional-effect-models-2"><span class="math display">\[{{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid L\right]\mathclose{}}} = \beta_1 a + a {\beta_2}^{\top} L. \tag{9}\]</span></span></p>
+</div>
 </section>
 <section id="conditioning-on-treatment" class="slide level2">
 <h2>Conditioning on Treatment</h2>
-<p>Under <span class="math inline">\(Y^a \perp\!\!\!\perp A \mid L\)</span>, the treated and untreated are the same type of people within levels of <span class="math inline">\(L\)</span>, so the conditional effect is the same in both groups and we can write:</p>
 <div id="def-snmm" class="theorem definition">
-<p><span class="theorem-title"><strong>Definition 1 (Structural Nested Mean Model)</strong></span> <span id="eqn-db14e922" class="equation-anchor-auto"><span class="math display">\[{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid A = a, L\right]\mathclose{}} = \beta_1 a + \beta_2 a L\]</span></span></p>
-<p>The parameters <span class="math inline">\(\beta_1\)</span> and <span class="math inline">\(\beta_2\)</span> (a vector), estimated by g-estimation, quantify the average causal effect of <span class="math inline">\(A\)</span> on <span class="math inline">\(Y\)</span> within levels of <span class="math inline">\(A\)</span> and <span class="math inline">\(L\)</span>.</p>
+<p><span class="theorem-title"><strong>Definition 1 (Structural Nested Mean Model)</strong></span> &nbsp;</p>
+<!-- local-definition-ok: the time-fixed treatment case; ch 21's def-snmm-tv is for time-varying treatments -->
+<p>For a treatment <span class="math inline">\(A\)</span> fixed at a single time, a <strong>structural nested mean model</strong> is a <a href="../chapters/11-why-model.html#def-model">model</a> for the <a href="../chapters/01-introduction.html#def-average-causal-effect">average causal effect</a> of receiving treatment level <span class="math inline">\(a\)</span> rather than level 0, among individuals who received level <span class="math inline">\(a\)</span>, within levels of <span class="math inline">\(L\)</span>. In this chapter it is usually the <a href="../chapters/11-why-model.html#def-linear-model">linear model</a></p>
+<p><span id="eq-snmm"><span class="math display">\[{{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid A = a, L\right]\mathclose{}}} = \beta_1 a + a {\beta_2}^{\top} L, \tag{10}\]</span></span></p>
+<p>where <span class="math inline">\(\beta_1\)</span> is a scalar and <span class="math inline">\(\beta_2\)</span> is a vector with one component per component of <span class="math inline">\(L\)</span> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 189</a>)</span>.</p>
+</div>
+<div id="exm-snmm-smoking-intensity" class="theorem example">
+<p><span class="theorem-title"><strong>Example 3 (Effect Modification by Smoking Intensity)</strong></span> Let the only <a href="../chapters/04-effect-modification.html#def-effect-modification">effect modifier</a> in <span class="math inline">\(L\)</span> be baseline smoking intensity <span class="math inline">\(V\)</span> (cigarettes/day), so the <a href="../chapters/11-why-model.html#def-model">model</a> is</p>
+<p><span id="eq-snmm-smoking-intensity"><span class="math display">\[{{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid A = a, L\right]\mathclose{}}} = \beta_1 a + \beta_2 a V. \tag{11}\]</span></span></p>
+<p>Among quitters who smoked 5 cigarettes/day, the average effect of quitting is <span class="math inline">\(\beta_1 + 5 \beta_2\)</span>. Among quitters who smoked 40 cigarettes/day, it is <span class="math inline">\(\beta_1 + 40 \beta_2\)</span>. If <span class="math inline">\(\beta_2 = 0\)</span>, the effect is <span class="math inline">\(\beta_1\)</span> among quitters of every smoking intensity.</p>
 </div>
 <aside class="notes">
-<p>Robins (1994) first described structural nested models. They are “nested” when treatment is time-varying (Part III).</p>
+<p>Robins (1994) first described structural nested models. They are “nested” when treatment is time-varying (Part III; see the <a href="../chapters/21-g-methods-time-varying.html#def-snmm-tv">time-varying version</a>).</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -300,13 +345,51 @@
           display:block!important;
       }</style></aside>
 </section>
+<section class="slide level2">
+
+<div id="prp-snmm-stratum-effect" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 3 (Exchangeability Makes Conditioning on Treatment Harmless <!-- check-exercise-before-result: allow (exercises are added in win#157) -->)</strong></span> Let <span class="math inline">\(a\)</span> be a treatment level, and suppose that <span class="math inline">\({\mathbb{E}\mathopen{}\left[\mathopen{}\left|Y^a\right|\mathclose{}\right]\mathclose{}}\)</span> and <span class="math inline">\({\mathbb{E}\mathopen{}\left[\mathopen{}\left|Y^{a=0}\right|\mathclose{}\right]\mathclose{}}\)</span> are finite, that <span class="math inline">\(Y^{a} \perp\!\!\!\perp A \mid L\)</span> and <span class="math inline">\(Y^{a=0} \perp\!\!\!\perp A \mid L\)</span>, and that <a href="../chapters/02-randomized-experiments.html#def-positivity-ch2">positivity</a> holds at <span class="math inline">\(a\)</span>: <span class="math inline">\(\Pr[A = a \mid L] &gt; 0\)</span> with probability 1. Then, within levels of <span class="math inline">\(L\)</span>, the <a href="../chapters/01-introduction.html#def-average-causal-effect">average causal effect</a> is the same among those who received level <span class="math inline">\(a\)</span> as among everyone:</p>
+<p><span id="eq-snmm-stratum-effect"><span class="math display">\[{{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid A = a, L\right]\mathclose{}}} = {{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid L\right]\mathclose{}}}. \tag{12}\]</span></span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span><span id="eq-snmm-stratum-effect-proof"><span class="math display">\[
+\begin{aligned}
+{{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid A = a, L\right]\mathclose{}}}
+&amp;= {{\mathbb{E}\mathopen{}\left[Y^a \mid A = a, L\right]\mathclose{}}} - {{\mathbb{E}\mathopen{}\left[Y^{a=0} \mid A = a, L\right]\mathclose{}}} &amp;&amp; \text{(linearity)} \\
+&amp;= {{\mathbb{E}\mathopen{}\left[Y^a \mid L\right]\mathclose{}}} - {{\mathbb{E}\mathopen{}\left[Y^{a=0} \mid A = a, L\right]\mathclose{}}} &amp;&amp; (Y^a \perp\!\!\!\perp A \mid L) \\
+&amp;= {{\mathbb{E}\mathopen{}\left[Y^a \mid L\right]\mathclose{}}} - {{\mathbb{E}\mathopen{}\left[Y^{a=0} \mid L\right]\mathclose{}}} &amp;&amp; (Y^{a=0} \perp\!\!\!\perp A \mid L) \\
+&amp;= {{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid L\right]\mathclose{}}} &amp;&amp; \text{(linearity)}
+\end{aligned}
+\tag{13}\]</span></span></p>
+<p><a href="../chapters/02-randomized-experiments.html#def-positivity-ch2">Positivity</a> makes the event <span class="math inline">\(A = a\)</span> possible at every level of <span class="math inline">\(L\)</span> that occurs.</p>
+</div>
+<p>In words: under <a href="../chapters/02-randomized-experiments.html#def-exchangeability">exchangeability</a>, the treated and the untreated with the same <span class="math inline">\(L\)</span> are comparable, so treatment has the same average effect in both groups. If the conditions hold at every treatment level, a <a href="#/def-snmm">structural nested mean model</a> is therefore also a <a href="../chapters/11-why-model.html#def-model">model</a> for the <a href="../chapters/01-introduction.html#def-average-causal-effect">average causal effect</a> among <strong>all</strong> individuals with the same <span class="math inline">\(L\)</span>.</p>
+</section>
 <section id="why-semiparametric" class="slide level2">
 <h2>Why “Semiparametric”?</h2>
-<ul>
-<li>The parametric g-formula (Chapter 13) also models the outcome conditional on <span class="math inline">\(A\)</span> and <span class="math inline">\(L\)</span></li>
-<li>But a structural nested model is <strong>agnostic</strong> about the intercept and the main effect of <span class="math inline">\(L\)</span>: there is no <span class="math inline">\(\beta_0\)</span> and no <span class="math inline">\(\beta_3 L\)</span></li>
-<li>Leaving these unspecified means fewer assumptions and possibly more robustness to model misspecification than the parametric g-formula</li>
-</ul>
+<div id="rem-snmm-semiparametric" class="proof remark">
+<p><span class="proof-title"><em>Remark 2</em> (A Structural Nested Mean Model Has No Intercept Term and No Main Effect of <span class="math inline">\(L\)</span>). </span>Compare the structural <a href="../chapters/11-why-model.html#def-model">model</a> that also has <a href="../chapters/11-why-model.html#def-parametric-conditional-mean-model">parameters</a> for the <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> under no treatment,</p>
+<p><span id="eq-snmm-semiparametric-2"><span class="math display">\[{{\mathbb{E}\mathopen{}\left[Y^a \mid L\right]\mathclose{}}} = \beta_0 + \beta_1 a + a {\beta_2}^{\top} L + {\beta_3}^{\top} L. \tag{14}\]</span></span></p>
+<p>Subtracting its value at <span class="math inline">\(a = 0\)</span> cancels <span class="math inline">\(\beta_0\)</span> and <span class="math inline">\({\beta_3}^{\top} L\)</span>:</p>
+<p><span id="eq-snmm-semiparametric"><span class="math display">\[
+\begin{aligned}
+{{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid L\right]\mathclose{}}}
+&amp;= (\beta_0 + \beta_1 a + a {\beta_2}^{\top} L + {\beta_3}^{\top} L) - (\beta_0 + {\beta_3}^{\top} L) \\
+&amp;= \beta_1 a + a {\beta_2}^{\top} L.
+\end{aligned}
+\tag{15}\]</span></span></p>
+<p>So a <a href="#/def-snmm">structural nested mean model</a> is <em>agnostic</em> about <span class="math inline">\({{\mathbb{E}\mathopen{}\left[Y^{a=0} \mid L\right]\mathclose{}}}\)</span>, which it leaves unspecified: it is <a href="../chapters/11-why-model.html#def-semiparametric-model">semiparametric</a>. The <a href="../chapters/13-standardization-parametric-g-formula.html#def-parametric-g-formula">parametric g-formula</a> also models the outcome conditional on <span class="math inline">\(A\)</span> and <span class="math inline">\(L\)</span>, but it needs a model for that part too. Fewer assumptions mean that a <a href="#/def-snmm">structural nested model</a> can be more robust to model misspecification <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 189</a>)</span>.</p>
+</div>
+</section>
+<section class="slide level2">
+
+<div id="def-semiparametric-msm" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 2 (Semiparametric Marginal Structural Mean Model)</strong></span> Let <span class="math inline">\(V\)</span> be a component, or a vector of components, of <span class="math inline">\(L\)</span>. A <strong>semiparametric marginal structural mean model</strong> specifies the <a href="../chapters/01-introduction.html#def-average-causal-effect">average causal effect</a> within levels of <span class="math inline">\(V\)</span> and leaves the mean of <span class="math inline">\(Y^{a=0}\)</span> within levels of <span class="math inline">\(V\)</span> unspecified <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 190</a>)</span>. Its linear form is</p>
+<p><span id="eq-semiparametric-msm"><span class="math display">\[{{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid V\right]\mathclose{}}} = \beta_1 a + a {\beta_2}^{\top} V. \tag{16}\]</span></span></p>
+</div>
+<div id="exm-semiparametric-msm-age" class="theorem example">
+<p><span class="theorem-title"><strong>Example 4 (Effect Modification by Age)</strong></span> With <span class="math inline">\(V\)</span> = age, the <a href="../chapters/11-why-model.html#def-model">model</a> <span class="math inline">\({{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid V\right]\mathclose{}}} = \beta_1 a + \beta_2 a V\)</span> says that the average effect of quitting changes by <span class="math inline">\(\beta_2\)</span> kg per year of age. It says nothing about how weight gain without quitting depends on age.</p>
+</div>
 <div class="callout callout-note callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
@@ -316,16 +399,16 @@
 <p><strong>Fine Point 14.1: Marginal vs.&nbsp;Structural Nested Models</strong></p>
 </div>
 <div class="callout-content">
-<p>Consider the marginal structural model for a continuous covariate <span class="math inline">\(V\)</span> (a component of <span class="math inline">\(L\)</span>): <span id="eqn-bf7a39d9" class="equation-anchor-auto"><span class="math display">\[{\mathbb{E}\mathopen{}\left[Y^a \mid V\right]\mathclose{}} = \beta_0 + \beta_1 a + \beta_2 a V + \beta_3 V\]</span></span></p>
+<p>Let <span class="math inline">\(V\)</span> be one continuous component of <span class="math inline">\(L\)</span>, and consider the <a href="../chapters/12-ip-weighting-marginal-structural-models.html#def-msm-effect-modification">marginal structural model with an effect modifier</a></p>
+<p><span id="eq-why-semiparametric"><span class="math display">\[{{\mathbb{E}\mathopen{}\left[Y^a \mid V\right]\mathclose{}}} = \beta_0 + \beta_1 a + \beta_2 a V + \beta_3 V \tag{17}\]</span></span></p>
 <ul>
-<li><span class="math inline">\(\beta_1 + \beta_2 v = {\mathbb{E}\mathopen{}\left[Y^{a=1} - Y^{a=0} \mid V = v\right]\mathclose{}}\)</span>, the effect in individuals with <span class="math inline">\(V = v\)</span></li>
-<li><span class="math inline">\(\beta_0 + \beta_3 v = {\mathbb{E}\mathopen{}\left[Y^{a=0} \mid V = v\right]\mathclose{}}\)</span></li>
+<li><span class="math inline">\(\beta_1 + \beta_2 v = {{\mathbb{E}\mathopen{}\left[Y^{a=1} - Y^{a=0} \mid V = v\right]\mathclose{}}}\)</span>, the effect in individuals with <span class="math inline">\(V = v\)</span></li>
+<li><span class="math inline">\(\beta_0 + \beta_3 v = {{\mathbb{E}\mathopen{}\left[Y^{a=0} \mid V = v\right]\mathclose{}}}\)</span></li>
 </ul>
-<p>If only the effect is of interest, leave <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^{a=0} \mid V\right]\mathclose{}}\)</span> unspecified: <span id="eqn-1afa9234" class="equation-anchor-auto"><span class="math display">\[{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid V\right]\mathclose{}} = \beta_1 a + \beta_2 a V\]</span></span></p>
-<p>This <strong>semiparametric marginal structural mean model</strong> is more robust when <span class="math inline">\(V\)</span> is continuous or high-dimensional, because a misspecified model <span class="math inline">\(\beta_0 + \beta_3 V\)</span> can bias <span class="math inline">\((\hat \beta_1, \hat \beta_2)\)</span> through correlated estimates.</p>
+<p>If only the effect is of interest, we can leave <span class="math inline">\({{\mathbb{E}\mathopen{}\left[Y^{a=0} \mid V\right]\mathclose{}}}\)</span> unspecified and use the <a href="../chapters/11-why-model.html#def-semiparametric-model">semiparametric model</a> of <a href="#/def-semiparametric-msm" class="quarto-xref">Definition&nbsp;2</a> instead. It is more robust for a continuous <span class="math inline">\(V\)</span> or a <span class="math inline">\(V\)</span> with many components: a <a href="../chapters/11-why-model.html#def-model">misspecified</a> <a href="../chapters/11-why-model.html#def-model">model</a> <span class="math inline">\(\beta_0 + \beta_3 V\)</span> can bias <span class="math inline">\((\hat \beta_1, \hat \beta_2)\)</span> through correlated <a href="../chapters/10-random-variability.html#def-estimate">estimates</a>, even when <span class="math inline">\(\beta_1 a + \beta_2 a V\)</span> is correct.</p>
 <ul>
-<li>Conditional on a strict subset <span class="math inline">\(V\)</span> of <span class="math inline">\(L\)</span>, it equals a structural nested model for a “blip” of treatment given <span class="math inline">\(V\)</span>; estimate it by g-estimation with <span class="math inline">\(V\)</span> in place of <span class="math inline">\(L\)</span>, weighting each individual by <span class="math inline">\(SW^A(V) = f(A \mid V)/f(A \mid L)\)</span></li>
-<li>Conditional on all of <span class="math inline">\(L\)</span> (<span class="math inline">\(SW^A = 1\)</span>), the “faux semiparametric MSM” <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid L\right]\mathclose{}} = \beta_1 a + \beta_2 a L\)</span> is, under conditional exchangeability, the structural nested mean model of this chapter</li>
+<li>Conditional on a strict subset <span class="math inline">\(V\)</span> of <span class="math inline">\(L\)</span>, it equals a structural nested model for a “blip” of treatment given <span class="math inline">\(V\)</span>. <a href="../chapters/12-ip-weighting-marginal-structural-models.html#def-effect-without-censoring">In the absence of censoring</a>, estimate it by g-estimation with <span class="math inline">\(V\)</span> in place of <span class="math inline">\(L\)</span>, weighting each individual by the <a href="../chapters/12-ip-weighting-marginal-structural-models.html#def-stabilized-weights-v">stabilized weight</a> <span class="math inline">\(SW^A(V) = f(A \mid V)/f(A \mid L)\)</span>.</li>
+<li>Conditional on all of <span class="math inline">\(L\)</span> (so <span class="math inline">\(SW^A(L) = 1\)</span>), the “faux <a href="../chapters/11-why-model.html#def-semiparametric-model">semiparametric</a>” model <span class="math inline">\({{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid L\right]\mathclose{}}} = \beta_1 a + a {\beta_2}^{\top} L\)</span> is, under <a href="../chapters/02-randomized-experiments.html#def-conditional-exchangeability">conditional exchangeability</a>, <a href="#/prp-snmm-stratum-effect">the structural nested mean model of this chapter</a> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 190</a>)</span>.</li>
 </ul>
 </div>
 </div>
@@ -333,30 +416,51 @@
 </section>
 <section id="censoring" class="slide level2">
 <h2>Censoring</h2>
-<p>With censoring, the target is <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^{a=1,c=0} - Y^{a=0,c=0} \mid A, L\right]\mathclose{}}\)</span>, which requires adjusting for both confounding and selection bias.</p>
+<p>With censoring, the target is <span class="math inline">\({{\mathbb{E}\mathopen{}\left[Y^{a=1,c=0} - Y^{a=0,c=0} \mid A, L\right]\mathclose{}}}\)</span>, which requires adjusting for both <a href="../chapters/07-confounding.html#def-confounding">confounding</a> and <a href="../chapters/08-selection-bias.html#def-selection-bias">selection bias</a>.</p>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>G-Estimation Adjusts for Confounding Only</strong></p>
+</div>
+<div class="callout-content">
+<p>G-estimation does not adjust for <a href="../chapters/08-selection-bias.html#def-selection-bias">selection bias</a> due to censoring. <a href="../chapters/02-randomized-experiments.html#def-ip-weights">IP weighting</a> for censoring has to do that part first <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 190</a>)</span>.</p>
+</div>
+</div>
+</div>
+<div id="rem-snmm-censoring" class="proof remark">
+<p><span class="proof-title"><em>Remark 3</em> (Structural Nested Mean Model in the Censoring Pseudo-Population). </span>Suppose the <a href="../chapters/12-ip-weighting-marginal-structural-models.html#def-identifiability-a-c">identifiability conditions for the joint treatment</a> <span class="math inline">\((A, C)\)</span> hold given <span class="math inline">\(L\)</span>.</p>
 <ul>
-<li>G-estimation adjusts for <strong>confounding only</strong>, not selection bias</li>
-<li>So first create a pseudo-population with nonstabilized IP weights for censoring, <span class="math inline">\(W^C = 1/\Pr[C = 0 \mid L, A]\)</span> (from Chapter 12), then g-estimate in that pseudo-population</li>
-<li>In the pseudo-population, the model is a structural model in the absence of censoring: <span id="eqn-daeb5fd6" class="equation-anchor-auto"><span class="math display">\[{\mathbb{E}\mathopen{}\left[Y^{a,c=0} - Y^{a=0,c=0} \mid A = a, L\right]\mathclose{}} = \beta_1 a + \beta_2 a L\]</span></span></li>
+<li>Weight the uncensored by the <a href="../chapters/12-ip-weighting-marginal-structural-models.html#def-censoring-weights">censoring weights</a> <span class="math inline">\(W^C = 1/\Pr[C = 0 \mid L, A]\)</span>. This creates a <a href="../chapters/12-ip-weighting-marginal-structural-models.html#def-pseudo-population">pseudo-population</a> without censoring.</li>
+<li>Then g-estimate in that pseudo-population. There, the <a href="../chapters/11-why-model.html#def-model">model</a> describes the effect of treatment had nobody been censored:</li>
 </ul>
-<p>The superscript <span class="math inline">\(c = 0\)</span> is omitted hereafter.</p>
-<aside class="notes">
-<p>Technically, IP weighting for censoring is not necessary with g-estimation when treatment is time-fixed and does not affect any variable in <span class="math inline">\(L\)</span>, and the outcome is measured at a single time: if <span class="math inline">\(Y^a \perp\!\!\!\perp(A, C) \mid L\)</span>, g-estimation can be applied to the uncensored individuals without weights.</p>
-<p><strong>Continuous treatments</strong>: the model must specify the dose-response function, e.g., <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid A = a, L\right]\mathclose{}} = \beta_1 a + \beta_2 a^2 + \beta_3 a L + \beta_4 a^2 L\)</span>, or a smooth (e.g., spline) function of <span class="math inline">\(A\)</span> and <span class="math inline">\(L\)</span>.</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
+<p><span id="eq-snmm-censoring"><span class="math display">\[{{\mathbb{E}\mathopen{}\left[Y^{a,c=0} - Y^{a=0,c=0} \mid A = a, L\right]\mathclose{}}} = \beta_1 a + a {\beta_2}^{\top} L \tag{18}\]</span></span></p>
+<p>The superscript <span class="math inline">\(c = 0\)</span> is omitted hereafter, except where censoring matters.</p>
+</div>
 </section>
 <section class="slide level2">
 
+<div id="rem-censoring-weights-optional" class="proof remark">
+<p><span class="proof-title"><em>Remark 4</em> (Some G-Estimates Need No Censoring Weights). </span><a href="#/def-g-estimation">G-estimation</a> (defined later, in Section 14.5) can do without <a href="../chapters/12-ip-weighting-marginal-structural-models.html#def-censoring-weights">censoring weights</a> when treatment is time-fixed and affects no variable in <span class="math inline">\(L\)</span>, and the <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> is measured only once: if <span class="math inline">\(Y^{a,c=0} \perp\!\!\!\perp(A, C) \mid L\)</span>, g-estimation can be applied to the uncensored individuals without weights <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 190</a>)</span>. The treatment <a href="../chapters/11-why-model.html#def-model">model</a> must then be correct <em>among the uncensored</em>, that is, for <span class="math inline">\(\Pr[A = 1 \mid L, C = 0]\)</span>, which differs from <span class="math inline">\(\Pr[A = 1 \mid L]\)</span> in general when treatment affects censoring.</p>
+</div>
+<div id="exm-snmm-continuous-treatment" class="theorem example">
+<p><span class="theorem-title"><strong>Example 5 (Continuous Treatments)</strong></span> For a continuous treatment, such as the change in smoking intensity, the <a href="../chapters/11-why-model.html#def-model">model</a> must specify the dose-response function. A quadratic one is</p>
+<p><span id="eq-snmm-continuous-treatment"><span class="math display">\[{{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid A = a, L\right]\mathclose{}}} = \beta_1 a + \beta_2 a^2 + a {\beta_3}^{\top} L + a^2 {\beta_4}^{\top} L. \tag{19}\]</span></span></p>
+<p>A spline in <span class="math inline">\(a\)</span>, with coefficients that depend on <span class="math inline">\(L\)</span>, is another choice, as long as it equals 0 at <span class="math inline">\(a = 0\)</span>.</p>
+</div>
+</section>
+<section class="slide level2">
+
+<div id="def-multiplicative-snmm" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 3 (Multiplicative Structural Nested Mean Model)</strong></span> For an <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> with positive conditional means, a <strong>multiplicative structural nested mean model</strong> specifies the ratio, rather than the difference, of counterfactual means. In its log-linear form,</p>
+<p><span id="eq-multiplicative-snmm"><span class="math display">\[\log\mathopen{}\left(\frac{{{\mathbb{E}\mathopen{}\left[Y^a \mid A = a, L\right]\mathclose{}}}}{{{\mathbb{E}\mathopen{}\left[Y^{a=0} \mid A = a, L\right]\mathclose{}}}}\right)\mathclose{} = \beta_1 a + a {\beta_2}^{\top} L \tag{20}\]</span></span></p>
+<p><span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 191</a>)</span>.</p>
+</div>
+<div id="exm-multiplicative-snmm" class="theorem example">
+<p><span class="theorem-title"><strong>Example 6 (A Constant Ratio)</strong></span> If <span class="math inline">\(\beta_2 = 0\)</span> and <span class="math inline">\({\operatorname{exp}\mathopen{}\left\{\beta_1\right\}\mathclose{}} = 1.2\)</span>, then treatment raises the mean <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> of the treated by 20% in every <a href="../chapters/04-effect-modification.html#def-stratified-analysis">stratum</a> of <span class="math inline">\(L\)</span>.</p>
+</div>
 <div class="callout callout-note callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
@@ -366,10 +470,10 @@
 <p><strong>Technical Point 14.1: Multiplicative Structural Nested Mean Models</strong></p>
 </div>
 <div class="callout-content">
-<p>For positive outcomes, a multiplicative model is often preferred: <span id="eqn-aa5a6a46" class="equation-anchor-auto"><span class="math display">\[\log\mathopen{}\left(\frac{{\mathbb{E}\mathopen{}\left[Y^a \mid A = a, L\right]\mathclose{}}}{{\mathbb{E}\mathopen{}\left[Y^{a=0} \mid A = a, L\right]\mathclose{}}}\right)\mathclose{} = \beta_1 a + \beta_2 a L\]</span></span> It can be g-estimated with <span class="math inline">\(H(\psi^\dagger) = Y {\operatorname{exp}\mathopen{}\left\{-\psi_1^\dagger a - \psi_2^\dagger a L\right\}\mathclose{}}\)</span>.</p>
+<p>When <span class="math inline">\(Y\)</span> can take only positive values, the <a href="../chapters/11-why-model.html#def-model">model</a> of <a href="#/def-multiplicative-snmm" class="quarto-xref">Definition&nbsp;3</a> is often preferred to the additive one. It can be g-estimated as in Section 14.5, with <span class="math inline">\(H(\psi^\dagger) = Y {\operatorname{exp}\mathopen{}\left\{-\psi_1^\dagger A - A {\psi_2^\dagger}^{\top} L\right\}\mathclose{}}\)</span> as the candidate counterfactual (<a href="#/def-candidate-counterfactual" class="quarto-xref">Definition&nbsp;8</a>, later in this chapter, gives its additive version).</p>
 <ul>
-<li>For binary outcomes, this model was originally usable only for rare outcomes (to avoid predicted probabilities above 1); Richardson, Robins, and Wang (2017) removed that restriction, and the approach was extended to time-varying treatments with doubly robust g-estimation (Wang et al.&nbsp;2022)</li>
-<li>The older alternative, a structural nested <strong>logistic</strong> model (<span class="math inline">\(\operatorname{logit}\)</span> contrast of <span class="math inline">\(Y^a\)</span> vs.&nbsp;<span class="math inline">\(Y^{a=0}\)</span>), is not collapsible (Fine Point 4.3) and does not generalize easily to time-varying treatments <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 191</a>)</span></li>
+<li>For binary <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcomes</a>, this model was originally usable only for rare outcomes (to avoid predicted probabilities above 1). Richardson, Robins, and Wang (2017) removed that restriction, and the approach was extended to time-varying treatments with <a href="../chapters/13-standardization-parametric-g-formula.html#def-doubly-robust">doubly robust</a> g-estimation (Wang et al.&nbsp;2022).</li>
+<li>The older alternative is a structural nested <em>logistic</em> model, which specifies <span class="math inline">\(\operatorname{logit}\Pr[Y^a = 1 \mid A = a, L] - \operatorname{logit}\Pr[Y^{a=0} = 1 \mid A = a, L]\)</span>. Its <a href="../chapters/01-introduction.html#def-effect-measures">effect measure</a>, the odds ratio, is not <a href="../chapters/04-effect-modification.html#def-collapsible-effect-measure">collapsible</a> (Fine Point 4.3), and extending it to time-varying treatments is hard <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 191</a>)</span>.</li>
 </ul>
 </div>
 </div>
@@ -380,26 +484,60 @@
 <h1><span class="header-section-number">4</span> 14.4 Rank Preservation (pp.&nbsp;191-193)</h1>
 
 </section>
-<section class="slide level2">
-
-<p>Rank all individuals by their observed <span class="math inline">\(Y\)</span>: individual 23522 first (48.5 kg), 6928 second (47.5 kg), …, 23321 last (<span class="math inline">\(-41.3\)</span> kg). Now imagine ranking everyone by <span class="math inline">\(Y^{a=1}\)</span> and, separately, by <span class="math inline">\(Y^{a=0}\)</span>.</p>
+<section id="ranking-individuals-by-their-outcomes" class="slide level2">
+<h2>Ranking Individuals by Their Outcomes</h2>
+<div id="exm-nhefs-ranking" class="theorem example">
+<p><span class="theorem-title"><strong>Example 7 (Ranking NHEFS Participants by Weight Gain)</strong></span> By observed <span class="math inline">\(Y\)</span>, individual 23522 ranks first (48.5 kg), individual 6928 second (47.5 kg), and so on, down to individual 23321, who ranks last (<span class="math inline">\(-41.3\)</span> kg) <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 191</a>)</span>.</p>
+</div>
+<p>Now imagine ranking everyone by <span class="math inline">\(Y^{a=1}\)</span> and, separately, by <span class="math inline">\(Y^{a=0}\)</span>.</p>
 <div id="def-rank-preservation" class="theorem definition">
-<p><span class="theorem-title"><strong>Definition 2 (Rank Preservation)</strong></span> <strong>Rank preservation</strong> holds if the ranking of individuals by <span class="math inline">\(Y^{a=1}\)</span> is identical to their ranking by <span class="math inline">\(Y^{a=0}\)</span>.</p>
-<ul>
-<li><strong>Additive rank preservation</strong>: the effect of <span class="math inline">\(A\)</span> on <span class="math inline">\(Y\)</span> is exactly the same, on the additive scale, for every individual</li>
-<li><strong>Conditional additive rank preservation</strong>: the effect is exactly the same for all individuals with the same value of <span class="math inline">\(L\)</span></li>
-</ul>
+<p><span class="theorem-title"><strong>Definition 4 (Rank Preservation)</strong></span> <strong>Rank preservation</strong> holds if the ranking of individuals by <span class="math inline">\(Y^{a=1}\)</span> is identical to their ranking by <span class="math inline">\(Y^{a=0}\)</span>: for all individuals <span class="math inline">\(i\)</span> and <span class="math inline">\(j\)</span>, <span class="math inline">\(Y_i^{a=1} &lt; Y_j^{a=1}\)</span> if and only if <span class="math inline">\(Y_i^{a=0} &lt; Y_j^{a=0}\)</span> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 192</a>)</span>.</p>
+</div>
+<div id="def-additive-rank-preservation" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 5 (Additive Rank Preservation)</strong></span> <strong>Additive rank preservation</strong> holds if treatment changes every individual’s <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> by the same amount: the difference <span class="math inline">\(Y_i^{a=1} - Y_i^{a=0}\)</span> is the same for all <span class="math inline">\(i\)</span> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 192</a>)</span>.</p>
 </div>
 <div id="exm-rank-preservation" class="theorem example">
-<p><span class="theorem-title"><strong>Example 1 (Rank-Preserving Structural Model)</strong></span> &nbsp;</p>
-<ul>
-<li>If quitting increases everyone’s weight by exactly 3 kg, additive rank preservation holds</li>
-<li>The sharp null hypothesis (Chapter 1) is a special case</li>
-<li>An (additive conditional) rank-preserving structural model: <span id="eqn-28568664" class="equation-anchor-auto"><span class="math display">\[Y_i^a - Y_i^{a=0} = \psi_1 a + \psi_2 a L_i \quad \text{for all individuals } i\]</span></span> so every individual with <span class="math inline">\(L = l\)</span> has <span class="math inline">\(Y_i^{a=1} = Y_i^{a=0} + \psi_1 + \psi_2 l\)</span></li>
-</ul>
+<p><span class="theorem-title"><strong>Example 8 (Everyone Gains 3 kg)</strong></span> If quitting increases everyone’s weight by exactly 3 kg, <a href="#/def-additive-rank-preservation">additive rank preservation</a> holds. The two rankings are identical, and the <span class="math inline">\(Y^{a=1}\)</span> list is 3 kg heavier throughout.</p>
+<p>The <a href="../chapters/01-introduction.html#def-sharp-null">sharp null hypothesis</a> is the special case in which the common effect is 0.</p>
+</div>
+</section>
+<section class="slide level2">
+
+<div id="def-conditional-additive-rank-preservation" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 6 (Conditional Additive Rank Preservation)</strong></span> <strong>Conditional additive rank preservation</strong> holds if <a href="#/def-additive-rank-preservation">additive rank preservation</a> holds within every level of <span class="math inline">\(L\)</span>: individuals who share a value of <span class="math inline">\(L\)</span> share the same difference <span class="math inline">\(Y_i^{a=1} - Y_i^{a=0}\)</span> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 192</a>)</span>.</p>
+</div>
+<div id="def-rank-preserving-structural-model" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 7 (Rank-Preserving Structural Model)</strong></span> An additive <strong>rank-preserving structural model</strong> specifies the effect for each individual under <a href="#/def-conditional-additive-rank-preservation">conditional additive rank preservation</a>. Its linear form is</p>
+<p><span id="eq-rank-preserving-structural-model"><span class="math display">\[Y_i^a - Y_i^{a=0} = \psi_1 a + a {\psi_2}^{\top} L_i \quad \text{for all individuals } i \tag{21}\]</span></span></p>
+<p><span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 192</a>)</span>.</p>
+</div>
+<div id="exm-rank-preserving-shift" class="theorem example">
+<p><span class="theorem-title"><strong>Example 9 (The Same Shift Within a Stratum)</strong></span> Under the <a href="../chapters/11-why-model.html#def-model">model</a> of <a href="#/def-rank-preserving-structural-model" class="quarto-xref">Definition&nbsp;7</a>, every individual with <span class="math inline">\(L = l\)</span> has <span class="math inline">\(Y_i^{a=1} = Y_i^{a=0} + \psi_1 + {\psi_2}^{\top} l\)</span>. In another <a href="../chapters/04-effect-modification.html#def-stratified-analysis">stratum</a>, <span class="math inline">\(L = l'\)</span>, everyone is shifted too, but by <span class="math inline">\(\psi_1 + {\psi_2}^{\top} l'\)</span>.</p>
+</div>
+</section>
+<section class="slide level2 scrollable">
+
+<div id="prp-additive-implies-rank-preservation" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 4 (Constant Effects Preserve Ranks <!-- check-exercise-before-result: allow (exercises are added in win#157) -->)</strong></span> &nbsp;</p>
+<ol type="1">
+<li><p><a href="#/def-additive-rank-preservation">Additive rank preservation</a> implies <a href="#/def-rank-preservation">rank preservation</a>. In symbols, if there is a constant <span class="math inline">\(\delta\)</span> with <span class="math inline">\(Y_i^{a=1} = Y_i^{a=0} + \delta\)</span> for all individuals <span class="math inline">\(i\)</span>, then for all <span class="math inline">\(i\)</span> and <span class="math inline">\(j\)</span></p>
+<p><span id="eq-additive-implies-rank-preservation"><span class="math display">\[\mathopen{}\left(Y_i^{a=1} &lt; Y_j^{a=1}\right)\mathclose{} \iff \mathopen{}\left(Y_i^{a=0} &lt; Y_j^{a=0}\right)\mathclose{}. \tag{22}\]</span></span></p></li>
+<li><p><a href="#/def-conditional-additive-rank-preservation">Conditional additive rank preservation</a> implies rank preservation among individuals with the same <span class="math inline">\(L\)</span>, but not necessarily among individuals with different <span class="math inline">\(L\)</span>.</p></li>
+</ol>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>Part 1: if <span class="math inline">\(Y_i^{a=1} = Y_i^{a=0} + \delta\)</span> for every <span class="math inline">\(i\)</span>, then for all <span class="math inline">\(i\)</span> and <span class="math inline">\(j\)</span></p>
+<p><span id="eq-additive-implies-rank-preservation-proof"><span class="math display">\[
+\begin{aligned}
+Y_i^{a=1} &lt; Y_j^{a=1}
+&amp;\iff Y_i^{a=0} + \delta &lt; Y_j^{a=0} + \delta \\
+&amp;\iff Y_i^{a=0} &lt; Y_j^{a=0}.
+\end{aligned}
+\tag{23}\]</span></span></p>
+<p>Part 2: within a level of <span class="math inline">\(L\)</span> the effect is a constant, so part 1 applies there. Across levels it can fail. Suppose the effect is 10 kg when <span class="math inline">\(L = 1\)</span> and 0 kg when <span class="math inline">\(L = 0\)</span>, and that <span class="math inline">\(i\)</span> has <span class="math inline">\(L_i = 1\)</span> and <span class="math inline">\(Y_i^{a=0} = 0\)</span> while <span class="math inline">\(j\)</span> has <span class="math inline">\(L_j = 0\)</span> and <span class="math inline">\(Y_j^{a=0} = 5\)</span>. Then <span class="math inline">\(i\)</span> ranks below <span class="math inline">\(j\)</span> without treatment (0 vs.&nbsp;5) and above <span class="math inline">\(j\)</span> with treatment (10 vs.&nbsp;5).</p>
 </div>
 <aside class="notes">
-<p><strong>Figures 14.1-14.3</strong>: In Figure 14.1 (stratum <span class="math inline">\(L = l\)</span>) every individual’s outcome shifts by the same <span class="math inline">\(\psi_1 + \psi_2 l\)</span> from <span class="math inline">\(Y^{a=0}\)</span> to <span class="math inline">\(Y^{a=1}\)</span>; Figure 14.2 shows another stratum <span class="math inline">\(L = l'\)</span> with a different outcome distribution and shift <span class="math inline">\(\psi_1 + \psi_2 l'\)</span>. Figure 14.3 shows the realistic case: shifts vary across individuals with the same <span class="math inline">\(L\)</span>, and ranks are not preserved (individual <span class="math inline">\(i\)</span> is below <span class="math inline">\(j\)</span> under <span class="math inline">\(a = 0\)</span> but not under <span class="math inline">\(a = 1\)</span>).</p>
+<p><strong>Figures 14.1-14.3 of the book</strong>: in Figure 14.1 (<a href="../chapters/04-effect-modification.html#def-stratified-analysis">stratum</a> <span class="math inline">\(L = l\)</span>), treatment shifts every individual’s <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> by the same amount. Figure 14.2 shows another stratum <span class="math inline">\(L = l'\)</span> with a different outcome distribution and a different shift. Figure 14.3 shows the realistic case: shifts vary across individuals with the same <span class="math inline">\(L\)</span>, and ranks are not preserved (individual <span class="math inline">\(i\)</span> is below <span class="math inline">\(j\)</span> under <span class="math inline">\(a = 0\)</span> but not under <span class="math inline">\(a = 1\)</span>).</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -414,13 +552,48 @@
 </section>
 <section id="rank-preservation-is-implausible-and-not-needed" class="slide level2">
 <h2>Rank Preservation Is Implausible, and Not Needed</h2>
-<ul>
-<li>Individual effects of quitting surely vary even within levels of <span class="math inline">\(L\)</span>: some gain a lot, some little, some may lose weight</li>
-<li><strong>None of the methods in the book require rank preservation</strong>: the MSM of Chapter 12 (estimate 3.5 kg, 95% CI 2.5 to 4.5) and the structural nested <strong>mean</strong> model of Section 14.3 are models for average effects</li>
-<li>The rank-preserving model is used only to <strong>introduce</strong> g-estimation, because g-estimation is easier to understand for it and the procedure is the same for rank-preserving and non-rank-preserving models</li>
-</ul>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Rank Preservation Is Scientifically Implausible</strong></p>
+</div>
+<div class="callout-content">
+<p>Even among people with the same <span class="math inline">\(L\)</span>, the effect of quitting could range from a large weight gain to a weight loss. So methods that rely on rank preservation should generally be avoided <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 193</a>)</span>.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-important callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>No Method in the Book Requires Rank Preservation</strong></p>
+</div>
+<div class="callout-content">
+<p>Chapter 12’s <a href="../chapters/12-ip-weighting-marginal-structural-models.html#def-msm">marginal structural model</a> (<a href="../chapters/10-random-variability.html#def-estimate">estimate</a> 3.5 kg, 95% CI 2.5 to 4.5) and the structural nested <em>mean</em> <a href="../chapters/11-why-model.html#def-model">model</a> of Section 14.3 are models for average effects. They are agnostic about whether individual effects preserve ranks <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 193</a>)</span>.</p>
+</div>
+</div>
+</div>
+<p>The <a href="#/def-rank-preserving-structural-model">rank-preserving model</a> is used only to <em>introduce</em> <a href="#/def-g-estimation">g-estimation</a>, which comes later, in Section 14.5: g-estimation is easier to understand for it, and the procedure does not change when <a href="#/def-rank-preservation">rank preservation</a> fails.</p>
+</section>
+<section class="slide level2">
+
+<div id="prp-rank-preserving-is-mean-model" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 5 (A Rank-Preserving Model Is a Special Mean Model <!-- check-exercise-before-result: allow (exercises are added in win#157) -->)</strong></span> If the <a href="#/def-rank-preserving-structural-model">rank-preserving model</a> <span class="math inline">\(Y_i^a - Y_i^{a=0} = \psi_1 a + a {\psi_2}^{\top} L_i\)</span> holds for all individuals <span class="math inline">\(i\)</span> and every treatment level <span class="math inline">\(a\)</span>, then the <a href="#/def-snmm">structural nested mean model</a> of <a href="#/def-snmm" class="quarto-xref">Definition&nbsp;1</a> holds with the same <a href="../chapters/11-why-model.html#def-parametric-conditional-mean-model">parameters</a>:</p>
+<p><span id="eq-rank-preserving-is-mean-model"><span class="math display">\[\beta_1 = \psi_1 \quad \text{and} \quad \beta_2 = \psi_2. \tag{24}\]</span></span></p>
+<p>The converse is false.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>Take the mean of both sides among individuals with <span class="math inline">\(A = a\)</span> and a given <span class="math inline">\(L\)</span>. The right-hand side is constant in that group, so</p>
+<p><span id="eq-rank-preserving-is-mean-model-proof"><span class="math display">\[{{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid A = a, L\right]\mathclose{}}} = \psi_1 a + a {\psi_2}^{\top} L. \tag{25}\]</span></span></p>
+<p>For the converse, suppose half of the individuals in every group defined by <span class="math inline">\(A\)</span> and <span class="math inline">\(L\)</span> gain 6 kg from treatment and the other half gain 0 kg. The mean <a href="../chapters/11-why-model.html#def-model">model</a> holds with <span class="math inline">\(\beta_1 = 3\)</span> and <span class="math inline">\(\beta_2 = 0\)</span>, but no two individuals from different halves have the same effect.</p>
+</div>
 <aside class="notes">
-<p>A structural nested mean model is well defined without rank preservation; for the setting of Figure 14.3, one can still model the average effect within strata of <span class="math inline">\(L\)</span>. The rank-preserving model is a special structural mean model: the mean of the individual shifts within levels of <span class="math inline">\(L\)</span> equals each individual shift.</p>
+<p>So a structural nested mean model is well defined without rank preservation: for the setting of the book’s Figure 14.3, one can still <a href="../chapters/11-why-model.html#def-model">model</a> the average effect within <a href="../chapters/04-effect-modification.html#def-stratified-analysis">strata</a> of <span class="math inline">\(L\)</span> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 193</a>)</span>.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -440,43 +613,123 @@
 </section>
 <section class="slide level2">
 
-<p>Goal: estimate <span class="math inline">\(\beta_1\)</span> in <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid A = a, L\right]\mathclose{}} = \beta_1 a\)</span> (no effect modification by <span class="math inline">\(L\)</span>).</p>
-<p>Temporarily assume the rank-preserving model <span class="math inline">\(Y_i^a - Y_i^{a=0} = \psi_1 a\)</span> for all <span class="math inline">\(i\)</span>, so <span class="math inline">\(\psi_1 = \beta_1\)</span>. Rewrite it as <span id="eqn-583f2024" class="equation-anchor-auto"><span class="math display">\[Y^{a=0} = Y^a - \psi_1 a\]</span></span></p>
+<p>Goal: <a href="../chapters/10-random-variability.html#def-estimate">estimate</a> <span class="math inline">\(\beta_1\)</span> in the one-parameter <a href="#/def-snmm">structural nested mean model</a></p>
+<p><span id="eq-14-5-g-estimation"><span class="math display">\[{{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid A = a, L\right]\mathclose{}}} = \beta_1 a, \tag{26}\]</span></span></p>
+<p>which assumes no additive <a href="../chapters/04-effect-modification.html#def-effect-modification">effect modification</a> by <span class="math inline">\(L\)</span>.</p>
+<p>Temporarily assume the <a href="#/def-rank-preserving-structural-model">rank-preserving model</a> <span class="math inline">\(Y_i^a - Y_i^{a=0} = \psi_1 a\)</span> for all <span class="math inline">\(i\)</span>, so <a href="#/prp-rank-preserving-is-mean-model">the two models share their parameter</a>, <span class="math inline">\(\psi_1 = \beta_1\)</span>.</p>
 </section>
 <section id="linking-the-model-to-the-observed-data" class="slide level2">
 <h2>Linking the Model to the Observed Data</h2>
-<p>By consistency, <span class="math inline">\(Y = Y^A\)</span>. Replacing <span class="math inline">\(a\)</span> by each individual’s observed <span class="math inline">\(A\)</span>: <span id="eqn-5ee908d3" class="equation-anchor-auto"><span class="math display">\[
+<div id="prp-counterfactual-from-observed" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 6 (Under Rank Preservation, the Untreated Outcome Is a Function of the Observed Data <!-- check-exercise-before-result: allow (exercises are added in win#157) -->)</strong></span> Suppose the <a href="#/def-rank-preserving-structural-model">rank-preserving model</a> <span class="math inline">\(Y_i^a - Y_i^{a=0} = \psi_1 a\)</span> holds for all individuals <span class="math inline">\(i\)</span> and every treatment level <span class="math inline">\(a\)</span>, and <a href="../chapters/01-introduction.html#def-consistency-ch1">consistency</a> holds, <span class="math inline">\(Y = Y^A\)</span>. Then the untreated <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> of every individual is the observed outcome minus the effect of the treatment received:</p>
+<p><span id="eq-counterfactual-from-observed"><span class="math display">\[Y^{a=0} = Y - \psi_1 A. \tag{27}\]</span></span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span><span id="eq-counterfactual-from-observed-proof"><span class="math display">\[
 \begin{aligned}
-Y^{a=0} &amp;= Y^A - \psi_1 A &amp;&amp; \text{(set } a = A\text{)} \\
+Y^{a=0} &amp;= Y^a - \psi_1 a &amp;&amp; \text{(rearrange the model)} \\
+&amp;= Y^A - \psi_1 A &amp;&amp; \text{(set } a = A\text{)} \\
 &amp;= Y - \psi_1 A &amp;&amp; \text{(consistency: } Y^A = Y\text{)}
 \end{aligned}
-\]</span></span></p>
+\tag{28}\]</span></span></p>
+</div>
 <p>If we knew <span class="math inline">\(\psi_1\)</span> we could compute <span class="math inline">\(Y^{a=0}\)</span> for everyone. We don’t.</p>
 </section>
 <section id="the-guessing-game" class="slide level2">
 <h2>The Guessing Game</h2>
-<p>A friend says <span class="math inline">\(\psi_1\)</span> is one of <span class="math inline">\(\psi^\dagger \in \{-20, 0, 10\}\)</span>. For each candidate compute <span id="eqn-9d80642b" class="equation-anchor-auto"><span class="math display">\[H(\psi^\dagger) = Y - \psi^\dagger A\]</span></span></p>
+<div id="def-candidate-counterfactual" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 8 (Candidate Counterfactual)</strong></span> &nbsp;</p>
+<!-- local-definition-ok: the time-fixed treatment case; ch 21's def-candidate-counterfactuals-tv has one per time -->
+<p>For the one-parameter <a href="../chapters/11-why-model.html#def-model">model</a>, the <strong>candidate counterfactual</strong> at a candidate parameter value <span class="math inline">\(\psi^\dagger\)</span> is</p>
+<p><span id="eq-candidate-counterfactual"><span class="math display">\[H(\psi^\dagger) \stackrel{\text{def}}{=}Y - \psi^\dagger A \tag{29}\]</span></span></p>
+<p><span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 194</a>)</span>.</p>
+</div>
+<p>By <a href="#/prp-counterfactual-from-observed" class="quarto-xref">Proposition&nbsp;6</a>, under the <a href="#/def-rank-preserving-structural-model">rank-preserving model</a> and <a href="../chapters/01-introduction.html#def-consistency-ch1">consistency</a>, <span class="math inline">\(H(\psi_1) = Y^{a=0}\)</span>.</p>
+<div id="exm-guessing-game" class="theorem example">
+<p><span class="theorem-title"><strong>Example 10 (A Friend Gives Three Options)</strong></span> A friend who knows <span class="math inline">\(\psi_1\)</span> says only that it is <span class="math inline">\(-20\)</span>, <span class="math inline">\(0\)</span>, or <span class="math inline">\(10\)</span>.</p>
 <ul>
-<li><span class="math inline">\(H(\psi^\dagger) = Y^{a=0}\)</span> only when <span class="math inline">\(\psi^\dagger = \psi_1\)</span></li>
-<li>Under conditional exchangeability, <span class="math inline">\(Y^{a=0}\)</span> does not predict <span class="math inline">\(A\)</span> given <span class="math inline">\(L\)</span> (Section 14.2)</li>
-<li>So fit, for each candidate, <span id="eqn-3d92fc42" class="equation-anchor-auto"><span class="math display">\[\operatorname{logit}\Pr[A = 1 \mid H(\psi^\dagger), L] = \alpha_0 + \alpha_1 H(\psi^\dagger) + \alpha_2 L\]</span></span></li>
-<li>The candidate with <span class="math inline">\(\alpha_1 = 0\)</span> is <span class="math inline">\(Y^{a=0}\)</span>; e.g., if <span class="math inline">\(H(10)\)</span> is unassociated with <span class="math inline">\(A\)</span> given <span class="math inline">\(L\)</span>, then <span class="math inline">\(\hat\psi_1 = 10\)</span></li>
+<li><p>For each individual, compute the three candidates:</p>
+<p><span id="eq-guessing-game-candidates"><span class="math display">\[
+\begin{aligned}
+H(-20) &amp;= Y + 20A \\
+H(0) &amp;= Y \\
+H(10) &amp;= Y - 10A
+\end{aligned}
+\tag{30}\]</span></span></p></li>
+<li><p>Only one of the three is <span class="math inline">\(Y^{a=0}\)</span>. Under <a href="../chapters/02-randomized-experiments.html#def-conditional-exchangeability">conditional exchangeability</a>, <a href="#/prp-exchangeability-treatment-probability"><span class="math inline">\(Y^{a=0}\)</span> does not predict <span class="math inline">\(A\)</span> given <span class="math inline">\(L\)</span></a>.</p></li>
+<li><p>So fit, for each candidate,</p></li>
 </ul>
+<p><span id="eq-guessing-game"><span class="math display">\[\operatorname{logit}\Pr[A = 1 \mid H(\psi^\dagger), L] = \alpha_0 + \alpha_1 H(\psi^\dagger) + {\alpha_2}^{\top} L, \tag{31}\]</span></span></p>
+<p>and pick the candidate with <span class="math inline">\(\alpha_1 = 0\)</span>. If <span class="math inline">\(H(10)\)</span> is the one unassociated with <span class="math inline">\(A\)</span> given <span class="math inline">\(L\)</span>, then <span class="math inline">\(\hat{\psi}_1 = 10\)</span> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 194</a>)</span>.</p>
+</div>
+</section>
+<section id="only-the-true-value-passes" class="slide level2">
+<h2>Only the True Value Passes</h2>
+<div id="prp-candidate-mean-difference" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 7 (Only at the True Parameter Is the Mean of the Candidate Counterfactual Unrelated to Treatment <!-- check-exercise-before-result: allow (exercises are added in win#157) -->)</strong></span> Let <span class="math inline">\(A\)</span> be dichotomous. Suppose that <span class="math inline">\({\mathbb{E}\mathopen{}\left[\mathopen{}\left|Y^{a=0}\right|\mathclose{}\right]\mathclose{}}\)</span> and <span class="math inline">\({\mathbb{E}\mathopen{}\left[\mathopen{}\left|Y^{a=1}\right|\mathclose{}\right]\mathclose{}}\)</span> are finite, that nobody is censored, and that</p>
+<ul>
+<li>the one-parameter <a href="#/def-snmm">structural nested mean model</a> <span class="math inline">\({{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid A = a, L\right]\mathclose{}}} = \beta_1 a\)</span> is <a href="../chapters/11-why-model.html#def-model">correctly specified</a>;</li>
+<li><a href="../chapters/02-randomized-experiments.html#def-conditional-exchangeability">conditional exchangeability</a> holds for <span class="math inline">\(Y^{a=0}\)</span>: <span class="math inline">\(Y^{a=0} \perp\!\!\!\perp A \mid L\)</span>;</li>
+<li><a href="../chapters/02-randomized-experiments.html#def-positivity-ch2">positivity</a> holds, <span class="math inline">\(\Pr[A = 1 \mid L] \in (0, 1)\)</span> with probability 1; and</li>
+<li><a href="../chapters/01-introduction.html#def-consistency-ch1">consistency</a> holds, <span class="math inline">\(Y = Y^A\)</span>.</li>
+</ul>
+<p>Then, for every candidate value <span class="math inline">\(\psi^\dagger\)</span> and every level of <span class="math inline">\(L\)</span>,</p>
+<p><span id="eq-candidate-mean-difference"><span class="math display">\[{{\mathbb{E}\mathopen{}\left[H(\psi^\dagger) \mid A = 1, L\right]\mathclose{}}} - {{\mathbb{E}\mathopen{}\left[H(\psi^\dagger) \mid A = 0, L\right]\mathclose{}}} = \beta_1 - \psi^\dagger. \tag{32}\]</span></span></p>
+<p>In words, the mean of <span class="math inline">\(H(\psi^\dagger)\)</span> is unrelated to treatment within levels of <span class="math inline">\(L\)</span> only at the true parameter value, where it equals the mean of <span class="math inline">\(Y^{a=0}\)</span> given <span class="math inline">\(L\)</span>. <a href="#/def-rank-preservation">Rank preservation</a> is not needed.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>Among the untreated, <span class="math inline">\(H(\psi^\dagger) = Y\)</span>:</p>
+<p><span id="eq-candidate-mean-difference-proof"><span class="math display">\[
+\begin{aligned}
+{{\mathbb{E}\mathopen{}\left[H(\psi^\dagger) \mid A = 0, L\right]\mathclose{}}}
+&amp;= {{\mathbb{E}\mathopen{}\left[Y \mid A = 0, L\right]\mathclose{}}} &amp;&amp; \text{(definition of } H\text{)} \\
+&amp;= {{\mathbb{E}\mathopen{}\left[Y^{a=0} \mid A = 0, L\right]\mathclose{}}} &amp;&amp; \text{(consistency)} \\
+&amp;= {{\mathbb{E}\mathopen{}\left[Y^{a=0} \mid L\right]\mathclose{}}} &amp;&amp; (Y^{a=0} \perp\!\!\!\perp A \mid L)
+\end{aligned}
+\tag{33}\]</span></span></p>
+<p>In the treated, <span class="math inline">\(H(\psi^\dagger) = Y - \psi^\dagger\)</span>:</p>
+<p><span id="eq-candidate-mean-difference-proof-2"><span class="math display">\[
+\begin{aligned}
+{{\mathbb{E}\mathopen{}\left[H(\psi^\dagger) \mid A = 1, L\right]\mathclose{}}}
+&amp;= {{\mathbb{E}\mathopen{}\left[Y \mid A = 1, L\right]\mathclose{}}} - \psi^\dagger &amp;&amp; \text{(definition of } H\text{)} \\
+&amp;= {{\mathbb{E}\mathopen{}\left[Y^{a=1} \mid A = 1, L\right]\mathclose{}}} - \psi^\dagger &amp;&amp; \text{(consistency)} \\
+&amp;= {{\mathbb{E}\mathopen{}\left[Y^{a=0} \mid A = 1, L\right]\mathclose{}}} + \beta_1 - \psi^\dagger &amp;&amp; \text{(structural nested mean model)} \\
+&amp;= {{\mathbb{E}\mathopen{}\left[Y^{a=0} \mid L\right]\mathclose{}}} + \beta_1 - \psi^\dagger &amp;&amp; (Y^{a=0} \perp\!\!\!\perp A \mid L)
+\end{aligned}
+\tag{34}\]</span></span></p>
+<p>Subtracting gives <span class="math inline">\(\beta_1 - \psi^\dagger\)</span>.</p>
+</div>
 <div class="callout callout-important callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
-<p><strong>Important</strong></p>
+<p><strong>G-Estimation Assumes Exchangeability</strong></p>
 </div>
 <div class="callout-content">
-<p>G-estimation does <strong>not test</strong> whether conditional exchangeability holds; it <strong>assumes</strong> it <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 194</a>)</span>.</p>
+<p>G-estimation does <strong>not test</strong> whether <a href="../chapters/02-randomized-experiments.html#def-conditional-exchangeability">conditional exchangeability</a> holds; it <strong>assumes</strong> it <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 194</a>)</span>.</p>
 </div>
 </div>
+</div>
+</section>
+<section id="the-procedure" class="slide level2 scrollable">
+<h2>The Procedure</h2>
+<div id="def-g-estimation" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 9 (G-Estimation)</strong></span> <strong>G-estimation</strong> <a href="../chapters/10-random-variability.html#def-estimate">estimates</a> the <a href="../chapters/11-why-model.html#def-parametric-conditional-mean-model">parameters</a> of a <a href="#/def-snmm">structural nested model</a> by the values at which the <a href="#/def-candidate-counterfactual">candidate counterfactual</a> is not <a href="../chapters/01-introduction.html#def-association">associated</a> with treatment given <span class="math inline">\(L\)</span>. For a structural nested mean model, “not associated” means that the conditional mean of the candidate given <span class="math inline">\(A\)</span> and <span class="math inline">\(L\)</span> does not depend on <span class="math inline">\(A\)</span>.</p>
+</div>
+<div id="alg-g-estimation-grid-search" class="theorem algorithm">
+<p><span class="theorem-title"><strong>Algorithm 1 (G-Estimation by Grid Search)</strong></span> Suppose the conditions of <a href="#/prp-candidate-mean-difference" class="quarto-xref">Proposition&nbsp;7</a> hold, and the logistic <a href="../chapters/11-why-model.html#def-model">model</a> <span class="math inline">\(\operatorname{logit}\Pr[A = 1 \mid L] = \alpha_0 + {\alpha_2}^{\top} L\)</span> is <a href="../chapters/11-why-model.html#def-model">correctly specified</a>.</p>
+<ol type="1">
+<li>Choose a grid of candidate values <span class="math inline">\(\psi^\dagger\)</span>, e.g., from <span class="math inline">\(-20\)</span> to <span class="math inline">\(20\)</span> in steps of 0.01.</li>
+<li>For each <span class="math inline">\(\psi^\dagger\)</span>, compute <span class="math inline">\(H(\psi^\dagger) = Y - \psi^\dagger A\)</span> for every individual.</li>
+<li>For each <span class="math inline">\(\psi^\dagger\)</span>, fit the logistic model <span class="math inline">\(\operatorname{logit}\Pr[A = 1 \mid H(\psi^\dagger), L] = \alpha_0 + \alpha_1 H(\psi^\dagger) + {\alpha_2}^{\top} L\)</span>.</li>
+<li>The g-estimate <span class="math inline">\(\hat{\psi}_1\)</span> is the <span class="math inline">\(\psi^\dagger\)</span> whose <span class="math inline">\(\hat{\alpha}_1\)</span> is closest to 0.</li>
+</ol>
+<p>With censoring, assume the <a href="../chapters/12-ip-weighting-marginal-structural-models.html#def-identifiability-a-c">identifiability conditions for <span class="math inline">\((A, C)\)</span></a>, the model for the <a href="../chapters/12-ip-weighting-marginal-structural-models.html#def-effect-without-censoring">effect in the absence of censoring</a> (<a href="#/rem-snmm-censoring" class="quarto-xref">Remark&nbsp;3</a>), and a correct censoring model. Then fit step 3 to the uncensored, each weighted by the estimated <a href="../chapters/12-ip-weighting-marginal-structural-models.html#def-censoring-weights">IP weight for censoring</a>.</p>
 </div>
 <aside class="notes">
-<p>Rosenbaum (1987) proposed a version of this procedure for non-time-varying treatments. Without a friend, we search over many values <span class="math inline">\(\psi^\dagger\)</span> (e.g., <span class="math inline">\(-20\)</span> to <span class="math inline">\(20\)</span> in steps of 0.01); a finer search is closer to <span class="math inline">\(\hat\psi_1\)</span> but more computationally demanding.</p>
+<p>For treatments fixed at one time, a form of this search goes back to Rosenbaum (1987) <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 194</a>)</span>. A finer grid gets closer to the exact solution but takes more computing.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -489,30 +742,35 @@ Y^{a=0} &amp;= Y^A - \psi_1 A &amp;&amp; \text{(set } a = A\text{)} \\
           display:block!important;
       }</style></aside>
 </section>
-<section id="nhefs-results" class="slide level2">
-<h2>NHEFS Results</h2>
+<section class="slide level2">
+
 <div id="exm-g-estimate-nhefs" class="theorem example">
-<p><span class="theorem-title"><strong>Example 2 (G-Estimate of the Effect of Smoking Cessation (Program 14.2))</strong></span> &nbsp;</p>
+<p><span class="theorem-title"><strong>Example 11 (G-Estimate of the Effect of Smoking Cessation (Program 14.2))</strong></span> &nbsp;</p>
 <ul>
-<li>Computed 31 candidates <span class="math inline">\(H(2.0), H(2.1), \ldots, H(5.0)\)</span> and fit 31 logistic models (the Chapter 12 IP-weight denominator model plus <span class="math inline">\(H(\psi^\dagger)\)</span>)</li>
-<li><span class="math inline">\(\hat\alpha_1\)</span> was closest to zero for <span class="math inline">\(H(3.4)\)</span> and <span class="math inline">\(H(3.5)\)</span>; a finer search found <span class="math inline">\(\hat\alpha_1 \approx 0\)</span> at <span class="math inline">\(H(3.446)\)</span></li>
-<li><strong>G-estimate</strong>: <span class="math inline">\(\hat\psi_1 = 3.4\)</span> kg</li>
-<li><strong>95% CI</strong>: 2.5 to 4.5 kg</li>
+<li>Computed 31 candidates <span class="math inline">\(H(2.0), H(2.1), \ldots, H(5.0)\)</span> and fit 31 logistic <a href="../chapters/11-why-model.html#def-model">models</a> (the Chapter 12 IP-weight denominator model plus <span class="math inline">\(H(\psi^\dagger)\)</span>)</li>
+<li>The two candidates with <span class="math inline">\(\hat{\alpha}_1\)</span> closest to zero were <span class="math inline">\(H(3.4)\)</span> and <span class="math inline">\(H(3.5)\)</span></li>
+<li>Searching between them on a finer grid gave <span class="math inline">\(\hat{\alpha}_1 \approx 0\)</span> at <span class="math inline">\(\psi^\dagger = 3.446\)</span></li>
+<li><strong>G-estimate</strong>: <span class="math inline">\(\hat{\psi}_1 = 3.4\)</span> kg <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 194</a>)</span></li>
 </ul>
 </div>
 </section>
 <section id="confidence-intervals-by-test-inversion" class="slide level2">
 <h2>Confidence Intervals by Test Inversion</h2>
+<div id="def-test-inversion" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 10 (Confidence Interval by Test Inversion)</strong></span> Take a test of <span class="math inline">\(\alpha_1 = 0\)</span> for each candidate value <span class="math inline">\(\psi^\dagger\)</span>. The 95% confidence interval by <strong>inversion</strong> of the test is the set of values <span class="math inline">\(\psi^\dagger\)</span> at which the P-value exceeds 0.05 <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 195</a>)</span>.</p>
+</div>
+<div id="exm-nhefs-test-inversion" class="theorem example">
+<p><span class="theorem-title"><strong>Example 12 (Inverting the Wald Test in NHEFS)</strong></span> With a Wald test of <span class="math inline">\(\alpha_1 = 0\)</span> in each logistic <a href="../chapters/11-why-model.html#def-model">model</a> of <a href="#/exm-g-estimate-nhefs" class="quarto-xref">Example&nbsp;11</a>:</p>
 <ul>
-<li>For each <span class="math inline">\(\psi^\dagger\)</span>, test <span class="math inline">\(\alpha_1 = 0\)</span> (Wald test); at <span class="math inline">\(\psi^\dagger = 3.446\)</span> the P-value was 0.998</li>
-<li>The P-value exceeded 0.05 for <span class="math inline">\(\psi^\dagger\)</span> between about 2.5 and 4.5</li>
-<li>The 95% CI is the set of <span class="math inline">\(\psi^\dagger\)</span> with P-value <span class="math inline">\(&gt; 0.05\)</span>: <strong>inversion</strong> of the test</li>
+<li>at <span class="math inline">\(\psi^\dagger = 3.446\)</span>, the P-value was 0.998;</li>
+<li>the P-value exceeded 0.05 for <span class="math inline">\(\psi^\dagger\)</span> between about 2.5 and 4.5.</li>
 </ul>
+<p>So the 95% CI around the g-estimate of 3.4 kg is 2.5 to 4.5 kg <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 195</a>)</span>.</p>
+</div>
 <aside class="notes">
 <ul>
-<li>Any valid test can be used; a score test avoids fitting multiple models and is essentially equivalent to the Wald test in large samples.</li>
-<li>With censoring, the logistic models are fit to uncensored individuals (<span class="math inline">\(C = 0\)</span>), each weighted by the estimated IP weight for censoring (Technical Point 14.2).</li>
-<li>Because the test used a robust variance estimator (due to the IP weights), the 95% CI is conservative in large samples: it traps the true value at least 95% of the time. Bootstrapping the whole g-estimation procedure gives a non-conservative, possibly narrower, interval.</li>
+<li>Any valid test can be used. A score test needs only one <a href="../chapters/11-why-model.html#def-model">model</a> fit and agrees closely with the Wald test in large samples.</li>
+<li>Because the test used a robust variance <a href="../chapters/01-introduction.html#def-estimator-ch1">estimator</a> (due to the <a href="../chapters/02-randomized-experiments.html#def-ip-weights">IP weights</a>), the 95% CI is <a href="../chapters/10-random-variability.html#def-valid-ci">valid but possibly conservative</a> in large samples: its coverage is at least 95%. An interval from bootstrapping all the g-estimation steps is calibrated in large samples, so it may be narrower.</li>
 </ul>
 <style type="text/css">
         span.MJX_Assistive_MathML {
@@ -528,11 +786,52 @@ Y^{a=0} &amp;= Y^A - \psi_1 A &amp;&amp; \text{(set } a = A\text{)} \\
 </section>
 <section id="back-to-non-rank-preserving-models" class="slide level2">
 <h2>Back to Non-Rank-Preserving Models</h2>
-<p>The g-estimation algorithm for <span class="math inline">\(\psi_1\)</span> gives a <strong>consistent estimate of <span class="math inline">\(\beta_1\)</span></strong> in the mean model whenever the mean model is correctly specified, <strong>regardless of whether rank preservation holds</strong>.</p>
+<div id="prp-g-estimation-without-rank-preservation" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 8 (The Coefficient on the Candidate Is Zero Only at the True Parameter <!-- check-exercise-before-result: allow (exercises are added in win#157) -->)</strong></span> Fix a candidate value <span class="math inline">\(\psi^\dagger\)</span>. Suppose the conditions of <a href="#/prp-candidate-mean-difference" class="quarto-xref">Proposition&nbsp;7</a> hold, that <span class="math inline">\(\operatorname{logit}\Pr[A = 1 \mid L] = \alpha_0^* + {\alpha_2^*}^{\top} L\)</span> is <a href="../chapters/11-why-model.html#def-model">correctly specified</a>, that <span class="math inline">\(Y\)</span> and <span class="math inline">\(L\)</span> have finite means, and that no nonzero linear combination of <span class="math inline">\(1\)</span>, <span class="math inline">\(H(\psi^\dagger)\)</span>, and the components of <span class="math inline">\(L\)</span> is 0 with probability 1. Let <span class="math inline">\(\alpha_1(\psi^\dagger)\)</span> be the coefficient of <span class="math inline">\(H(\psi^\dagger)\)</span> in the population logistic regression of <span class="math inline">\(A\)</span> on <span class="math inline">\(H(\psi^\dagger)\)</span> and <span class="math inline">\(L\)</span> (the coefficients that maximize the expected log-likelihood). It is undefined, and does not count as 0, when no maximizer exists. Then the coefficient is zero at the true parameter value and nowhere else, with or without <a href="#/def-rank-preservation">rank preservation</a>:</p>
+<p><span id="eq-g-estimation-without-rank-preservation"><span class="math display">\[\alpha_1(\psi^\dagger) = 0 \quad \text{if and only if} \quad \psi^\dagger = \beta_1. \tag{35}\]</span></span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>Let <span class="math inline">\(\pi(L)\)</span> denote <span class="math inline">\(\Pr[A = 1 \mid L]\)</span>. The expected log-likelihood is strictly concave, by the last condition, so its maximizer, if any, is the unique solution of the score equations</p>
+<p><span id="eq-g-estimation-without-rank-preservation-proof"><span class="math display">\[{\mathbb{E}\mathopen{}\left[\mathopen{}\left(A - \operatorname{expit}\mathopen{}\left(\alpha_0 + \alpha_1 H(\psi^\dagger) + {\alpha_2}^{\top} L\right)\mathclose{}\right)\mathclose{} \, x\right]\mathclose{}} = 0
+\quad \text{for } x = 1, \; H(\psi^\dagger), \text{ and each component of } L. \tag{36}\]</span></span></p>
+<p>At a zero coefficient, the equations for <span class="math inline">\(1\)</span> and <span class="math inline">\(L\)</span> are those of the logistic regression of <span class="math inline">\(A\)</span> on <span class="math inline">\(L\)</span> alone, whose unique solution is <span class="math inline">\((\alpha_0^*, \alpha_2^*)\)</span> because that <a href="../chapters/11-why-model.html#def-model">model</a> is correct. Hence <span class="math inline">\(\alpha_1(\psi^\dagger)\)</span> is zero exactly when the remaining equation holds there:</p>
+<p><span id="eq-g-estimation-without-rank-preservation-score"><span class="math display">\[{\mathbb{E}\mathopen{}\left[(A - \pi(L)) \, H(\psi^\dagger)\right]\mathclose{}} = 0. \tag{37}\]</span></span></p>
+<p>Let <span class="math inline">\(m(L)\)</span> denote <span class="math inline">\({{\mathbb{E}\mathopen{}\left[Y^{a=0} \mid L\right]\mathclose{}}}\)</span>. By the proof of <a href="#/prp-candidate-mean-difference" class="quarto-xref">Proposition&nbsp;7</a>, <span class="math inline">\({{\mathbb{E}\mathopen{}\left[H(\psi^\dagger) \mid A, L\right]\mathclose{}}} = m(L) + (\beta_1 - \psi^\dagger) A\)</span>, so</p>
+<p><span id="eq-g-estimation-without-rank-preservation-proof-2"><span class="math display">\[
+\begin{aligned}
+{\mathbb{E}\mathopen{}\left[(A - \pi(L)) \, H(\psi^\dagger)\right]\mathclose{}}
+&amp;= {\mathbb{E}\mathopen{}\left[(A - \pi(L)) \, {{\mathbb{E}\mathopen{}\left[H(\psi^\dagger) \mid A, L\right]\mathclose{}}}\right]\mathclose{}} &amp;&amp; \text{(iterated expectations)} \\
+&amp;= {\mathbb{E}\mathopen{}\left[(A - \pi(L)) \, m(L)\right]\mathclose{}} + (\beta_1 - \psi^\dagger) \, {\mathbb{E}\mathopen{}\left[(A - \pi(L)) A\right]\mathclose{}} &amp;&amp; \text{(substitute)} \\
+&amp;= 0 + (\beta_1 - \psi^\dagger) \, {\mathbb{E}\mathopen{}\left[(A - \pi(L)) A\right]\mathclose{}} &amp;&amp; ({{\mathbb{E}\mathopen{}\left[A - \pi(L) \mid L\right]\mathclose{}}} = 0) \\
+&amp;= (\beta_1 - \psi^\dagger) \, {\mathbb{E}\mathopen{}\left[\pi(L) (1 - \pi(L))\right]\mathclose{}} &amp;&amp; (A^2 = A)
+\end{aligned}
+\tag{38}\]</span></span></p>
+<p><a href="../chapters/02-randomized-experiments.html#def-positivity-ch2">Positivity</a> makes the factor <span class="math inline">\({\mathbb{E}\mathopen{}\left[\pi(L)(1 - \pi(L))\right]\mathclose{}}\)</span> positive, so the product is zero only at the true parameter value <span class="math inline">\(\beta_1\)</span>.</p>
+</div>
+</section>
+<section class="slide level2">
+
+<p>So the procedure for <span class="math inline">\(\psi_1\)</span> gives a consistent <a href="../chapters/10-random-variability.html#def-estimate">estimate</a> of <span class="math inline">\(\beta_1\)</span> in the mean <a href="../chapters/11-why-model.html#def-model">model</a> whenever the mean model and the treatment model are <a href="../chapters/11-why-model.html#def-model">correctly specified</a> and the <a href="../chapters/03-observational-studies.html#def-identifiability-conditions">identifiability conditions</a> hold, <strong>regardless of whether <a href="#/def-rank-preservation">rank preservation</a> holds</strong> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 195–96</a>)</span>. “The estimate” here is the exact solution of <span class="math inline">\(\hat{\alpha}_1 = 0\)</span>, which the grid search approaches as the grid gets finer.</p>
 <ul>
-<li>It does not need <span class="math inline">\(H(\beta_1) = Y^{a=0}\)</span> for every individual</li>
-<li>It only needs <span class="math inline">\(H(\beta_1)\)</span> and <span class="math inline">\(Y^{a=0}\)</span> to have the same conditional mean given <span class="math inline">\(L\)</span></li>
+<li>It does not need <span class="math inline">\(H(\beta_1) = Y^{a=0}\)</span> for every individual.</li>
+<li>It only needs <span class="math inline">\(H(\beta_1)\)</span> and <span class="math inline">\(Y^{a=0}\)</span> to have the same conditional mean given <span class="math inline">\(L\)</span>.</li>
 </ul>
+<aside class="notes">
+<p>Hernán and Robins state this conclusion without proof. <a href="#/prp-g-estimation-without-rank-preservation" class="quarto-xref">Proposition&nbsp;8</a> shows that <span class="math inline">\(\beta_1\)</span> is the only value that solves the population version of <span class="math inline">\(\hat{\alpha}_1 = 0\)</span>. Going from there to <a href="../chapters/01-introduction.html#def-consistent-estimator">consistency</a> of the <a href="../chapters/10-random-variability.html#def-estimate">estimate</a> also takes standard regularity conditions for logistic regression. The arguments in <a href="#/prp-candidate-mean-difference" class="quarto-xref">Proposition&nbsp;7</a> and <a href="#/prp-g-estimation-without-rank-preservation" class="quarto-xref">Proposition&nbsp;8</a> are ours.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2">
+
 <div class="callout callout-note callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
@@ -542,12 +841,12 @@ Y^{a=0} &amp;= Y^A - \psi_1 A &amp;&amp; \text{(set } a = A\text{)} \\
 <p><strong>Fine Point 14.2: Sensitivity Analysis for Unmeasured Confounding</strong></p>
 </div>
 <div class="callout-content">
-<p>G-estimation uses the fact that <span class="math inline">\(\alpha_1 = 0\)</span> under conditional exchangeability given <span class="math inline">\(L\)</span>.</p>
+<p>G-estimation uses the fact that <a href="#/prp-alpha1-zero"><span class="math inline">\(\alpha_1 = 0\)</span> under conditional exchangeability given <span class="math inline">\(L\)</span></a>.</p>
 <ul>
-<li>Suppose quitting is less likely when one’s spouse smokes, and spouse’s smoking is associated with determinants of weight gain not in <span class="math inline">\(L\)</span>: unmeasured confounding, so <span class="math inline">\(\alpha_1 \neq 0\)</span></li>
-<li>G-estimation does not actually require <span class="math inline">\(\alpha_1 = 0\)</span>, only that the <strong>magnitude of nonexchangeability</strong> (the value of <span class="math inline">\(\alpha_1\)</span>) be known: if <span class="math inline">\(\alpha_1 = 0.1\)</span>, search for the <span class="math inline">\(\psi^\dagger\)</span> at which <span class="math inline">\(\hat\alpha_1 = 0.1\)</span></li>
-<li>Repeating the analysis over a range of <span class="math inline">\(\alpha_1\)</span> values and plotting the estimates gives a <strong>sensitivity analysis</strong> for unmeasured confounding</li>
-<li>A practical difficulty: how much confounding is <span class="math inline">\(\alpha_1 = 0.1\)</span>? See Robins, Rotnitzky, and Scharfstein (1999) for technical details</li>
+<li>Suppose quitting is less likely when one’s spouse smokes, and spouse’s smoking is <a href="../chapters/01-introduction.html#def-association">associated</a> with determinants of weight gain not in <span class="math inline">\(L\)</span>. Then there is unmeasured <a href="../chapters/07-confounding.html#def-confounding">confounding</a>, so <span class="math inline">\(\alpha_1 \neq 0\)</span>.</li>
+<li>G-estimation does not actually require <span class="math inline">\(\alpha_1 = 0\)</span>. It is enough to know how far from <a href="../chapters/02-randomized-experiments.html#def-exchangeability">exchangeable</a> the groups are, as measured by <span class="math inline">\(\alpha_1\)</span>: if <span class="math inline">\(\alpha_1 = 0.1\)</span>, search for the <span class="math inline">\(\psi^\dagger\)</span> at which <span class="math inline">\(\hat{\alpha}_1 = 0.1\)</span>.</li>
+<li>Repeating the analysis over a range of <span class="math inline">\(\alpha_1\)</span> values and plotting the <a href="../chapters/10-random-variability.html#def-estimate">estimates</a> shows how sensitive the effect estimate is to unmeasured confounding.</li>
+<li>A practical difficulty: how much confounding is <span class="math inline">\(\alpha_1 = 0.1\)</span>? See Robins, Rotnitzky, and Scharfstein (1999) for technical details <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 195</a>)</span>.</li>
 </ul>
 </div>
 </div>
@@ -558,60 +857,108 @@ Y^{a=0} &amp;= Y^A - \psi_1 A &amp;&amp; \text{(set } a = A\text{)} \\
 <h1><span class="header-section-number">6</span> 14.6 Structural Nested Models with Two or More Parameters (pp.&nbsp;196-197)</h1>
 
 </section>
+<section id="omitted-effect-modification" class="slide level2">
+<h2>Omitted Effect Modification</h2>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Omitting a Product Term Misspecifies the Model</strong></p>
+</div>
+<div class="callout-content">
+<p>Without product terms, a structural nested mean model assumes no additive <a href="../chapters/04-effect-modification.html#def-effect-modification">effect modification</a> by <span class="math inline">\(L\)</span>. If some components <span class="math inline">\(V\)</span> of <span class="math inline">\(L\)</span> do modify the effect and the term <span class="math inline">\(\beta_2 a V\)</span> is omitted, the <a href="../chapters/11-why-model.html#def-model">model</a> is <a href="../chapters/11-why-model.html#def-model">misspecified</a> and g-estimates are generally <a href="../chapters/10-random-variability.html#def-unbiased-estimator">biased</a> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 196</a>)</span>.</p>
+</div>
+</div>
+</div>
+<div id="rem-snmm-vs-msm-omitted-modifier" class="proof remark">
+<p><span class="proof-title"><em>Remark 5</em> (The Saturated Marginal Structural Model Has No Such Problem). </span>For a dichotomous treatment, the saturated <a href="../chapters/12-ip-weighting-marginal-structural-models.html#def-msm">marginal structural model</a> <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^a\right]\mathclose{}} = \beta_0 + \beta_1 a\)</span> is correct even though it omits <span class="math inline">\(\beta_2 a V\)</span> and <span class="math inline">\(\beta_3 V\)</span>, because it targets the effect in the population. <a href="#/def-snmm">Structural nested models</a>, by definition, target effects <em>within levels of <span class="math inline">\(L\)</span></em>.</p>
+</div>
+</section>
 <section class="slide level2">
 
-<p>Without the product term <span class="math inline">\(\beta_2 a L\)</span>, the model assumes no effect modification by <span class="math inline">\(L\)</span>.</p>
-<ul>
-<li>If some components <span class="math inline">\(V\)</span> of <span class="math inline">\(L\)</span> modify the effect and the term <span class="math inline">\(\beta_2 a V\)</span> is omitted, the structural nested model is <strong>misspecified</strong> and generally biased</li>
-<li>Contrast: the saturated MSM <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^a\right]\mathclose{}} = \beta_0 + \beta_1 a\)</span> is not misspecified when it omits <span class="math inline">\(\beta_2 a V\)</span> and <span class="math inline">\(\beta_3 V\)</span>, because it targets the population effect</li>
-<li>Structural nested models, by definition, target effects <strong>within levels of <span class="math inline">\(L\)</span></strong></li>
-</ul>
-<aside class="notes">
-<p><strong>Null preservation</strong>: when the null of no average causal effect is true, marginal structural models (Chapter 12) and structural nested models are never misspecified. The parametric g-formula preserves the null for time-fixed treatments but not in the time-varying setting (Part III).</p>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
+<div id="def-null-preservation" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 11 (Null Preservation)</strong></span> A <a href="../chapters/11-why-model.html#def-model">model</a> for an <a href="../chapters/01-introduction.html#def-average-causal-effect">average causal effect</a> has the <strong>null preservation</strong> property if it is <a href="../chapters/11-why-model.html#def-model">correctly specified</a> whenever the null hypothesis that this effect is zero is true. For a structural nested mean model, the null hypothesis is no average causal effect among the treated within any level of <span class="math inline">\(L\)</span> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 196</a>, margin note)</span>.</p>
+</div>
+<div id="prp-snmm-null-preservation" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 9 (Structural Nested Mean Models Preserve the Null <!-- check-exercise-before-result: allow (exercises are added in win#157) -->)</strong></span> Suppose that there is no <a href="../chapters/01-introduction.html#def-average-causal-effect">average causal effect</a> among the treated within any level of <span class="math inline">\(L\)</span>: for every treatment level <span class="math inline">\(a\)</span>, <span class="math inline">\({{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid A = a, L\right]\mathclose{}}} = 0\)</span>. Then the <a href="#/def-snmm">structural nested mean model</a> of <a href="#/def-snmm" class="quarto-xref">Definition&nbsp;1</a> is <a href="../chapters/11-why-model.html#def-model">correctly specified</a>, with both <a href="../chapters/11-why-model.html#def-parametric-conditional-mean-model">parameters</a> equal to zero:</p>
+<p><span id="eq-snmm-null-preservation"><span class="math display">\[\beta_1 = 0 \quad \text{and} \quad \beta_2 = 0. \tag{39}\]</span></span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>At <span class="math inline">\(\beta_1 = 0\)</span> and <span class="math inline">\(\beta_2 = 0\)</span>, the right-hand side of the <a href="../chapters/11-why-model.html#def-model">model</a> is <span class="math inline">\(0 \cdot a + a \cdot 0 = 0\)</span>, which equals the left-hand side.</p>
+</div>
+<div id="exm-null-within-strata" class="theorem example">
+<p><span class="theorem-title"><strong>Example 13 (A Population Null Is Not Enough)</strong></span> Let <span class="math inline">\(L\)</span> be dichotomous, with half of the population at each level. Suppose treatment adds 2 kg on average at one level and removes 2 kg on average at the other, among the treated and among the untreated alike. The population effect is 0, but the <a href="../chapters/11-why-model.html#def-model">model</a> <span class="math inline">\({{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid A = a, L\right]\mathclose{}}} = \beta_1 a\)</span> is <a href="../chapters/11-why-model.html#def-model">misspecified</a>: no single <span class="math inline">\(\beta_1\)</span> equals both 2 and <span class="math inline">\(-2\)</span>. The null hypothesis in <a href="#/prp-snmm-null-preservation" class="quarto-xref">Proposition&nbsp;9</a> is about effects within levels of <span class="math inline">\(L\)</span>, which are not 0 here.</p>
+</div>
+<p><a href="../chapters/12-ip-weighting-marginal-structural-models.html#def-msm">Marginal structural models</a> for <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^a\right]\mathclose{}}\)</span> with an intercept (Chapter 12) preserve the null too. A marginal structural model conditional on <span class="math inline">\(V\)</span> also needs its <span class="math inline">\(\beta_0 + \beta_3 V\)</span> part to be correct. The <a href="#/def-semiparametric-msm">semiparametric version</a> does not. The <a href="../chapters/13-standardization-parametric-g-formula.html#def-parametric-g-formula">parametric g-formula</a> has the property only when treatment is fixed in time. Part III shows how it can fail otherwise <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 196</a>)</span>.</p>
 </section>
-<section id="two-parameters" class="slide level2">
+<section id="two-parameters" class="slide level2 scrollable">
 <h2>Two Parameters</h2>
-<p>Suppose the effect depends on baseline smoking intensity <span class="math inline">\(V\)</span>: <span id="eqn-627207e0" class="equation-anchor-auto"><span class="math display">\[{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid A = a, L\right]\mathclose{}} = \beta_1 a + \beta_2 a V\]</span></span></p>
+<p>Suppose the effect depends on baseline smoking intensity <span class="math inline">\(V\)</span>:</p>
+<p><span id="eq-two-parameters"><span class="math display">\[{{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid A = a, L\right]\mathclose{}}} = \beta_1 a + \beta_2 a V \tag{40}\]</span></span></p>
+<div id="alg-g-estimation-two-parameters" class="theorem algorithm">
+<p><span class="theorem-title"><strong>Algorithm 2 (G-Estimation of Two Parameters)</strong></span> Under the conditions of Algorithm <a href="#/alg-g-estimation-grid-search" class="quarto-xref">1</a>, with the two-parameter <a href="../chapters/11-why-model.html#def-model">model</a> in place of the one-parameter model:</p>
+<ol type="1">
+<li>For each candidate <span class="math inline">\(\beta^\dagger = (\beta_1^\dagger, \beta_2^\dagger)\)</span>, compute <span class="math inline">\(H(\beta^\dagger) = Y - \beta_1^\dagger A - \beta_2^\dagger A V\)</span>.</li>
+<li>Fit the logistic model (IP weighted if there is censoring) <span id="eq-g-estimation-two-parameters"><span class="math display">\[\operatorname{logit}\Pr[A = 1 \mid H(\beta^\dagger), L] = \alpha_0 + \alpha_1 H(\beta^\dagger) + \alpha_2 H(\beta^\dagger) V + {\alpha_3}^{\top} L. \tag{41}\]</span></span></li>
+<li>The g-estimate is the <span class="math inline">\((\beta_1^\dagger, \beta_2^\dagger)\)</span> that makes <strong>both</strong> <span class="math inline">\(\hat{\alpha}_1\)</span> and <span class="math inline">\(\hat{\alpha}_2\)</span> zero: a two-dimensional search.</li>
+</ol>
+</div>
+<div id="exm-two-parameter-nhefs" class="theorem example">
+<p><span class="theorem-title"><strong>Example 14 (Two-Parameter Model in NHEFS (Program 14.3))</strong></span> In the NHEFS data, the g-estimates were <span class="math inline">\(\hat \beta_1 = 2.86\)</span> and <span class="math inline">\(\hat \beta_2 = 0.03\)</span> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 197</a>)</span>. Plugging in these rounded values, the estimated average effect of quitting is about</p>
 <ul>
-<li>Candidate: <span class="math inline">\(\beta^\dagger = (\beta_1^\dagger, \beta_2^\dagger)\)</span> and <span class="math inline">\(H(\beta^\dagger) = Y - \beta_1^\dagger A - \beta_2^\dagger A V\)</span></li>
-<li>Fit the IP-weighted logistic model <span id="eqn-f278aa32" class="equation-anchor-auto"><span class="math display">\[\operatorname{logit}\Pr[A = 1 \mid H(\beta^\dagger), L] = \alpha_0 + \alpha_1 H(\beta^\dagger) + \alpha_2 H(\beta^\dagger) V + \alpha_3 L\]</span></span></li>
-<li>Find <span class="math inline">\((\beta_1^\dagger, \beta_2^\dagger)\)</span> making <strong>both</strong> <span class="math inline">\(\alpha_1\)</span> and <span class="math inline">\(\alpha_2\)</span> zero: a two-dimensional search</li>
+<li><span class="math inline">\(2.86 + 0.03 \times 5 \approx 3.0\)</span> kg for those smoking 5 cigarettes/day;</li>
+<li><span class="math inline">\(2.86 + 0.03 \times 40 \approx 4.1\)</span> kg for those smoking 40 cigarettes/day.</li>
 </ul>
+<p>Confidence intervals are most easily obtained by bootstrapping.</p>
+</div>
 </section>
 <section id="no-search-needed-in-general" class="slide level2">
 <h2>No Search Needed in General</h2>
+<div id="rem-when-search-is-needed" class="proof remark">
+<p><span class="proof-title"><em>Remark 6</em> (Few Structural Nested Models Need a Search). </span></p>
 <ul>
-<li>For <strong>linear</strong> structural nested mean models the estimator has <strong>closed form</strong> (Technical Point 14.2)</li>
-<li>For nonlinear models, g-estimation solves an <strong>estimating equation</strong>, so derivative-based methods (e.g., Newton-Raphson) apply</li>
-<li>Some structural nested survival models need a search, because their estimating equation is not differentiable (Chapter 17)</li>
+<li>For <em>linear</em> <a href="#/def-snmm">structural nested mean models</a> <a href="#/prp-closed-form-g-estimator">the estimator has <em>closed form</em></a>, as shown later in this section.</li>
+<li>For nonlinear mean <a href="../chapters/11-why-model.html#def-model">models</a>, <a href="#/def-g-estimation">g-estimation</a> solves an <a href="#/def-g-estimating-equation"><strong>estimating equation</strong></a>, defined later in this section, so derivative-based methods, such as Newton-Raphson, apply.</li>
+<li>Some structural nested survival models need a search, because their estimating equation is not differentiable (Chapter 17).</li>
 </ul>
-<div id="exm-two-parameter-nhefs" class="theorem example">
-<p><span class="theorem-title"><strong>Example 3 (Two-Parameter Model in NHEFS (Program 14.3))</strong></span> G-estimates: <span class="math inline">\(\hat \beta_1 = 2.86\)</span> and <span class="math inline">\(\hat \beta_2 = 0.03\)</span>. Confidence intervals are most easily obtained by bootstrapping.</p>
 </div>
 </section>
 <section id="effect-modification-by-all-of-l" class="slide level2">
 <h2>Effect Modification by All of <span class="math inline">\(L\)</span></h2>
-<p>For dichotomous <span class="math inline">\(A\)</span>, the unsaturated model <span id="eqn-aefbb987" class="equation-anchor-auto"><span class="math display">\[{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid A = a, L\right]\mathclose{}} = \beta_1 a + a \sum_{j=1}^{p} \beta_{2j} L_j\]</span></span> has <span class="math inline">\(p + 1\)</span> parameters. The average causal effect in the study population is then estimated by averaging the stratum-specific effect over the <span class="math inline">\(n\)</span> individuals: <span id="eqn-d71440c2" class="equation-anchor-auto"><span class="math display">\[
+<p>For dichotomous <span class="math inline">\(A\)</span>, a <a href="../chapters/11-why-model.html#def-linear-model">linear model</a> with product terms for every component of <span class="math inline">\(L\)</span> has <span class="math inline">\(p + 1\)</span> <a href="../chapters/11-why-model.html#def-parametric-conditional-mean-model">parameters</a> and is generally unsaturated.</p>
+<div id="prp-snmm-population-effect" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 10 (The Population Effect Is the Average of the Stratum Effects <!-- check-exercise-before-result: allow (exercises are added in win#157) -->)</strong></span> Let <span class="math inline">\(A\)</span> be dichotomous. Suppose that the <a href="#/def-snmm">structural nested mean model</a></p>
+<p><span id="eq-snmm-population-effect"><span class="math display">\[{{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid A = a, L\right]\mathclose{}}} = \beta_1 a + a \sum_{j=1}^p\beta_{2j} L_j \tag{42}\]</span></span></p>
+<p>is <a href="../chapters/11-why-model.html#def-model">correctly specified</a>, that <span class="math inline">\(Y^{a=1} \perp\!\!\!\perp A \mid L\)</span> and <span class="math inline">\(Y^{a=0} \perp\!\!\!\perp A \mid L\)</span>, that <a href="../chapters/02-randomized-experiments.html#def-positivity-ch2">positivity</a> holds, <span class="math inline">\(\Pr[A = 1 \mid L] \in (0, 1)\)</span> with probability 1, and that <span class="math inline">\({\mathbb{E}\mathopen{}\left[\mathopen{}\left|Y^{a=1}\right|\mathclose{}\right]\mathclose{}}\)</span>, <span class="math inline">\({\mathbb{E}\mathopen{}\left[\mathopen{}\left|Y^{a=0}\right|\mathclose{}\right]\mathclose{}}\)</span>, and <span class="math inline">\({\mathbb{E}\mathopen{}\left[\mathopen{}\left|L_j\right|\mathclose{}\right]\mathclose{}}\)</span> are finite. Then the <a href="../chapters/01-introduction.html#def-average-causal-effect">average causal effect</a> in the population is</p>
+<p><span id="eq-snmm-population-effect-2"><span class="math display">\[{\mathbb{E}\mathopen{}\left[Y^{a=1}\right]\mathclose{}} - {\mathbb{E}\mathopen{}\left[Y^{a=0}\right]\mathclose{}} = \beta_1 + \sum_{j=1}^p\beta_{2j} {\mathbb{E}\mathopen{}\left[L_j\right]\mathclose{}}. \tag{43}\]</span></span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span><span id="eq-snmm-population-effect-proof"><span class="math display">\[
 \begin{aligned}
-\frac{1}{n} \sum_{i=1}^n\mathopen{}\left(\beta_1 + \sum_{j=1}^{p} \beta_{2j} L_{ij}\right)\mathclose{}
-&amp;= \frac{1}{n} \sum_{i=1}^n\beta_1 + \frac{1}{n} \sum_{i=1}^n\sum_{j=1}^{p} \beta_{2j} L_{ij} \\
-&amp;= \beta_1 + \frac{1}{n} \sum_{i=1}^n\sum_{j=1}^{p} \beta_{2j} L_{ij}
+{\mathbb{E}\mathopen{}\left[Y^{a=1}\right]\mathclose{}} - {\mathbb{E}\mathopen{}\left[Y^{a=0}\right]\mathclose{}}
+&amp;= {\mathbb{E}\mathopen{}\left[{{\mathbb{E}\mathopen{}\left[Y^{a=1} - Y^{a=0} \mid L\right]\mathclose{}}}\right]\mathclose{}} &amp;&amp; \text{(linearity; iterated expectations)} \\
+&amp;= {\mathbb{E}\mathopen{}\left[{{\mathbb{E}\mathopen{}\left[Y^{a=1} - Y^{a=0} \mid A = 1, L\right]\mathclose{}}}\right]\mathclose{}} &amp;&amp; \text{(exchangeability and positivity)} \\
+&amp;= {\mathbb{E}\mathopen{}\left[\beta_1 + \sum_{j=1}^p\beta_{2j} L_j\right]\mathclose{}} &amp;&amp; \text{(model at } a = 1\text{)} \\
+&amp;= \beta_1 + \sum_{j=1}^p\beta_{2j} {\mathbb{E}\mathopen{}\left[L_j\right]\mathclose{}} &amp;&amp; \text{(linearity)}
 \end{aligned}
-\]</span></span></p>
+\tag{44}\]</span></span></p>
+<p>The second step uses <a href="#/prp-snmm-stratum-effect" class="quarto-xref">Proposition&nbsp;3</a>.</p>
+</div>
+</section>
+<section class="slide level2">
+
+<p>To <a href="../chapters/10-random-variability.html#def-estimate">estimate</a> it, average the estimated stratum-specific effect over the <span class="math inline">\(n\)</span> individuals in the study:</p>
+<p><span id="eq-effect-modification-by-all"><span class="math display">\[
+\begin{aligned}
+\frac{1}{n} \sum_{i=1}^n\mathopen{}\left(\hat \beta_1 + \sum_{j=1}^p\hat \beta_{2j} L_{ij}\right)\mathclose{}
+&amp;= \frac{1}{n} \sum_{i=1}^n\hat \beta_1 + \frac{1}{n} \sum_{i=1}^n\sum_{j=1}^p\hat \beta_{2j} L_{ij} \\
+&amp;= \hat \beta_1 + \frac{1}{n} \sum_{i=1}^n\sum_{j=1}^p\hat \beta_{2j} L_{ij}
+\end{aligned}
+\tag{45}\]</span></span></p>
 <aside class="notes">
-<p>The book writes the left-hand side of this model as <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0}\right]\mathclose{}}\)</span>; the conditioning on <span class="math inline">\(A = a, L\)</span> is implied by the right-hand side depending on <span class="math inline">\(L\)</span> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 197</a>)</span>.</p>
-<p><strong>Next</strong>: after the three g-methods, Chapter 15 reviews arguably the most common approaches to confounding adjustment: outcome regression and propensity scores.</p>
+<p>Hernán and Robins write the left-hand side of the <a href="../chapters/11-why-model.html#def-model">model</a> as <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0}\right]\mathclose{}}\)</span>. The conditioning on <span class="math inline">\(A = a, L\)</span> is implied by the right-hand side depending on <span class="math inline">\(L\)</span> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 197</a>)</span>.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -624,8 +971,16 @@ Y^{a=0} &amp;= Y^A - \psi_1 A &amp;&amp; \text{(set } a = A\text{)} \\
           display:block!important;
       }</style></aside>
 </section>
-<section class="slide level2">
-
+<section id="the-estimating-equation" class="slide level2">
+<h2>The Estimating Equation</h2>
+<div id="def-g-estimating-equation" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 12 (G-Estimating Equation)</strong></span> Let <span class="math inline">\(A\)</span> be dichotomous, and let <span class="math inline">\(\gamma(L; \beta)\)</span> denote the effect of treatment in the structural nested mean model, <span class="math inline">\({{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid A = a, L\right]\mathclose{}}} = a \, \gamma(L; \beta)\)</span>, where <span class="math inline">\(\gamma(L; \beta^\dagger)\)</span> is a known function with <span class="math inline">\(\gamma(L; 0) = 0\)</span>. With candidate counterfactual <span class="math inline">\(H(\beta^\dagger) = Y - A \, \gamma(L; \beta^\dagger)\)</span>, the <strong>g-estimating equation</strong> is</p>
+<p><span id="eq-g-estimating-equation"><span class="math display">\[\sum_{i=1}^n{\mathbb{1}\mathopen{}\left(C_i = 0\right)\mathclose{}} \, W_i^C \, H_i(\beta^\dagger) \mathopen{}\left(A_i - {{\mathbb{E}\mathopen{}\left[A \mid L_i\right]\mathclose{}}}\right)\mathclose{} q(L_i) = 0, \tag{46}\]</span></span></p>
+<p>where <span class="math inline">\(q(L)\)</span> is a vector function, chosen by the user, of the same dimension as <span class="math inline">\(\beta\)</span>, and <span class="math inline">\(W_i^C\)</span> and <span class="math inline">\({{\mathbb{E}\mathopen{}\left[A \mid L_i\right]\mathclose{}}} = \Pr[A = 1 \mid L_i]\)</span> are replaced by <a href="../chapters/10-random-variability.html#def-estimate">estimates</a> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 198</a>)</span>.</p>
+</div>
+<div id="exm-g-estimating-equation-smoking" class="theorem example">
+<p><span class="theorem-title"><strong>Example 15 (The Equation for the Two-Parameter Model)</strong></span> For <a href="../chapters/04-effect-modification.html#def-effect-modification">effect modification</a> by smoking intensity <span class="math inline">\(V\)</span>, <span class="math inline">\(\gamma(L; \beta^\dagger) = \beta_1^\dagger + \beta_2^\dagger V\)</span>. Choosing <span class="math inline">\(q(L) = {(1, V)}^{\top}\)</span> gives two equations in two unknowns: the one with <span class="math inline">\(1\)</span> corresponds to <span class="math inline">\(\hat{\alpha}_1 = 0\)</span> in Algorithm <a href="#/alg-g-estimation-two-parameters" class="quarto-xref">2</a>, and the one with <span class="math inline">\(V\)</span> corresponds to <span class="math inline">\(\hat{\alpha}_2 = 0\)</span>.</p>
+</div>
 <div class="callout callout-note callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
@@ -635,23 +990,130 @@ Y^{a=0} &amp;= Y^A - \psi_1 A &amp;&amp; \text{(set } a = A\text{)} \\
 <p><strong>Technical Point 14.2: G-Estimation of Structural Nested Mean Models</strong></p>
 </div>
 <div class="callout-content">
-<p>General model: <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y - Y^{a=0} \mid A, L\right]\mathclose{}} = A \gamma(L; \beta)\)</span>, with <span class="math inline">\(\gamma(L; \beta^\dagger)\)</span> known and <span class="math inline">\(\gamma(L; 0) = 0\)</span>.</p>
-<p><strong>Estimating equation.</strong> Choose <span class="math inline">\(\beta^\dagger\)</span> minimizing the association between <span class="math inline">\(H(\beta^\dagger) = Y - A\gamma(L; \beta^\dagger)\)</span> and <span class="math inline">\(A\)</span> given <span class="math inline">\(L\)</span>. Basing this on a score test means solving <span id="eqn-cf93c134" class="equation-anchor-auto"><span class="math display">\[\sum_{i=1}^nI[C_i = 0] \, W_i^C \, H_i(\beta^\dagger) \mathopen{}\left(A_i - {\mathbb{E}\mathopen{}\left[A \mid L_i\right]\mathclose{}}\right)\mathclose{} q(L_i) = 0\]</span></span> where <span class="math inline">\(q(L_i)\)</span> is a user-chosen vector function of the same dimension as <span class="math inline">\(\beta\)</span>, and <span class="math inline">\(W_i^C\)</span> and <span class="math inline">\({\mathbb{E}\mathopen{}\left[A \mid L_i\right]\mathclose{}} = \Pr[A = 1 \mid L_i]\)</span> are replaced by estimates. The choice of <span class="math inline">\(q\)</span> affects efficiency (CI length), not consistency; Robins (1994) derived the choice that minimizes CI length.</p>
-<p><strong>Closed form.</strong> If <span class="math inline">\(\gamma(L; \beta^\dagger) = \beta^{\dagger T} d(L)\)</span> for a known <span class="math inline">\(d(L)\)</span>, choose <span class="math inline">\(q(L) = d(L)\)</span> and write <span class="math inline">\(R_i = I[C_i = 0] W_i^C (A_i - {\mathbb{E}\mathopen{}\left[A \mid L_i\right]\mathclose{}})\)</span>. Then <span id="eqn-87e47dbf" class="equation-anchor-auto"><span class="math display">\[
+<p>G-estimation chooses the <span class="math inline">\(\beta^\dagger\)</span> that minimizes the <a href="../chapters/01-introduction.html#def-association">association</a> between <span class="math inline">\(H(\beta^\dagger)\)</span> and <span class="math inline">\(A\)</span> given <span class="math inline">\(L\)</span>. Basing this choice on a score test means solving the equation of <a href="#/def-g-estimating-equation" class="quarto-xref">Definition&nbsp;12</a>. The choice of <span class="math inline">\(q\)</span> affects efficiency (CI length), not <a href="../chapters/01-introduction.html#def-consistent-estimator">consistency</a>. Robins (1994) derived the choice that minimizes CI length.</p>
+<p>The <a href="../chapters/01-introduction.html#def-estimator-ch1">estimator</a> is consistent only if the <a href="../chapters/11-why-model.html#def-model">models</a> for <span class="math inline">\({{\mathbb{E}\mathopen{}\left[A \mid L\right]\mathclose{}}}\)</span> and <span class="math inline">\(\Pr[C = 1 \mid A, L]\)</span> are both correct. A modified equation, with <span class="math inline">\(H(\beta^\dagger) - {{\mathbb{E}\mathopen{}\left[H(\beta^\dagger) \mid L\right]\mathclose{}}}\)</span> in place of <span class="math inline">\(H(\beta^\dagger)\)</span>, gives <a href="#/prp-g-estimation-doubly-robust">a <strong>doubly robust</strong> estimator</a>, as proved later in this section, in the sense of the <a href="../chapters/13-standardization-parametric-g-formula.html#def-doubly-robust">Chapter 13 definition</a>, applied to the parameter <span class="math inline">\(\beta\)</span>. The mean <span class="math inline">\({{\mathbb{E}\mathopen{}\left[H(\beta^\dagger) \mid L\right]\mathclose{}}}\)</span> is estimated by an unweighted <a href="../chapters/11-why-model.html#def-linear-model">linear model</a> among the uncensored, and the book’s Technical Point 21.6 gives the estimator in closed form for time-varying treatments.</p>
+<p>The treatment model for <span class="math inline">\({{\mathbb{E}\mathopen{}\left[A \mid L\right]\mathclose{}}}\)</span> can be fit in two ways: among the uncensored, weighted by <span class="math inline">\(W^C\)</span>, or among everyone without weights, because <span class="math inline">\(A\)</span> and <span class="math inline">\(L\)</span> are observed for all individuals <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 198</a>)</span>.</p>
+</div>
+</div>
+</div>
+</section>
+<section class="slide level2">
+
+<h3 id="a-closed-form-for-linear-models">A Closed Form for Linear Models</h3>
+<div id="prp-closed-form-g-estimator" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 11 (For a Linear Model, the G-Estimator Has a Closed Form <!-- check-exercise-before-result: allow (exercises are added in win#157) -->)</strong></span> Suppose the <a href="../chapters/11-why-model.html#def-model">model</a> is linear, <span class="math inline">\(\gamma(L; \beta^\dagger) = {\beta^\dagger}^{\top} d(L)\)</span>, with <span class="math inline">\(d(L)\)</span> a known vector-valued function, and choose <span class="math inline">\(q(L) = d(L)\)</span> in the <a href="#/def-g-estimating-equation">g-estimating equation</a>. Let <span class="math inline">\(R_i\)</span> denote <span class="math inline">\({\mathbb{1}\mathopen{}\left(C_i = 0\right)\mathclose{}} \, W_i^C (A_i - {{\mathbb{E}\mathopen{}\left[A \mid L_i\right]\mathclose{}}})\)</span>, with the <a href="../chapters/10-random-variability.html#def-estimate">estimates</a> plugged in. If the matrix <span class="math inline">\(\sum_{i=1}^nR_i A_i \, d(L_i) {d(L_i)}^{\top}\)</span> is invertible, the equation has the unique solution</p>
+<p><span id="eq-closed-form-g-estimator"><span class="math display">\[\hat \beta= {\mathopen{}\left(\sum_{i=1}^nR_i A_i \, d(L_i) {d(L_i)}^{\top}\right)\mathclose{}}^{-1} \sum_{i=1}^nR_i Y_i \, d(L_i). \tag{47}\]</span></span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span><span id="eq-closed-form-g-estimator-proof"><span class="math display">\[
 \begin{aligned}
-0 &amp;= \sum_i R_i \mathopen{}\left(Y_i - A_i\, d(L_i)^T \beta\right)\mathclose{} d(L_i)
-&amp;&amp; \text{(substitute } H_i\text{; } \beta^T d = d^T \beta\text{)} \\
-\sum_i R_i A_i\, d(L_i)\, d(L_i)^T \beta &amp;= \sum_i R_i Y_i\, d(L_i)
-&amp;&amp; \text{(move the } \beta \text{ term to the left)} \\
-\hat \beta&amp;= \mathopen{}\left(\sum_i R_i A_i\, d(L_i)\, d(L_i)^T\right)\mathclose{}^{-1} \sum_i R_i Y_i\, d(L_i)
-&amp;&amp; \text{(solve for } \beta\text{)}
+0 &amp;= \sum_{i=1}^nR_i \mathopen{}\left(Y_i - A_i \, {d(L_i)}^{\top} \beta^\dagger\right)\mathclose{} d(L_i)
+&amp;&amp; \text{(substitute } H_i\text{)} \\
+\sum_{i=1}^nR_i A_i \, d(L_i) {d(L_i)}^{\top} \beta^\dagger &amp;= \sum_{i=1}^nR_i Y_i \, d(L_i)
+&amp;&amp; \text{(rearrange)} \\
+\beta^\dagger &amp;= {\mathopen{}\left(\sum_{i=1}^nR_i A_i \, d(L_i) {d(L_i)}^{\top}\right)\mathclose{}}^{-1} \sum_{i=1}^nR_i Y_i \, d(L_i)
+&amp;&amp; \text{(solve for } \beta^\dagger\text{)}
 \end{aligned}
-\]</span></span></p>
-<p><strong>Mean vs.&nbsp;distributional independence.</strong> Structural nested mean models only impose <span class="math inline">\({\mathbb{E}\mathopen{}\left[H(\beta_1) \mid A, L\right]\mathclose{}} = {\mathbb{E}\mathopen{}\left[H(\beta_1) \mid L\right]\mathclose{}}\)</span>, so nonlinear functions of <span class="math inline">\(H_i(\beta^\dagger)\)</span> (e.g., its cube) cannot be used in the estimating equation; they can be for <strong>structural nested distribution models</strong>, which impose <span class="math inline">\(H(\beta_1) \perp\!\!\!\perp A \mid L\)</span>.</p>
-<p><strong>Double robustness.</strong> The estimator above is consistent only if the models for <span class="math inline">\({\mathbb{E}\mathopen{}\left[A \mid L\right]\mathclose{}}\)</span> and <span class="math inline">\(\Pr[C = 1 \mid A, L]\)</span> are both correct. Replacing <span class="math inline">\(H(\beta^\dagger)\)</span> by <span class="math inline">\(H(\beta^\dagger) - {\mathbb{E}\mathopen{}\left[H(\beta^\dagger) \mid L\right]\mathclose{}}\)</span>, with the latter estimated by an unweighted linear model among the uncensored, gives an estimator that is consistent if either (i) the model for <span class="math inline">\({\mathbb{E}\mathopen{}\left[H(\beta^\dagger) \mid L\right]\mathclose{}}\)</span> or (ii) both the treatment and censoring models are correct: a <strong>doubly robust</strong> estimator <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 198</a>)</span>.</p>
+\tag{48}\]</span></span></p>
+</div>
+<div id="exm-closed-form-one-parameter" class="theorem example">
+<p><span class="theorem-title"><strong>Example 16 (One Parameter, No Censoring)</strong></span> Let <span class="math inline">\(d(L) = 1\)</span>, suppose nobody is censored, and let <span class="math inline">\(\hat{\pi}(L_i)\)</span> denote the estimated probability of treatment. Then <span class="math inline">\(R_i\)</span> is the <a href="../chapters/11-why-model.html#def-ols">residual</a> <span class="math inline">\(A_i - \hat{\pi}(L_i)\)</span>, and the g-estimate is</p>
+<p><span id="eq-closed-form-one-parameter"><span class="math display">\[\hat \beta_1 = \frac{\sum_{i=1}^n\mathopen{}\left(A_i - \hat{\pi}(L_i)\right)\mathclose{} Y_i}{\sum_{i=1}^n\mathopen{}\left(A_i - \hat{\pi}(L_i)\right)\mathclose{} A_i}. \tag{49}\]</span></span></p>
+</div>
+</section>
+<section class="slide level2">
+
+<h3 id="mean-vs.-distributional-independence">Mean vs.&nbsp;Distributional Independence</h3>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>No Nonlinear Functions of the Candidate Counterfactual</strong></p>
+</div>
+<div class="callout-content">
+<p>Structural nested mean models impose only mean <a href="../chapters/01-introduction.html#def-independence">independence</a>, <span class="math inline">\({{\mathbb{E}\mathopen{}\left[H(\beta) \mid A, L\right]\mathclose{}}} = {{\mathbb{E}\mathopen{}\left[H(\beta) \mid L\right]\mathclose{}}}\)</span>. So a nonlinear function of <span class="math inline">\(H(\beta^\dagger)\)</span>, such as its cube, cannot replace <span class="math inline">\(H(\beta^\dagger)\)</span> in the g-estimating equation <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 198</a>)</span>.</p>
 </div>
 </div>
 </div>
+</section>
+<section class="slide level2">
+
+<div id="def-structural-nested-distribution-model" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 13 (Structural Nested Distribution Model)</strong></span> A <strong>structural nested distribution model</strong> specifies, among individuals with <span class="math inline">\(A = a\)</span> and a given <span class="math inline">\(L\)</span>, how each quantile of <span class="math inline">\(Y^a\)</span> corresponds to a quantile of <span class="math inline">\(Y^{a=0}\)</span> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 198</a>)</span>.</p>
+</div>
+<div id="exm-structural-nested-distribution-shift" class="theorem example">
+<p><span class="theorem-title"><strong>Example 17 (A Shift of the Whole Distribution)</strong></span> A <a href="../chapters/11-why-model.html#def-model">model</a> saying that, among the treated with a given <span class="math inline">\(L\)</span>, every quantile of <span class="math inline">\(Y^{a=1}\)</span> is <span class="math inline">\(\beta_1\)</span> kg above the same quantile of <span class="math inline">\(Y^{a=0}\)</span> is a <a href="#/def-structural-nested-distribution-model">structural nested distribution model</a>. It implies the mean model <span class="math inline">\({{\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid A = a, L\right]\mathclose{}}} = \beta_1 a\)</span>, but not the reverse.</p>
+</div>
+<p>These <a href="../chapters/11-why-model.html#def-model">models</a> impose distributional <a href="../chapters/01-introduction.html#def-independence">independence</a>, <span class="math inline">\(H(\beta) \perp\!\!\!\perp A \mid L\)</span>, so nonlinear functions of <span class="math inline">\(H(\beta^\dagger)\)</span> can be used to <a href="../chapters/10-random-variability.html#def-estimate">estimate</a> them. The book does not describe them in this chapter.</p>
+</section>
+<section id="double-robustness" class="slide level2 scrollable">
+<h2>Double Robustness</h2>
+<div id="prp-g-estimation-doubly-robust" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 12 (The Modified G-Estimating Equation Is Doubly Robust <!-- check-exercise-before-result: allow (exercises are added in win#157) -->)</strong></span> Let <span class="math inline">\(A\)</span> be dichotomous, and let <span class="math inline">\(H\)</span>, <span class="math inline">\(\gamma\)</span>, and <span class="math inline">\(q\)</span> be as in <a href="#/def-g-estimating-equation" class="quarto-xref">Definition&nbsp;12</a>. Suppose that, for <span class="math inline">\(a = 0, 1\)</span>,</p>
+<ul>
+<li><span class="math inline">\({\mathbb{E}\mathopen{}\left[\mathopen{}\left|Y^{a,c=0}\right|\mathclose{}\right]\mathclose{}}\)</span> is finite;</li>
+<li>the <a href="../chapters/12-ip-weighting-marginal-structural-models.html#def-identifiability-a-c">identifiability conditions for the joint treatment</a> <span class="math inline">\((A, C)\)</span> hold, with <a href="../chapters/02-randomized-experiments.html#def-positivity-ch2">positivity</a> in the form <span class="math inline">\(\Pr[A = a, C = 0 \mid L] &gt; 0\)</span> with probability 1; and</li>
+<li>the <a href="#/def-snmm">structural nested mean model</a> <span class="math inline">\({{\mathbb{E}\mathopen{}\left[Y^{a,c=0} - Y^{a=0,c=0} \mid A = a, L\right]\mathclose{}}} = a \, \gamma(L; \beta)\)</span> is <a href="../chapters/11-why-model.html#def-model">correctly specified</a>.</li>
+</ul>
+<p>Consider three working <a href="../chapters/11-why-model.html#def-model">models</a>:</p>
+<ul>
+<li><span class="math inline">\(m^*(L)\)</span> for the <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> mean <span class="math inline">\({{\mathbb{E}\mathopen{}\left[Y^{a=0,c=0} \mid L\right]\mathclose{}}}\)</span>;</li>
+<li><span class="math inline">\(\pi^*(L)\)</span> for the treatment probability <span class="math inline">\(\Pr[A = 1 \mid L]\)</span>; and</li>
+<li><span class="math inline">\(\kappa^*(L, A)\)</span>, which is positive, for the probability of remaining uncensored <span class="math inline">\(\Pr[C = 0 \mid L, A]\)</span>.</li>
+</ul>
+<p>Then, provided the expectation below is finite, the modified <a href="#/def-g-estimating-equation">g-estimating equation</a> holds in expectation at the true parameter value,</p>
+<p><span id="eq-g-estimation-doubly-robust"><span class="math display">\[{\mathbb{E}\mathopen{}\left[\frac{{\mathbb{1}\mathopen{}\left(C = 0\right)\mathclose{}}}{\kappa^*(L, A)} \mathopen{}\left(H(\beta) - m^*(L)\right)\mathclose{} \mathopen{}\left(A - \pi^*(L)\right)\mathclose{} q(L)\right]\mathclose{}} = 0 \tag{50}\]</span></span></p>
+<p>if either</p>
+<ul>
+<li><ol type="i">
+<li><span class="math inline">\(m^*(L)\)</span> is correct, or</li>
+</ol></li>
+<li><ol start="2" type="i">
+<li><span class="math inline">\(\pi^*(L)\)</span> and <span class="math inline">\(\kappa^*(L, A)\)</span> are both correct.</li>
+</ol></li>
+</ul>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>Let <span class="math inline">\(m(L)\)</span> denote <span class="math inline">\({{\mathbb{E}\mathopen{}\left[Y^{a=0,c=0} \mid L\right]\mathclose{}}}\)</span>, and let <span class="math inline">\(\kappa(L, A)\)</span> denote <span class="math inline">\(\Pr[C = 0 \mid L, A]\)</span>. Among the uncensored with <span class="math inline">\(A = a\)</span>,</p>
+<p><span id="eq-g-estimation-doubly-robust-proof"><span class="math display">\[
+\begin{aligned}
+{{\mathbb{E}\mathopen{}\left[H(\beta) \mid A = a, C = 0, L\right]\mathclose{}}}
+&amp;= {{\mathbb{E}\mathopen{}\left[Y^{a,c=0} \mid A = a, C = 0, L\right]\mathclose{}}} - a \, \gamma(L; \beta) &amp;&amp; \text{(consistency)} \\
+&amp;= {{\mathbb{E}\mathopen{}\left[Y^{a,c=0} \mid A = a, L\right]\mathclose{}}} - a \, \gamma(L; \beta) &amp;&amp; \text{(exchangeability)} \\
+&amp;= {{\mathbb{E}\mathopen{}\left[Y^{a=0,c=0} \mid A = a, L\right]\mathclose{}}} &amp;&amp; \text{(the model)} \\
+&amp;= m(L) &amp;&amp; \text{(exchangeability)}
+\end{aligned}
+\tag{51}\]</span></span></p>
+<p>So the conditional expectation, given <span class="math inline">\(L\)</span>, of the quantity inside the expectation is</p>
+<p><span id="eq-g-estimation-doubly-robust-proof-2"><span class="math display">\[
+\begin{aligned}
+&amp;{{\mathbb{E}\mathopen{}\left[\frac{{\mathbb{1}\mathopen{}\left(C = 0\right)\mathclose{}}}{\kappa^*(L, A)} \mathopen{}\left(H(\beta) - m^*(L)\right)\mathclose{} \mathopen{}\left(A - \pi^*(L)\right)\mathclose{} q(L) \mid L\right]\mathclose{}}} \\
+&amp;\quad = \mathopen{}\left(m(L) - m^*(L)\right)\mathclose{} \, {{\mathbb{E}\mathopen{}\left[\frac{\kappa(L, A)}{\kappa^*(L, A)} \mathopen{}\left(A - \pi^*(L)\right)\mathclose{} \mid L\right]\mathclose{}}} q(L),
+\end{aligned}
+\tag{52}\]</span></span></p>
+<p>by conditioning on <span class="math inline">\((A, C, L)\)</span> first and then on <span class="math inline">\((A, L)\)</span>.</p>
+<ul>
+<li>Under (i), the first factor is 0.</li>
+<li>Under (ii), the second factor is <span class="math inline">\({{\mathbb{E}\mathopen{}\left[A - \Pr[A = 1 \mid L] \mid L\right]\mathclose{}}} = 0\)</span>.</li>
+</ul>
+<p>Averaging over <span class="math inline">\(L\)</span> gives the result.</p>
+</div>
+<aside class="notes">
+<p>So the modified equation is unbiased at the true <span class="math inline">\(\beta\)</span> without our knowing which of (i) and (ii) holds, which is why the resulting <a href="../chapters/01-introduction.html#def-estimator-ch1">estimator</a> is <a href="../chapters/13-standardization-parametric-g-formula.html#def-doubly-robust">doubly robust</a> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 198</a>)</span>. The proof is ours.</p>
+<p><strong>Next</strong>: Chapter 15 turns to <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> regression and <a href="../chapters/15-outcome-regression-propensity-scores.html#def-propensity-score">propensity scores</a>, the methods most used in practice to adjust for <a href="../chapters/07-confounding.html#def-confounding">confounding</a>.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section></section>
 <section>
 <section id="summary" class="title-slide slide level1 center" data-number="7">
@@ -661,12 +1123,12 @@ Y^{a=0} &amp;= Y^A - \psi_1 A &amp;&amp; \text{(set } a = A\text{)} \\
 <section class="slide level2 scrollable">
 
 <ol type="1">
-<li><strong>Structural nested mean models</strong> <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^a - Y^{a=0} \mid A = a, L\right]\mathclose{}} = \beta_1 a + \beta_2 a L\)</span> model the effect within levels of <span class="math inline">\(L\)</span> and leave <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^{a=0} \mid L\right]\mathclose{}}\)</span> unspecified (semiparametric).</li>
-<li><strong>Exchangeability</strong> can be written as: <span class="math inline">\(Y^{a=0}\)</span> does not predict <span class="math inline">\(A\)</span> given <span class="math inline">\(L\)</span> (<span class="math inline">\(\alpha_1 = 0\)</span>).</li>
-<li><strong>G-estimation</strong> finds the parameter value whose candidate counterfactual <span class="math inline">\(H(\psi^\dagger)\)</span> is unassociated with <span class="math inline">\(A\)</span> given <span class="math inline">\(L\)</span>; NHEFS: 3.4 kg (95% CI 2.5, 4.5).</li>
-<li><strong>Rank preservation</strong> is implausible and <strong>not required</strong>: it only simplifies the explanation.</li>
-<li><strong>Censoring</strong> is handled by IP weights; g-estimation itself adjusts only for confounding.</li>
-<li>Models with <strong>effect modification</strong> need product terms; linear models have a closed-form g-estimator, which can be made <strong>doubly robust</strong>.</li>
+<li><a href="#/def-snmm"><strong>Structural nested mean models</strong></a> describe the effect of treatment within levels of <span class="math inline">\(L\)</span> and leave <span class="math inline">\({{\mathbb{E}\mathopen{}\left[Y^{a=0} \mid L\right]\mathclose{}}}\)</span> unspecified, so they are <a href="../chapters/11-why-model.html#def-semiparametric-model">semiparametric</a>.</li>
+<li><strong><a href="../chapters/02-randomized-experiments.html#def-exchangeability">Exchangeability</a></strong> can be written as: <a href="#/prp-exchangeability-treatment-probability"><span class="math inline">\(Y^{a=0}\)</span> does not predict <span class="math inline">\(A\)</span> given <span class="math inline">\(L\)</span></a>, so <a href="#/prp-alpha1-zero"><span class="math inline">\(\alpha_1 = 0\)</span> in a correct logistic model</a>.</li>
+<li><a href="#/def-g-estimation"><strong>G-estimation</strong></a> (Algorithm <a href="#/alg-g-estimation-grid-search" class="quarto-xref">1</a>) finds the parameter value whose <a href="#/def-candidate-counterfactual">candidate counterfactual</a> <span class="math inline">\(H(\psi^\dagger)\)</span> is unassociated with <span class="math inline">\(A\)</span> given <span class="math inline">\(L\)</span>. In NHEFS it gives 3.4 kg (95% CI 2.5, 4.5).</li>
+<li><a href="#/def-rank-preservation"><strong>Rank preservation</strong></a> is implausible and <strong>not required</strong>: it only simplifies the explanation.</li>
+<li><strong>Censoring</strong> is handled by <a href="../chapters/02-randomized-experiments.html#def-ip-weights">IP weights</a>; g-estimation itself adjusts only for <a href="../chapters/07-confounding.html#def-confounding">confounding</a>.</li>
+<li>Models with <strong><a href="../chapters/04-effect-modification.html#def-effect-modification">effect modification</a></strong> need product terms. <a href="../chapters/11-why-model.html#def-linear-model">Linear models</a> have a <a href="#/prp-closed-form-g-estimator">closed-form g-estimator</a>, which can be made <a href="#/prp-g-estimation-doubly-robust"><strong>doubly robust</strong></a>.</li>
 </ol>
 </section></section>
 <section>

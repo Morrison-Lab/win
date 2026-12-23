@@ -229,10 +229,10 @@
 </section>
 <section class="slide level2">
 
-<p>Every adjustment method in this book (stratification and outcome regression, standardization and the parametric g-formula, IP weighting, g-estimation) relies on the same condition: the adjustment set <span class="math inline">\(L\)</span> must be enough to make the treated and the untreated conditionally exchangeable, i.e., to block all backdoor paths between <span class="math inline">\(A\)</span> and <span class="math inline">\(Y\)</span> without opening other biasing paths. This chapter asks <strong>how to choose <span class="math inline">\(L\)</span></strong>, and how to estimate effects when the candidate covariates <span class="math inline">\(X\)</span> are high-dimensional.</p>
+<p><a href="../chapters/02-randomized-experiments.html#def-stratification-ch2">Stratification</a>, <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> regression, <a href="../chapters/02-randomized-experiments.html#def-standardization">standardization</a>, the <a href="../chapters/13-standardization-parametric-g-formula.html#def-parametric-g-formula">parametric g-formula</a>, <a href="../chapters/02-randomized-experiments.html#def-ip-weights">IP weighting</a>, and g-estimation all need an adjustment set <span class="math inline">\(L\)</span> that makes the treated and the untreated <a href="../chapters/02-randomized-experiments.html#def-conditional-exchangeability">conditionally exchangeable</a>. In graph terms, once we condition on <span class="math inline">\(L\)</span>, every <a href="../chapters/07-confounding.html#def-backdoor-path-ch7">backdoor path</a> between <span class="math inline">\(A\)</span> and <span class="math inline">\(Y\)</span> is blocked, and we have not opened a new <a href="../chapters/06-graphical-representation.html#def-path">noncausal</a> <a href="../chapters/06-graphical-representation.html#def-path">path</a>. This chapter asks <em>how to choose <span class="math inline">\(L\)</span></em>, and how to <a href="../chapters/10-random-variability.html#def-estimate">estimate</a> effects when the candidate covariates <span class="math inline">\(X\)</span> are high-dimensional.</p>
 <aside class="notes">
 <p>This chapter is based on <span class="citation" data-cites="hernan2020causal">Hernán and Robins (<a href="#/references" role="doc-biblioref" onclick="">2020, chap. 18</a>, pp.&nbsp;241-251)</span>.</p>
-<p><strong>Key theme</strong>: variable selection for causal inference is not variable selection for prediction. Some variables induce or amplify bias when adjusted for, and no purely statistical algorithm can find them; subject-matter knowledge is needed. Given a good set of candidate covariates, machine learning can estimate the nuisance functions, but valid confidence intervals need <strong>doubly robust</strong> estimators combined with <strong>sample splitting and cross-fitting</strong>.</p>
+<p><strong>Key theme</strong>: variable selection for causal inference is not variable selection for prediction. Some variables induce or amplify bias when adjusted for, and no purely statistical algorithm can find them. Subject-matter knowledge is needed. Given a good set of candidate covariates, machine learning can <a href="../chapters/10-random-variability.html#def-estimate">estimate</a> the <a href="#/def-nuisance-functions">nuisance functions</a> (defined later, in Section 18.3), but valid confidence intervals need <strong><a href="../chapters/13-standardization-parametric-g-formula.html#def-doubly-robust">doubly robust</a></strong> <a href="../chapters/01-introduction.html#def-estimator-ch1">estimators</a> combined with <a href="#/def-sample-splitting"><strong>sample splitting</strong></a> and <a href="#/def-cross-fitting"><strong>cross-fitting</strong></a> (both defined later, in Section 18.4).</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -252,13 +252,18 @@
 </section>
 <section id="prediction-does-not-need-confounding-adjustment" class="slide level2">
 <h2>Prediction Does Not Need Confounding Adjustment</h2>
+<div id="rem-prediction-versus-causation" class="proof remark">
+<p><span class="proof-title"><em>Remark 1</em> (Two Goals, Two Roles for Covariates). </span></p>
 <ul>
-<li><strong>Causal analysis</strong>: if confounders <span class="math inline">\(L\)</span> may explain part of the <span class="math inline">\(A\)</span>-<span class="math inline">\(Y\)</span> association, adjustment is required before the association can be read as an effect.</li>
-<li><strong>Predictive analysis</strong>: no adjustment for confounding is needed, because there is no treatment whose effect could be confounded. To predict weight gain we simply include whatever predicts it (e.g., smoking cessation, baseline weight, income).</li>
+<li><strong>Causal analysis</strong>: if <a href="../chapters/07-confounding.html#def-confounder-ch7">confounders</a> <span class="math inline">\(L\)</span> may explain part of the <span class="math inline">\(A\)</span>-<span class="math inline">\(Y\)</span> <a href="../chapters/01-introduction.html#def-association">association</a>, we must adjust for them before reading the association as an effect.</li>
+<li><strong>Predictive analysis</strong>: there is no treatment whose effect could be confounded, so there is nothing to adjust for. All covariates have the same status, and we include whichever ones predict the <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 241–42</a>)</span>.</li>
 </ul>
+</div>
+<div id="exm-predicting-weight-gain" class="theorem example">
+<p><span class="theorem-title"><strong>Example 1 (Predicting Weight Gain)</strong></span> To predict weight gain in NHEFS, we would include any variable that helps: smoking cessation, baseline weight, income, and so on. To <a href="../chapters/10-random-variability.html#def-estimate">estimate</a> the <em>effect</em> of smoking cessation, we would choose covariates to block the <a href="../chapters/07-confounding.html#def-backdoor-path-ch7">backdoor paths</a> between cessation and weight gain.</p>
+</div>
 <aside class="notes">
-<p>Confounding is a causal concept; it does not apply when the estimand is an association <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 241</a>)</span>. The distinction between predictive and causal models was discussed in Section 15.5.</p>
-<p>Even an outcome model that includes all confounders of the effect of <span class="math inline">\(A\)</span> on <span class="math inline">\(Y\)</span> does not give the coefficients of those confounders a causal interpretation, because nothing adjusts for the confounders of the confounders <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 241</a>)</span>.</p>
+<p><a href="../chapters/07-confounding.html#def-confounding">Confounding</a> is a causal concept. It has no meaning when we only want to describe an <a href="../chapters/01-introduction.html#def-association">association</a> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 241</a>)</span>. The distinction between predictive and causal <a href="../chapters/11-why-model.html#def-model">models</a> was discussed in Section 15.5.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -270,43 +275,115 @@
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Do Not Read Confounder Coefficients as Effects</strong></p>
+</div>
+<div class="callout-content">
+<p>Suppose an <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> <a href="../chapters/11-why-model.html#def-model">model</a> includes every <a href="../chapters/07-confounding.html#def-confounder-ch7">confounder</a> of the effect of <span class="math inline">\(A\)</span> on <span class="math inline">\(Y\)</span>. The coefficients of those confounders still have no causal interpretation, because the model does not adjust for what confounds the effect of each of them on <span class="math inline">\(Y\)</span> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 241</a>)</span>.</p>
+</div>
+</div>
+</div>
 </section>
 <section class="slide level2">
 
 <div id="exm-heart-failure" class="theorem example">
-<p><span class="theorem-title"><strong>Example 1 (Prediction Is Not Intervention)</strong></span> Investigators use outcome regression to identify patients at high risk of heart failure, a classification (prediction) task. A prior hospitalization may be a useful predictor, yet nobody would propose to stop admitting people to hospitals to prevent heart failure. Identifying patients with bad prognosis is different from identifying the best action to prevent or treat a disease <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 241–42</a>)</span>.</p>
+<p><span class="theorem-title"><strong>Example 2 (Prediction Is Not Intervention)</strong></span> A regression <a href="../chapters/11-why-model.html#def-model">model</a> may flag who is likely to develop heart failure. A past hospital admission can be a strong flag, but as a marker of illness and not a cause of it, so refusing admissions would not lower anyone’s <a href="../chapters/17-causal-survival-analysis.html#def-survival-risk-hazard">risk</a>. Finding the patients who will do badly is one question. Finding what to do for them is another <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 241–42</a>)</span>.</p>
 </div>
-<p>In a predictive model all covariates have the same status: there is no treatment <span class="math inline">\(A\)</span> and no adjustment set <span class="math inline">\(L\)</span>.</p>
 </section>
 <section id="choosing-predictors-tuning-parameters-and-black-boxes" class="slide level2">
 <h2>Choosing Predictors: Tuning Parameters and Black Boxes</h2>
+<div id="def-tuning-parameter" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 1 (Tuning Parameter)</strong></span> A <strong>tuning parameter</strong> of a prediction algorithm is a quantity that is not estimated by the fit itself but is chosen beforehand, or by comparing fits, to make predictions as accurate as possible.</p>
+</div>
+<div id="exm-tuning-parameters" class="theorem example">
+<p><span class="theorem-title"><strong>Example 3 (Tuning Parameters of Three Algorithms)</strong></span> &nbsp;</p>
 <ul>
-<li>Most prediction algorithms have <strong>tuning parameters</strong> chosen to optimize predictive accuracy, e.g., the regularization parameter of the lasso or ridge regression (degree of shrinkage), or the depth and width of a neural network.</li>
-<li>They are usually chosen by <strong>cross-validation</strong> (Fine Point 18.2), which is also used to choose between algorithms, since no single algorithm predicts best in all data sets.</li>
-<li><strong>Black-box</strong> algorithms (e.g., deep neural nets): one view is that anything that improves prediction is fair game; another is that interpretability matters <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 242</a>)</span>.</li>
+<li><a href="#/def-lasso">Lasso</a> and <a href="#/def-ridge-regression">ridge regression</a>, defined later in this section: the size of the penalty, which sets the degree of <a href="#/def-shrinkage">shrinkage</a>.</li>
+<li>Neural networks: the depth and width of the network <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 242</a>)</span>.</li>
 </ul>
-<aside class="notes">
-<p>Arguments for interpretable algorithms <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 242</a>)</span>:</p>
-<ul>
-<li>Physicians may not feel comfortable acting on predictions they cannot explain to themselves and to the patient, especially for unusual combinations of symptoms.</li>
-<li>Black-box algorithms may perform poorly in new settings because they may rely on local, often noncausal, features of the training setting.</li>
-<li>They can bake in predictive but socially discriminatory practices that were in place when the training data were collected.</li>
-</ul>
-<style type="text/css">
-        span.MJX_Assistive_MathML {
-          position:absolute!important;
-          clip: rect(1px, 1px, 1px, 1px);
-          padding: 1px 0 0 0!important;
-          border: 0!important;
-          height: 1px!important;
-          width: 1px!important;
-          overflow: hidden!important;
-          display:block!important;
-      }</style></aside>
+</div>
+<p><a href="#/def-tuning-parameter">Tuning parameters</a> are usually chosen by <a href="#/def-cross-validation"><strong>cross-validation</strong></a>, defined later in this section. So is the algorithm itself, because no single algorithm predicts best in all data sets.</p>
+<div id="def-black-box-algorithm" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 2 (Black-Box Algorithm)</strong></span> A prediction algorithm is a <strong>black box</strong> if we cannot readily explain how it uses the covariates to arrive at its predictions.</p>
+</div>
+<div id="exm-black-box-algorithm" class="theorem example">
+<p><span class="theorem-title"><strong>Example 4 (Deep Neural Networks)</strong></span> A deep neural network combines the covariates through thousands of weights or more, so we cannot say in plain terms why it predicts a high <a href="../chapters/17-causal-survival-analysis.html#def-survival-risk-hazard">risk</a> for one patient and a low one for another.</p>
+</div>
+<p>One view is that anything that improves prediction may be used. Another is that interpretability matters <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 242</a>)</span>.</p>
 </section>
-<section id="causal-analysis-needs-thoughtful-selection" class="slide level2">
-<h2>Causal Analysis Needs Thoughtful Selection</h2>
-<p>A causal analysis requires a thoughtful selection of confounders. Automatic variable selection may work for prediction but not, in general, for causal inference: it may select adjustment variables that <strong>introduce bias</strong> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 242</a>)</span>.</p>
+<section class="slide level2">
+
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Three Risks of Black-Box Predictions</strong></p>
+</div>
+<div class="callout-content">
+<ul>
+<li>Physicians may hesitate to act on predictions they cannot explain to themselves or to the patient, especially for unusual combinations of symptoms.</li>
+<li>Predictions may be poor in a new setting, because what helped to predict in the training setting may be a local pattern with no causal basis.</li>
+<li>They can perpetuate discriminatory practices that were in place when the training data were collected <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 242</a>)</span>.</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="callout callout-important callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Automatic Selection Can Introduce Bias</strong></p>
+</div>
+<div class="callout-content">
+<p>A causal analysis requires a thoughtful selection of <a href="../chapters/07-confounding.html#def-confounder-ch7">confounders</a>. A procedure that works well for prediction may select adjustment variables that bias the effect <a href="../chapters/10-random-variability.html#def-estimate">estimate</a> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 242</a>)</span>. Section 18.2 shows which ones.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="selecting-variables-for-prediction" class="slide level2">
+<h2>Selecting Variables for Prediction</h2>
+<div id="def-subset-selection" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 3 (Subset Selection)</strong></span> <strong>Subset selection</strong> fits the regression <a href="../chapters/11-why-model.html#def-model">model</a> with only some of the candidate predictors, chosen by a criterion specified in advance, such as Akaike’s information criterion.</p>
+</div>
+<div id="exm-subset-selection-methods" class="theorem example">
+<p><span class="theorem-title"><strong>Example 5 (Four Ways to Pick a Subset)</strong></span> &nbsp;</p>
+<ul>
+<li><strong>Best subset</strong>: fit every <a href="../chapters/11-why-model.html#def-model">model</a> with a given number of variables and keep the best one.</li>
+<li><strong>Forward selection</strong>: start with no variables, and at each step add the one that improves the fit most.</li>
+<li><strong>Backward elimination</strong>: start with all variables, and at each step drop the one whose loss matters least.</li>
+<li><strong>Stepwise selection</strong>: combine forward and backward steps.</li>
+</ul>
+<p>The last three stop when no step improves the criterion <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 243</a>)</span>.</p>
+</div>
+</section>
+<section class="slide level2">
+
+<div id="def-shrinkage" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 4 (Shrinkage)</strong></span> <strong>Shrinkage</strong> adds to the estimation method a penalty that pulls the parameter <a href="../chapters/10-random-variability.html#def-estimate">estimates</a> (other than the intercept term) toward zero.</p>
+</div>
+<div id="def-ridge-regression" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 5 (Ridge Regression)</strong></span> <strong>Ridge regression</strong> is shrinkage with a penalty proportional to the sum of the squares of the <span class="math inline">\(p\)</span> <a href="../chapters/11-why-model.html#def-parametric-conditional-mean-model">parameters</a>, <span class="math inline">\(\sum_{j=1}^p\theta_j^2\)</span>.</p>
+</div>
+<div id="def-lasso" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 6 (Lasso)</strong></span> The <strong>lasso</strong> (“least absolute shrinkage and selection operator”) is shrinkage with a penalty proportional to the sum of the absolute values of the <span class="math inline">\(p\)</span> <a href="../chapters/11-why-model.html#def-parametric-conditional-mean-model">parameters</a>, <span class="math inline">\(\sum_{j=1}^p\mathopen{}\left|\theta_j\right|\mathclose{}\)</span>.</p>
+</div>
+<div id="exm-shrinkage-one-predictor" class="theorem example">
+<p><span class="theorem-title"><strong>Example 6 (Shrinkage with One Predictor)</strong></span> Let the <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> and a single predictor be centered, with <span class="math inline">\(\sum_{i=1}^nX_i^2 = 1\)</span>, and let <span class="math inline">\(\hat\theta= \sum_{i=1}^nX_i Y_i\)</span> be the least squares slope. Take <span class="math inline">\(\hat\theta= 0.3\)</span> and a penalty multiplier <span class="math inline">\(\lambda = 1\)</span>.</p>
+<ul>
+<li>Ridge minimizes <span class="math inline">\(\sum_{i=1}^n(Y_i - \theta X_i)^2 + \lambda \theta^2\)</span>, which gives <span class="math inline">\(\hat\theta/ (1 + \lambda) = 0.15\)</span>.</li>
+<li>The <a href="#/def-lasso">lasso</a> minimizes <span class="math inline">\(\sum_{i=1}^n(Y_i - \theta X_i)^2 + \lambda \mathopen{}\left|\theta\right|\mathclose{}\)</span>, which gives 0 because <span class="math inline">\(\mathopen{}\left|\hat\theta\right|\mathclose{} \le \lambda / 2\)</span>.</li>
+</ul>
+<p>Ridge halves the slope. The lasso drops the predictor.</p>
+</div>
 </section>
 <section class="slide level2">
 
@@ -319,18 +396,38 @@
 <p><strong>Fine Point 18.1: Variable Selection Procedures for Regression Models</strong></p>
 </div>
 <div class="callout-content">
-<p>For prediction with very many candidate predictors (perhaps more than individuals) <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 243</a>)</span>:</p>
+<p>With very many candidate predictors, perhaps more than individuals, a <a href="../chapters/11-why-model.html#def-model">model</a> with all of them may be impossible to fit or give very unstable predictions. Two families of solutions <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 243</a>)</span>:</p>
 <ul>
-<li><strong>Best subset selection</strong>: fit every model with a given number of variables and pick the best by a pre-specified criterion (e.g., Akaike’s information criterion). Computationally infeasible for many variables, and in a finite data set not guaranteed to give the smallest prediction error.</li>
-<li><strong>Forward selection</strong>, <strong>backward elimination</strong>, and <strong>stepwise selection</strong> (a combination): efficient, but do not explore all subsets.</li>
-<li><strong>Shrinkage</strong>: add a penalty that pulls parameter estimates (other than the intercept) toward zero, lowering variance and stabilizing predictions. <strong>Ridge regression</strong> shrinks; the <strong>lasso</strong> (“least absolute shrinkage and selection operator”) can set some parameters exactly to zero, so it also selects variables.</li>
+<li><a href="#/def-subset-selection"><strong>Subset selection</strong></a>. Trying all subsets is infeasible with many variables, and in a finite data set it may still miss the model with the smallest prediction error. Forward, backward, and stepwise selection are fast but do not examine every subset.</li>
+<li><a href="#/def-shrinkage"><strong>Shrinkage</strong></a>. Pulling the <a href="../chapters/10-random-variability.html#def-estimate">estimates</a> toward zero lowers their variance and stabilizes the predictions. The lasso can set some <a href="../chapters/11-why-model.html#def-parametric-conditional-mean-model">parameters</a> exactly to zero, so it also selects variables. Ridge regression does not.</li>
 </ul>
 </div>
 </div>
 </div>
 </section>
+<section id="overfitting-and-cross-validation" class="slide level2">
+<h2>Overfitting and Cross-Validation</h2>
+<div id="def-overfitting" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 7 (Overfitting)</strong></span> A prediction algorithm <strong>overfits</strong> when it captures random variation in the data used to fit it, so that it predicts well for those individuals and poorly for new ones.</p>
+</div>
+<div id="exm-overfitting" class="theorem example">
+<p><span class="theorem-title"><strong>Example 7 (A Model That Memorizes)</strong></span> With <span class="math inline">\(n\)</span> individuals and <span class="math inline">\(n\)</span> predictors (counting the intercept term), none of them a linear combination of the others, least squares fits every observed <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> exactly. The error in the data is 0, even if none of the predictors has anything to do with the outcome.</p>
+</div>
+<div id="def-validation-sample" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 8 (Validation Sample)</strong></span> A <strong>validation sample</strong> is a part of the data kept out of the fit and used only to evaluate how accurate the predictions are.</p>
+</div>
+<div id="def-training-sample" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 9 (Training Sample)</strong></span> A <strong>training sample</strong> is the part of the data used for the fit.</p>
+</div>
+</section>
 <section class="slide level2">
 
+<div id="def-cross-validation" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 10 (Cross-Validation)</strong></span> <strong>Cross-validation</strong> splits the sample into training and validation parts repeatedly, in different ways, and averages the predictive accuracy over the validation samples.</p>
+</div>
+<div id="exm-ten-fold" class="theorem example">
+<p><span class="theorem-title"><strong>Example 8 (Ten-Fold Cross-Validation)</strong></span> Divide 1000 individuals at random into 10 groups of 100. Fit the algorithm on 900 individuals, evaluate it on the 100 left out, and repeat so that each group is left out once. The average of the 10 results is the estimated accuracy. Repeating the procedure for several values of a <a href="#/def-tuning-parameter">tuning parameter</a> shows which value to use.</p>
+</div>
 <div class="callout callout-note callout-titled callout-style-default">
 <div class="callout-body">
 <div class="callout-title">
@@ -340,18 +437,17 @@
 <p><strong>Fine Point 18.2: Overfitting and Cross-Validation</strong></p>
 </div>
 <div class="callout-content">
-<p><strong>Overfitting</strong>: a model selected to fit the data as well as possible also fits random variation, so it predicts well for the individuals used to fit it and poorly for new ones. The same holds for random forests, neural networks, and other machine learning algorithms.</p>
+<p>Overfitting affects every way of selecting variables for a regression <a href="../chapters/11-why-model.html#def-model">model</a>, and machine learning algorithms such as random forests and neural networks.</p>
 <ul>
-<li><strong>Training/validation split</strong>: with sample size <span class="math inline">\(n\)</span>, fit on <span class="math inline">\(n - v\)</span> individuals and evaluate predictions on the other <span class="math inline">\(v\)</span>; with the lasso, the validation performance can guide the degree of shrinkage.</li>
-<li><strong>Cross-validation</strong>: repeat the split many times and average the predictive accuracy over the validation samples, so the algorithm effectively uses more individuals.</li>
-<li><strong>Leave-<span class="math inline">\(v\)</span>-out</strong> examines all partitions with a validation set of size <span class="math inline">\(v\)</span>; this can be infeasible, so one can take <span class="math inline">\(v = 1\)</span> or evaluate only some partitions.</li>
-<li><strong><span class="math inline">\(k\)</span>-fold</strong>: split into <span class="math inline">\(k\)</span> equal subsamples, use each as the validation sample with the other <span class="math inline">\(k - 1\)</span> as training; <span class="math inline">\(k = 10\)</span> is common <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 244</a>)</span>.</li>
+<li>A single split fits on <span class="math inline">\(n - v\)</span> individuals and validates on the other <span class="math inline">\(v\)</span>. The measured accuracy then varies a lot from split to split, because the fit uses only part of the sample. Cross-validation reduces that variance.</li>
+<li><em>Leave-<span class="math inline">\(v\)</span>-out</em> cross-validation uses every possible validation sample of size <span class="math inline">\(v\)</span>. When there are too many, leave out one individual at a time, or use only some of the possible samples.</li>
+<li><strong><span class="math inline">\(k\)</span>-fold</strong> cross-validation uses <span class="math inline">\(k\)</span> equal subsamples, each as the validation sample once. Ten subsamples are common <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 244</a>)</span>.</li>
 </ul>
 </div>
 </div>
 </div>
 <aside class="notes">
-<p>Deep neural networks with many layers can have thousands to billions of parameters and often fit the training data exactly, yet with massive training data (e.g., speech recognition, images) they often seem nearly immune to overfitting and still predict new individuals well. Explaining this is an active research area <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 244</a>)</span>.</p>
+<p>Deep neural networks can have thousands to billions of <a href="../chapters/11-why-model.html#def-parametric-conditional-mean-model">parameters</a> and often fit the training data exactly. Yet with massive training data (e.g., speech, images) they often still predict new individuals well. Explaining this is an active research area <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 244</a>)</span>.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -371,13 +467,28 @@
 </section>
 <section id="an-idealized-setting" class="slide level2">
 <h2>An Idealized Setting</h2>
-<p>Imagine unlimited computing power and a quasi-infinite number of individuals, with <span class="math inline">\(A\)</span>, <span class="math inline">\(Y\)</span>, and a moderate number of discrete variables <span class="math inline">\(X\)</span>, some of which may be confounders.</p>
-<ul>
-<li>For <strong>prediction</strong> (under squared-error loss), the best predictor of <span class="math inline">\(Y\)</span> is the mean of <span class="math inline">\(Y\)</span> in each joint stratum of <span class="math inline">\(A\)</span> and <span class="math inline">\(X\)</span>.</li>
-<li>For the <strong>average causal effect</strong> <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^{a=1}\right]\mathclose{}} - {\mathbb{E}\mathopen{}\left[Y^{a=0}\right]\mathclose{}}\)</span>, we could adjust for all of <span class="math inline">\(X\)</span>. Is there any reason to adjust for only a subset? <strong>Yes</strong>: adjusting for some variables induces bias <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 242–43</a>)</span>.</li>
-</ul>
+<p>Imagine unlimited computing power and a quasi-infinite number of individuals, with <span class="math inline">\(A\)</span>, <span class="math inline">\(Y\)</span>, and a few discrete covariates <span class="math inline">\(X\)</span> that may include <a href="../chapters/07-confounding.html#def-confounder-ch7">confounders</a>. No statistical or computational limit then stops us from adjusting for all of <span class="math inline">\(X\)</span>.</p>
+<div id="prp-best-predictor" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1 (The Conditional Mean Is the Best Predictor Under Squared-Error Loss <!-- check-exercise-before-result: allow (exercises are added in win#157) -->)</strong></span> Let the <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> <span class="math inline">\(Y\)</span> have a finite second moment. Among all functions <span class="math inline">\(g\)</span> of <span class="math inline">\((A, X)\)</span> for which <span class="math inline">\(g(A, X)\)</span> has a finite second moment, the conditional mean of <span class="math inline">\(Y\)</span> given <span class="math inline">\((A, X)\)</span> has the smallest mean squared error:</p>
+<p><span id="eq-best-predictor"><span class="math display">\[
+{\mathbb{E}\mathopen{}\left[(Y - {{\mathbb{E}\mathopen{}\left[Y \mid A, X\right]\mathclose{}}})^2\right]\mathclose{}} \le {\mathbb{E}\mathopen{}\left[(Y - g(A, X))^2\right]\mathclose{}} \quad \text{for every such } g.
+\tag{1}\]</span></span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>Let <span class="math inline">\(m(A, X)\)</span> denote <span class="math inline">\({{\mathbb{E}\mathopen{}\left[Y \mid A, X\right]\mathclose{}}}\)</span>, and let <span class="math inline">\(h(A, X)\)</span> denote <span class="math inline">\(m(A, X) - g(A, X)\)</span>. Then</p>
+<p><span id="eq-best-predictor-proof"><span class="math display">\[
+\begin{aligned}
+{\mathbb{E}\mathopen{}\left[(Y - g)^2\right]\mathclose{}} &amp;= {\mathbb{E}\mathopen{}\left[\mathopen{}\left((Y - m) + h\right)\mathclose{}^2\right]\mathclose{}} \\
+&amp;= {\mathbb{E}\mathopen{}\left[(Y - m)^2\right]\mathclose{}} + 2\, {\mathbb{E}\mathopen{}\left[(Y - m) h\right]\mathclose{}} + {\mathbb{E}\mathopen{}\left[h^2\right]\mathclose{}} &amp;&amp; \text{(expand)} \\
+&amp;= {\mathbb{E}\mathopen{}\left[(Y - m)^2\right]\mathclose{}} + 2\, {\mathbb{E}\mathopen{}\left[h\, {{\mathbb{E}\mathopen{}\left[Y - m \mid A, X\right]\mathclose{}}}\right]\mathclose{}} + {\mathbb{E}\mathopen{}\left[h^2\right]\mathclose{}} &amp;&amp; \text{(iterated expectations)} \\
+&amp;= {\mathbb{E}\mathopen{}\left[(Y - m)^2\right]\mathclose{}} + {\mathbb{E}\mathopen{}\left[h^2\right]\mathclose{}}, &amp;&amp; ({{\mathbb{E}\mathopen{}\left[Y - m \mid A, X\right]\mathclose{}}} = 0)
+\end{aligned}
+\tag{2}\]</span></span></p>
+<p>which is smallest when <span class="math inline">\(h = 0\)</span>.</p>
+</div>
+<p>So for <em>prediction</em>, using all of <span class="math inline">\(X\)</span> is optimal in this setting. For the <strong><a href="../chapters/01-introduction.html#def-average-causal-effect">average causal effect</a></strong> <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^{a=1}\right]\mathclose{}} - {\mathbb{E}\mathopen{}\left[Y^{a=0}\right]\mathclose{}}\)</span> it need not be: adjusting for some variables induces bias <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 242–43</a>)</span>.</p>
 <aside class="notes">
-<p>Collapsibility reminder: an adjusted association measure may differ from the unadjusted one even without confounding (Fine Point 4.3) <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 243</a>)</span>.</p>
+<p>An adjusted <a href="../chapters/01-introduction.html#def-association-measures">association measure</a> may differ from the unadjusted one even without <a href="../chapters/07-confounding.html#def-confounding">confounding</a> (Fine Point 4.3) <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 243</a>)</span>. The rest of this section uses the <a href="../chapters/01-introduction.html#def-average-causal-effect">average causal effect</a>, for which the <a href="../chapters/13-standardization-parametric-g-formula.html#def-parametric-g-formula">g-formula</a> has no such problem.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -392,17 +503,65 @@
 </section>
 <section id="post-treatment-variables-that-induce-bias" class="slide level2">
 <h2>Post-Treatment Variables That Induce Bias</h2>
+<div id="def-adjusted-contrast" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 11 (Adjusted Contrast)</strong></span> For dichotomous <span class="math inline">\(A\)</span> and a discrete variable <span class="math inline">\(L\)</span>, the <strong><span class="math inline">\(L\)</span>-adjusted contrast</strong> is the difference that the <a href="../chapters/13-standardization-parametric-g-formula.html#def-parametric-g-formula">g-formula</a> gives when we adjust for <span class="math inline">\(L\)</span>:</p>
+<p><span id="eq-adjusted-contrast"><span class="math display">\[
+{\mathbb{E}\mathopen{}\left[{{\mathbb{E}\mathopen{}\left[Y \mid A = 1, L\right]\mathclose{}}}\right]\mathclose{}} - {\mathbb{E}\mathopen{}\left[{{\mathbb{E}\mathopen{}\left[Y \mid A = 0, L\right]\mathclose{}}}\right]\mathclose{}}.
+\tag{3}\]</span></span></p>
+<p>The outer means average over the distribution of <span class="math inline">\(L\)</span> in the whole population.</p>
+</div>
+<div id="exm-adjusted-contrast" class="theorem example">
+<p><span class="theorem-title"><strong>Example 9 (A Weighted Average of Two Differences)</strong></span> Suppose <span class="math inline">\(L\)</span> is 1 in 40% of the population, and the treated and the untreated differ in mean <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> by 2 when <span class="math inline">\(L = 0\)</span> and by 5 when <span class="math inline">\(L = 1\)</span>. The <a href="#/def-adjusted-contrast"><span class="math inline">\(L\)</span>-adjusted contrast</a> is <span class="math inline">\(2 \times 0.6 + 5 \times 0.4 = 3.2\)</span>.</p>
+</div>
+<p>The examples in which treatment affects <span class="math inline">\(L\)</span> (book Figures 18.1-18.4) have <a href="../chapters/07-confounding.html#def-confounding">no confounding</a>, so the <em>unadjusted</em> contrast <span class="math inline">\({{\mathbb{E}\mathopen{}\left[Y \mid A = 1\right]\mathclose{}}} - {{\mathbb{E}\mathopen{}\left[Y \mid A = 0\right]\mathclose{}}}\)</span> equals the <a href="../chapters/01-introduction.html#def-average-causal-effect">average causal effect</a>, and any difference between it and the <a href="#/def-adjusted-contrast">adjusted contrast</a> is bias.</p>
+<div id="prp-adjusted-contrast-difference" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 2 (Adjusting for a Variable Unrelated to Treatment, or to the Outcome Given Treatment, Has No Effect on the Contrast <!-- check-exercise-before-result: allow (exercises are added in win#157) -->)</strong></span> Let the <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> <span class="math inline">\(Y\)</span> have a finite mean, and let <span class="math inline">\(L\)</span> be discrete. Suppose <a href="../chapters/02-randomized-experiments.html#def-positivity-ch2">positivity</a> holds: <span class="math inline">\(\Pr[A = 1 \mid L = l] \in (0, 1)\)</span> for every value <span class="math inline">\(l\)</span> that occurs in the population. Suppose that <span class="math inline">\(L\)</span> is <a href="../chapters/01-introduction.html#def-independence">independent</a> of <span class="math inline">\(A\)</span>, or that the mean of <span class="math inline">\(Y\)</span> given <span class="math inline">\(A\)</span> and <span class="math inline">\(L\)</span> does not depend on <span class="math inline">\(L\)</span>. Then the <a href="#/def-adjusted-contrast"><span class="math inline">\(L\)</span>-adjusted contrast</a> equals the unadjusted contrast:</p>
+<p><span id="eq-adjusted-contrast-difference"><span class="math display">\[
+{\mathbb{E}\mathopen{}\left[{{\mathbb{E}\mathopen{}\left[Y \mid A = 1, L\right]\mathclose{}}}\right]\mathclose{}} - {\mathbb{E}\mathopen{}\left[{{\mathbb{E}\mathopen{}\left[Y \mid A = 0, L\right]\mathclose{}}}\right]\mathclose{}} = {{\mathbb{E}\mathopen{}\left[Y \mid A = 1\right]\mathclose{}}} - {{\mathbb{E}\mathopen{}\left[Y \mid A = 0\right]\mathclose{}}}.
+\tag{4}\]</span></span></p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span>By iterated expectations, the unadjusted mean for each <span class="math inline">\(a\)</span> is</p>
+<p><span id="eq-adjusted-contrast-difference-proof"><span class="math display">\[
+{{\mathbb{E}\mathopen{}\left[Y \mid A = a\right]\mathclose{}}} = {{\mathbb{E}\mathopen{}\left[{{\mathbb{E}\mathopen{}\left[Y \mid A = a, L\right]\mathclose{}}} \mid A = a\right]\mathclose{}}}.
+\tag{5}\]</span></span></p>
+<p>First suppose <span class="math inline">\(L \perp\!\!\!\perp A\)</span>. Then <span class="math inline">\(L\)</span> has the same distribution given <span class="math inline">\(A = a\)</span> as in the whole population, so the right-hand side equals the adjusted mean <span class="math inline">\({\mathbb{E}\mathopen{}\left[{{\mathbb{E}\mathopen{}\left[Y \mid A = a, L\right]\mathclose{}}}\right]\mathclose{}}\)</span>.</p>
+<p>Now suppose <span class="math inline">\({{\mathbb{E}\mathopen{}\left[Y \mid A, L\right]\mathclose{}}} = {{\mathbb{E}\mathopen{}\left[Y \mid A\right]\mathclose{}}}\)</span>. Then the adjusted mean is</p>
+<p><span id="eq-adjusted-contrast-difference-proof-2"><span class="math display">\[
+{\mathbb{E}\mathopen{}\left[{{\mathbb{E}\mathopen{}\left[Y \mid A = a, L\right]\mathclose{}}}\right]\mathclose{}} = {\mathbb{E}\mathopen{}\left[{{\mathbb{E}\mathopen{}\left[Y \mid A = a\right]\mathclose{}}}\right]\mathclose{}} = {{\mathbb{E}\mathopen{}\left[Y \mid A = a\right]\mathclose{}}}.
+\tag{6}\]</span></span></p>
+</div>
+<p>So bias from adjusting requires both that <span class="math inline">\(L\)</span> be <a href="../chapters/01-introduction.html#def-association">associated</a> with <span class="math inline">\(A\)</span> and that <span class="math inline">\(L\)</span> be associated with the mean of <span class="math inline">\(Y\)</span> given <span class="math inline">\(A\)</span>.</p>
+</section>
+<section class="slide level2">
+
+<div id="exm-adjusting-for-collider" class="theorem example">
+<p><span class="theorem-title"><strong>Example 10 (Adjusting for a Collider)</strong></span> In the book’s Figure 18.1 (same as Figure 7.7), treatment has no effect on the <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a>, and <span class="math inline">\(L\)</span> is a common effect of <span class="math inline">\(A\)</span> and of an unmeasured cause of <span class="math inline">\(Y\)</span>. <span class="math inline">\(L\)</span> is <a href="../chapters/01-introduction.html#def-association">associated</a> with <span class="math inline">\(A\)</span>, and with <span class="math inline">\(Y\)</span> given <span class="math inline">\(A\)</span>, so the <span class="math inline">\(L\)</span>-adjusted contrast is generally not 0 although the effect is 0: <a href="../chapters/08-selection-bias.html#def-selection-bias-under-null">selection bias under the null</a>. Adjusting for a <a href="../chapters/06-graphical-representation.html#def-dag-relatives">descendant</a> of the <a href="../chapters/06-graphical-representation.html#def-collider">collider</a> (Figure 18.2) does the same <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 243–44</a>)</span>.</p>
+</div>
+<div id="exm-collider-numbers" class="theorem example">
+<p><span class="theorem-title"><strong>Example 11 (A Collider with Numbers)</strong></span> Let <span class="math inline">\(A\)</span> and <span class="math inline">\(U\)</span> be <a href="../chapters/01-introduction.html#def-independence">independent</a> coin flips. Let the <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> <span class="math inline">\(Y\)</span> equal <span class="math inline">\(U\)</span>, and let <span class="math inline">\(L\)</span> indicate that at least one of <span class="math inline">\(A\)</span> and <span class="math inline">\(U\)</span> is 1. Treatment has no effect on <span class="math inline">\(Y\)</span>, and the unadjusted contrast is correctly 0:</p>
+<p><span id="eq-collider-numbers-unadjusted"><span class="math display">\[
+{{\mathbb{E}\mathopen{}\left[Y \mid A = 1\right]\mathclose{}}} - {{\mathbb{E}\mathopen{}\left[Y \mid A = 0\right]\mathclose{}}} = 0.5 - 0.5 = 0.
+\tag{7}\]</span></span></p>
+<p>Among individuals with <span class="math inline">\(L = 1\)</span>:</p>
 <ul>
-<li><p><strong>Colliders</strong> (Figure 18.1, same as Figure 7.7): the effect of <span class="math inline">\(A\)</span> on <span class="math inline">\(Y\)</span> is null and <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y \mid A = 1\right]\mathclose{}} - {\mathbb{E}\mathopen{}\left[Y \mid A = 0\right]\mathclose{}}\)</span> estimates it without bias. The g-formula contrast adjusted for <span class="math inline">\(L\)</span>,</p>
-<p><span id="eqn-abf5d022" class="equation-anchor-auto"><span class="math display">\[
-\textstyle\sum_l {\mathbb{E}\mathopen{}\left[Y \mid A = 1, L = l\right]\mathclose{}} \Pr(L = l) - \sum_l {\mathbb{E}\mathopen{}\left[Y \mid A = 0, L = l\right]\mathclose{}} \Pr(L = l),
-\]</span></span></p>
-<p>is biased, because <span class="math inline">\(L\)</span> is associated with <span class="math inline">\(Y\)</span> given <span class="math inline">\(A\)</span> and with <span class="math inline">\(A\)</span>, so <span class="math inline">\(\Pr(L = l) \neq \Pr(L = l \mid A)\)</span>. This is <strong>selection bias under the null</strong>. The same holds for a <strong>descendant of a collider</strong> (Figure 18.2).</p></li>
-<li><p><strong>Noncolliders affected by treatment</strong> (Figure 18.3): adjusting for <span class="math inline">\(L\)</span> biases a non-null effect, but under the null <span class="math inline">\(A\)</span> no longer affects <span class="math inline">\(L\)</span> and the adjusted contrast is unbiased. This is <strong>selection bias under the alternative</strong> (off the null; Section 6.5).</p></li>
-<li><p><strong>Mediators</strong> (Figure 18.4, <span class="math inline">\(A \rightarrow L \rightarrow Y\)</span> and <span class="math inline">\(A \rightarrow Y\)</span>): adjusting for <span class="math inline">\(L\)</span> or its descendants blocks the part of the effect through <span class="math inline">\(L\)</span>, sometimes called <strong>overadjustment for mediators</strong> when the total effect is of interest <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 243–45</a>)</span>.</p></li>
+<li>if <span class="math inline">\(A = 1\)</span>, <span class="math inline">\(L\)</span> says nothing about <span class="math inline">\(U\)</span>, so <span class="math inline">\({{\mathbb{E}\mathopen{}\left[Y \mid A = 1, L = 1\right]\mathclose{}}} = 0.5\)</span>;</li>
+<li>if <span class="math inline">\(A = 0\)</span>, then <span class="math inline">\(U\)</span> must be 1, so <span class="math inline">\({{\mathbb{E}\mathopen{}\left[Y \mid A = 0, L = 1\right]\mathclose{}}} = 1\)</span>.</li>
 </ul>
+<p>So in this <a href="../chapters/04-effect-modification.html#def-stratified-analysis">stratum</a> the difference between the treated and the untreated is <span class="math inline">\(0.5 - 1 = -0.5\)</span>, purely because we conditioned on <span class="math inline">\(L\)</span>. (The stratum <span class="math inline">\(L = 0\)</span> has no treated individuals.)</p>
+</div>
+<p><a href="../chapters/08-selection-bias.html#def-selection-bias">Chapter 8</a> shows more structures with <a href="../chapters/06-graphical-representation.html#def-collider">colliders</a> and their <a href="../chapters/06-graphical-representation.html#def-dag-relatives">descendants</a>.</p>
+</section>
+<section class="slide level2">
+
+<div id="def-selection-bias-under-alternative" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 12 (Selection Bias Under the Alternative)</strong></span> <strong>Selection bias under the alternative</strong>, or off the null, is <a href="../chapters/08-selection-bias.html#def-selection-bias">selection bias</a> that arises when treatment has an effect on the <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> and would be absent if treatment had no effect <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 244</a>)</span>.</p>
+</div>
+<div id="exm-adjusting-for-affected-noncollider" class="theorem example">
+<p><span class="theorem-title"><strong>Example 12 (Adjusting for a Noncollider Affected by Treatment)</strong></span> In the book’s Figure 18.3, <span class="math inline">\(A \rightarrow Y \rightarrow L\)</span>: <span class="math inline">\(L\)</span> is affected by <span class="math inline">\(A\)</span> and is not a <a href="../chapters/06-graphical-representation.html#def-collider">collider</a>, and there is <a href="../chapters/07-confounding.html#def-confounding">no confounding</a>. If <span class="math inline">\(A\)</span> affects <span class="math inline">\(Y\)</span>, the <span class="math inline">\(L\)</span>-adjusted contrast generally differs from the effect. If <span class="math inline">\(A\)</span> had no effect on <span class="math inline">\(Y\)</span>, <span class="math inline">\(A\)</span> would no longer affect <span class="math inline">\(L\)</span> either, and the <a href="#/def-adjusted-contrast">adjusted contrast</a> would correctly be 0. So this bias is <a href="#/def-selection-bias-under-alternative">selection bias under the alternative</a> only <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 244</a>)</span>.</p>
+</div>
 <aside class="notes">
-<p>In Figure 18.4, the <span class="math inline">\(L\)</span>-adjusted <span class="math inline">\(A\)</span>-<span class="math inline">\(Y\)</span> association is a biased estimator of the total effect of <span class="math inline">\(A\)</span> on <span class="math inline">\(Y\)</span> but an unbiased estimator of the direct effect not mediated through <span class="math inline">\(L\)</span> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 245</a>)</span>. Chapter 8 has more structures with colliders and their descendants.</p>
+<p>Section 6.5 introduced <a href="../chapters/06-graphical-representation.html#def-bias-under-null">bias under the null</a> and under the alternative.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -414,23 +573,56 @@
           overflow: hidden!important;
           display:block!important;
       }</style></aside>
+</section>
+<section class="slide level2">
+
+<div id="def-mediator" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 13 (Mediator)</strong></span> A <strong>mediator</strong> of the effect of <span class="math inline">\(A\)</span> on <span class="math inline">\(Y\)</span> is a variable that <span class="math inline">\(A\)</span> affects and that affects <span class="math inline">\(Y\)</span> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 245</a>)</span>.</p>
+</div>
+<div id="def-overadjustment-mediators" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 14 (Overadjustment for Mediators)</strong></span> <strong>Overadjustment for mediators</strong> is the bias that arises when we want the <a href="../chapters/01-introduction.html#def-average-causal-effect">average causal effect</a> of <span class="math inline">\(A\)</span> on <span class="math inline">\(Y\)</span> but adjust for a <a href="#/def-mediator">mediator</a> or for a <a href="../chapters/06-graphical-representation.html#def-dag-relatives">descendant</a> of one <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 245</a>)</span>.</p>
+</div>
+<div id="exm-adjusting-for-mediator" class="theorem example">
+<p><span class="theorem-title"><strong>Example 13 (Adjusting for a Mediator)</strong></span> In the book’s Figure 18.4, <span class="math inline">\(A \rightarrow L \rightarrow Y\)</span> and <span class="math inline">\(A \rightarrow Y\)</span>, with no other arrows. Adjusting for <span class="math inline">\(L\)</span> blocks the part of the effect that goes through <span class="math inline">\(L\)</span>. The adjusted <a href="../chapters/01-introduction.html#def-association">association</a> is <a href="../chapters/10-random-variability.html#def-unbiased-estimator">biased</a> for the total effect, but it is unbiased for the direct effect of <span class="math inline">\(A\)</span> on <span class="math inline">\(Y\)</span> not mediated through <span class="math inline">\(L\)</span> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 245</a>)</span>.</p>
+<p>E.g., let <span class="math inline">\(L = A\)</span> with probability 0.9 and <span class="math inline">\(1 - A\)</span> otherwise, and <span class="math inline">\({{\mathbb{E}\mathopen{}\left[Y \mid A, L\right]\mathclose{}}} = 2A + 5L\)</span>. The total effect is <span class="math inline">\(2 + 5\,(0.9 - 0.1) = 6\)</span>, but the <span class="math inline">\(L\)</span>-adjusted contrast is 2.</p>
+</div>
 </section>
 <section id="never-adjust-for-post-treatment-variables-is-not-the-rule" class="slide level2">
 <h2>“Never Adjust for Post-Treatment Variables” Is Not the Rule</h2>
-<p>All the variables above are affected by treatment, but avoiding every variable measured after <span class="math inline">\(A\)</span> can exclude useful adjustment variables (Fine Point 7.4).</p>
-<ul>
-<li>In Figure 18.5, <span class="math inline">\(L\)</span> occurs after <span class="math inline">\(A\)</span> but can block a backdoor path: the <span class="math inline">\(L\)</span>-adjusted association is unbiased and the unadjusted one is biased.</li>
-<li>Causal graphs do not care about temporal order: when <span class="math inline">\(A\)</span> does not affect <span class="math inline">\(L\)</span>, the correct analysis is the same whether <span class="math inline">\(L\)</span> comes before or after <span class="math inline">\(A\)</span>.</li>
-<li>But the data cannot tell whether <span class="math inline">\(A\)</span> affects <span class="math inline">\(L\)</span>: with temporal order <span class="math inline">\(A, L, Y\)</span>, any joint distribution of <span class="math inline">\((A, L, Y)\)</span> with no independencies is compatible with several causal graphs <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 245</a>)</span>.</li>
-</ul>
-<p>So <strong>whether to adjust for <span class="math inline">\(L\)</span> cannot be decided by any automated procedure based only on statistical associations</strong>; for example, data alone cannot distinguish a collider from a confounder. The book cites Hernán et al.&nbsp;(2002) as an example of applying expert knowledge to adjustment.</p>
+<p>All the variables above are affected by treatment. But avoiding every variable measured after <span class="math inline">\(A\)</span> can exclude useful adjustment variables (Fine Point 7.4).</p>
+<div id="exm-post-treatment-confounder" class="theorem example">
+<p><span class="theorem-title"><strong>Example 14 (A Post-Treatment Variable Worth Adjusting For)</strong></span> In the book’s Figure 18.5, <span class="math inline">\(L\)</span> occurs after <span class="math inline">\(A\)</span> but is not affected by it, and it lies on a <a href="../chapters/07-confounding.html#def-backdoor-path-ch7">backdoor path</a> between <span class="math inline">\(A\)</span> and <span class="math inline">\(Y\)</span> that adjusting for it blocks. So the <span class="math inline">\(L\)</span>-adjusted <a href="../chapters/01-introduction.html#def-association">association</a> is unbiased for the effect of <span class="math inline">\(A\)</span>, and the unadjusted one is <a href="../chapters/10-random-variability.html#def-unbiased-estimator">biased</a> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 245</a>)</span>.</p>
+</div>
+<div id="rem-graphs-ignore-time" class="proof remark">
+<p><span class="proof-title"><em>Remark 2</em> (Whether Treatment Affects the Variable Matters, Not When It Is Measured). </span>If <span class="math inline">\(A\)</span> does not affect <span class="math inline">\(L\)</span>, whether to adjust for <span class="math inline">\(L\)</span> does not depend on which of them came first: a causal graph shows causes, not dates <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 245</a>)</span>.</p>
+</div>
 </section>
-<section id="pre-treatment-variables-that-induce-bias-m-bias" class="slide level2">
-<h2>Pre-Treatment Variables That Induce Bias: M-Bias</h2>
-<p>Even with temporal order <span class="math inline">\(L, A, Y\)</span> and a sample so large that only bias matters, adjusting for <strong>all</strong> pre-treatment covariates does not minimize bias, for two reasons <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 245</a>)</span>.</p>
-<p><strong>Reason 1: colliders.</strong> In Figure 18.6 (same as Figure 7.4), <span class="math inline">\(L\)</span> shares a cause <span class="math inline">\(U_2\)</span> with <span class="math inline">\(A\)</span> and a cause <span class="math inline">\(U_1\)</span> with <span class="math inline">\(Y\)</span>, so <span class="math inline">\(L\)</span> is a collider on <span class="math inline">\(A \leftarrow U_2 \rightarrow L \leftarrow U_1 \rightarrow Y\)</span>. Adjusting for <span class="math inline">\(L\)</span> opens that path: <strong>M-bias</strong>.</p>
+<section class="slide level2">
+
+<div class="callout callout-important callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Data Alone Cannot Decide Whether to Adjust</strong></p>
+</div>
+<div class="callout-content">
+<p>No analysis of the data alone can tell whether <span class="math inline">\(A\)</span> affects <span class="math inline">\(L\)</span>. Suppose <span class="math inline">\(A\)</span> comes first, then <span class="math inline">\(L\)</span>, then <span class="math inline">\(Y\)</span>, and no two of them are <a href="../chapters/01-introduction.html#def-independence">independent</a>, even given the third. Then several causal graphs could have produced the data. For the same reason, data alone cannot distinguish a <a href="../chapters/06-graphical-representation.html#def-collider">collider</a> from a <a href="../chapters/07-confounding.html#def-confounder-ch7">confounder</a>.</p>
+<p>So an automated procedure based only on statistical <a href="../chapters/01-introduction.html#def-association">associations</a> cannot determine whether to adjust for <span class="math inline">\(L\)</span>: we need subject-matter knowledge about the causal structure <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 245</a>)</span>.</p>
+</div>
+</div>
+</div>
+<div id="exm-same-data-two-graphs" class="theorem example">
+<p><span class="theorem-title"><strong>Example 15 (Same Data, Opposite Advice)</strong></span> Suppose that any two of <span class="math inline">\(A\)</span>, <span class="math inline">\(L\)</span>, and <span class="math inline">\(Y\)</span> are <a href="../chapters/01-introduction.html#def-association">associated</a>, both marginally and given the third.</p>
+<ul>
+<li>If <span class="math inline">\(L\)</span> is a <a href="../chapters/07-confounding.html#def-confounding">common cause</a> of <span class="math inline">\(A\)</span> and <span class="math inline">\(Y\)</span>, we must adjust for it.</li>
+<li>If <span class="math inline">\(L\)</span> is a <a href="#/def-mediator">mediator</a> and we want the total effect, we must not.</li>
+</ul>
+<p>Both graphs, each also with <span class="math inline">\(A \rightarrow Y\)</span>, can produce exactly the same joint distribution.</p>
+</div>
 <aside class="notes">
-<p>The data cannot distinguish confounders from colliders, so external information must decide. If there were also an arrow <span class="math inline">\(L \rightarrow A\)</span> in Figure 18.6, <span class="math inline">\(L\)</span> would be both a confounder and a collider, and the average causal effect would not be identified whether or not we adjust for <span class="math inline">\(L\)</span> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 245</a>)</span>.</p>
+<p><span class="citation" data-cites="hernan2002causal">Hernán et al. (<a href="#/references" role="doc-biblioref" onclick="">2002</a>)</span> give an example of applying expert knowledge to adjustment <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 245</a>)</span>.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -443,11 +635,93 @@
           display:block!important;
       }</style></aside>
 </section>
+<section id="pre-treatment-variables-that-induce-bias-m-bias" class="slide level2">
+<h2>Pre-Treatment Variables That Induce Bias: M-Bias</h2>
+<p>Now let the temporal order be <span class="math inline">\(L, A, Y\)</span>, and the sample so large that only bias matters. Adjusting for <strong>all</strong> pre-treatment covariates still need not minimize bias, for two reasons <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 245</a>)</span>.</p>
+<div id="exm-m-bias-pretreatment" class="theorem example">
+<p><span class="theorem-title"><strong>Example 16 (Reason 1: A Pre-Treatment Collider)</strong></span> In the book’s Figure 18.6 (same as Figure 7.4), <span class="math inline">\(L\)</span> shares a cause <span class="math inline">\(U_2\)</span> with <span class="math inline">\(A\)</span> and a cause <span class="math inline">\(U_1\)</span> with <span class="math inline">\(Y\)</span>, so <span class="math inline">\(L\)</span> is a <a href="../chapters/06-graphical-representation.html#def-collider">collider</a> on <span class="math inline">\(A \leftarrow U_2 \rightarrow L \leftarrow U_1 \rightarrow Y\)</span>. Adjusting for <span class="math inline">\(L\)</span> opens that <a href="../chapters/06-graphical-representation.html#def-path">path</a> and causes <a href="../chapters/08-selection-bias.html#def-m-bias">M-bias</a> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 245</a>)</span>.</p>
+</div>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>A Variable Can Be Both a Confounder and a Collider</strong></p>
+</div>
+<div class="callout-content">
+<p>Add an arrow <span class="math inline">\(L \rightarrow A\)</span> to Figure 18.6. Without adjusting for <span class="math inline">\(L\)</span>, the <a href="../chapters/06-graphical-representation.html#def-path">path</a> <span class="math inline">\(A \leftarrow L \leftarrow U_1 \rightarrow Y\)</span> is open. Adjusting for <span class="math inline">\(L\)</span> blocks that path but opens the M path. The <a href="../chapters/01-introduction.html#def-average-causal-effect">average causal effect</a> is then not <a href="../chapters/01-introduction.html#def-identified-ch1">identified</a> either way <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 245</a>)</span>.</p>
+</div>
+</div>
+</div>
+</section>
 <section id="pre-treatment-variables-that-amplify-bias-z-bias" class="slide level2">
 <h2>Pre-Treatment Variables That Amplify Bias: Z-Bias</h2>
-<p><strong>Reason 2: bias amplification.</strong> In Figure 18.7 (same as Figure 16.1), <span class="math inline">\(Z \rightarrow A \rightarrow Y\)</span> and an unmeasured <span class="math inline">\(U\)</span> confounds <span class="math inline">\(A\)</span> and <span class="math inline">\(Y\)</span>. <span class="math inline">\(Z\)</span> is an instrument, not on any backdoor path, so adjusting for <span class="math inline">\(Z\)</span> cannot remove the confounding by <span class="math inline">\(U\)</span>. But it <strong>can amplify</strong> it: the <span class="math inline">\(Z\)</span>-adjusted <span class="math inline">\(A\)</span>-<span class="math inline">\(Y\)</span> association may be further from the effect than the unadjusted one. This is called <strong>Z-bias</strong> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 246</a>)</span>.</p>
+<div id="def-z-bias" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 15 (Bias Amplification by an Instrument)</strong></span> <strong>Z-bias</strong> is the increase in <a href="../chapters/07-confounding.html#def-confounding">confounding</a> bias caused by adjusting for an <a href="../chapters/16-instrumental-variable-estimation.html#def-instrumental-conditions">instrument</a> <span class="math inline">\(Z\)</span> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 246</a>)</span>.</p>
+</div>
+<div id="exm-z-bias-diagram" class="theorem example">
+<p><span class="theorem-title"><strong>Example 17 (Reason 2: Adjusting for an Instrument)</strong></span> In the book’s Figure 18.7 (same as Figure 16.1), <span class="math inline">\(Z \rightarrow A \rightarrow Y\)</span>, and an unmeasured <span class="math inline">\(U\)</span> confounds <span class="math inline">\(A\)</span> and <span class="math inline">\(Y\)</span>. <span class="math inline">\(Z\)</span> is on no <a href="../chapters/07-confounding.html#def-backdoor-path-ch7">backdoor path</a>, so adjusting for <span class="math inline">\(Z\)</span> cannot remove the <a href="../chapters/07-confounding.html#def-confounding">confounding</a> by <span class="math inline">\(U\)</span>. But it can push the <span class="math inline">\(A\)</span>-<span class="math inline">\(Y\)</span> <a href="../chapters/01-introduction.html#def-association">association</a> further from the effect <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 246</a>)</span>.</p>
+</div>
+</section>
+<section class="slide level2">
+
+<div id="prp-z-bias-linear" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 3 (Amplification Is Guaranteed in a Linear Model <!-- check-exercise-before-result: allow (exercises are added in win#157) -->)</strong></span> Let <span class="math inline">\(Z\)</span>, <span class="math inline">\(U\)</span>, <span class="math inline">\(\varepsilon_A\)</span>, and <span class="math inline">\(\varepsilon_Y\)</span> be mutually <a href="../chapters/01-introduction.html#def-independence">independent</a>, with mean 0 and finite variances, and let <span class="math inline">\(A\)</span> and <span class="math inline">\(Y\)</span> be generated by the linear structural equations</p>
+<p><span id="eq-z-bias-linear"><span class="math display">\[
+\begin{aligned}
+A &amp;= \alpha Z + \gamma U + \varepsilon_A \\
+Y &amp;= \beta A + \delta U + \varepsilon_Y
+\end{aligned}
+\tag{8}\]</span></span></p>
+<p>so that <span class="math inline">\(\beta\)</span> is the <a href="../chapters/01-introduction.html#def-average-causal-effect">average causal effect</a> on <span class="math inline">\(Y\)</span> of a one-unit increase in <span class="math inline">\(A\)</span>. Suppose that the coefficients <span class="math inline">\(\alpha\)</span>, <span class="math inline">\(\gamma\)</span>, and <span class="math inline">\(\delta\)</span> are nonzero, and that <span class="math inline">\(Z\)</span>, <span class="math inline">\(U\)</span>, and <span class="math inline">\(\varepsilon_A\)</span> have positive variances. Then the coefficient of <span class="math inline">\(A\)</span> differs from the effect <span class="math inline">\(\beta\)</span></p>
+<ul>
+<li><p>in the linear regression of <span class="math inline">\(Y\)</span> on <span class="math inline">\(A\)</span>, by <span class="math inline">\(\dfrac{\gamma \delta {\operatorname{Var}\mathopen{}\left(U\right)\mathclose{}}}{\alpha^2 {\operatorname{Var}\mathopen{}\left(Z\right)\mathclose{}} + \gamma^2 {\operatorname{Var}\mathopen{}\left(U\right)\mathclose{}} + {\operatorname{Var}\mathopen{}\left(\varepsilon_A\right)\mathclose{}}}\)</span>;</p></li>
+<li><p>in the linear regression of <span class="math inline">\(Y\)</span> on <span class="math inline">\(A\)</span> and <span class="math inline">\(Z\)</span>, by <span class="math inline">\(\dfrac{\gamma \delta {\operatorname{Var}\mathopen{}\left(U\right)\mathclose{}}}{\gamma^2 {\operatorname{Var}\mathopen{}\left(U\right)\mathclose{}} + {\operatorname{Var}\mathopen{}\left(\varepsilon_A\right)\mathclose{}}}\)</span>.</p></li>
+</ul>
+<p>The second is larger in absolute value.</p>
+</div>
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span><strong>Without <span class="math inline">\(Z\)</span>.</strong> The coefficient is <span class="math inline">\({\operatorname{Cov}\mathopen{}\left(A, Y\right)\mathclose{}} / {\operatorname{Var}\mathopen{}\left(A\right)\mathclose{}}\)</span>, and its numerator is</p>
+<p><span id="eq-z-bias-linear-proof"><span class="math display">\[
+\begin{aligned}
+{\operatorname{Cov}\mathopen{}\left(A, Y\right)\mathclose{}} &amp;= \beta {\operatorname{Var}\mathopen{}\left(A\right)\mathclose{}} + \delta\, {\operatorname{Cov}\mathopen{}\left(A, U\right)\mathclose{}} &amp;&amp; \text{(substitute for } Y\text{; } \varepsilon_Y \perp\!\!\!\perp A) \\
+&amp;= \beta {\operatorname{Var}\mathopen{}\left(A\right)\mathclose{}} + \gamma \delta {\operatorname{Var}\mathopen{}\left(U\right)\mathclose{}}. &amp;&amp; \text{(independence of } Z, U, \varepsilon_A)
+\end{aligned}
+\tag{9}\]</span></span></p>
+<p>Dividing by <span class="math inline">\({\operatorname{Var}\mathopen{}\left(A\right)\mathclose{}} = \alpha^2 {\operatorname{Var}\mathopen{}\left(Z\right)\mathclose{}} + \gamma^2 {\operatorname{Var}\mathopen{}\left(U\right)\mathclose{}} + {\operatorname{Var}\mathopen{}\left(\varepsilon_A\right)\mathclose{}}\)</span> gives <span class="math inline">\(\beta\)</span> plus the first expression.</p>
+<p><strong>With <span class="math inline">\(Z\)</span>.</strong> The coefficient of <span class="math inline">\(A\)</span> is <span class="math inline">\({\operatorname{Cov}\mathopen{}\left(R, Y\right)\mathclose{}} / {\operatorname{Var}\mathopen{}\left(R\right)\mathclose{}}\)</span>, where <span class="math inline">\(R\)</span> is the <a href="../chapters/11-why-model.html#def-ols">residual</a> from the linear regression of <span class="math inline">\(A\)</span> on <span class="math inline">\(Z\)</span>. Since <span class="math inline">\(Z \perp\!\!\!\perp(U, \varepsilon_A)\)</span>, that residual is <span class="math inline">\(R = \gamma U + \varepsilon_A\)</span>. Then</p>
+<p><span id="eq-z-bias-linear-proof-2"><span class="math display">\[
+\begin{aligned}
+{\operatorname{Cov}\mathopen{}\left(R, Y\right)\mathclose{}} &amp;= \beta\, {\operatorname{Cov}\mathopen{}\left(R, A\right)\mathclose{}} + \delta\, {\operatorname{Cov}\mathopen{}\left(R, U\right)\mathclose{}} &amp;&amp; \text{(substitute for } Y) \\
+&amp;= \beta {\operatorname{Var}\mathopen{}\left(R\right)\mathclose{}} + \gamma \delta {\operatorname{Var}\mathopen{}\left(U\right)\mathclose{}}, &amp;&amp; (A = \alpha Z + R \text{, } Z \perp\!\!\!\perp R)
+\end{aligned}
+\tag{10}\]</span></span></p>
+<p>and dividing by <span class="math inline">\({\operatorname{Var}\mathopen{}\left(R\right)\mathclose{}} = \gamma^2 {\operatorname{Var}\mathopen{}\left(U\right)\mathclose{}} + {\operatorname{Var}\mathopen{}\left(\varepsilon_A\right)\mathclose{}}\)</span> gives <span class="math inline">\(\beta\)</span> plus the second expression.</p>
+<p>The numerators are equal and nonzero, and the second denominator is smaller by <span class="math inline">\(\alpha^2 {\operatorname{Var}\mathopen{}\left(Z\right)\mathclose{}} &gt; 0\)</span>.</p>
+</div>
+</section>
+<section class="slide level2">
+
+<div id="exm-z-bias-numbers" class="theorem example">
+<p><span class="theorem-title"><strong>Example 18 (Adjusting for an Instrument Can Triple the Bias)</strong></span> In <a href="#/prp-z-bias-linear" class="quarto-xref">Proposition&nbsp;3</a>, let <span class="math inline">\(\alpha = 2\)</span> and <span class="math inline">\(\gamma = \delta = 1\)</span>. Let all variances be 1. The bias is <span class="math inline">\(1/(4 + 1 + 1) \approx 0.17\)</span> without <span class="math inline">\(Z\)</span> and <span class="math inline">\(1/(1 + 1) = 0.5\)</span> with <span class="math inline">\(Z\)</span>: three times as large.</p>
+<p>Intuition: <span class="math inline">\(Z\)</span> explains part of the variation in <span class="math inline">\(A\)</span> that has nothing to do with <span class="math inline">\(U\)</span>. Holding <span class="math inline">\(Z\)</span> fixed removes that harmless variation, so a larger share of what remains is due to <span class="math inline">\(U\)</span>.</p>
+</div>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Usually We Cannot Know Whether Adjustment Amplifies Bias</strong></p>
+</div>
+<div class="callout-content">
+<p><a href="#/prp-z-bias-linear" class="quarto-xref">Proposition&nbsp;3</a> guarantees amplification for linear structural equations <span class="citation" data-cites="wooldridge2010econometric pearl2011understanding">(<a href="#/references" role="doc-biblioref" onclick="">Wooldridge 2010</a>; <a href="#/references" role="doc-biblioref" onclick="">Pearl 2011</a>)</span>. Amplification can also occur in more realistic settings <span class="citation" data-cites="ding2017instrumental">(<a href="#/references" role="doc-biblioref" onclick="">Ding et al. 2017</a>)</span>, but in general adjusting for <span class="math inline">\(Z\)</span> could also reduce the bias due to <span class="math inline">\(U\)</span> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 246</a>)</span>.</p>
+</div>
+</div>
+</div>
 <aside class="notes">
-<p>Amplification is guaranteed when all equations of the structural equation model for the diagram are linear (Wooldridge 2010, Pearl 2011), and may also occur in more realistic settings (Ding et al.&nbsp;2017). It is not guaranteed in general: adjusting for <span class="math inline">\(Z\)</span> could also reduce the bias, and usually we cannot know which <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 246</a>)</span>.</p>
+<p><a href="#/prp-z-bias-linear" class="quarto-xref">Proposition&nbsp;3</a> and its proof are ours: the book states the guarantee for <a href="../chapters/11-why-model.html#def-linear-model">linear models</a> without a proof.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -462,11 +736,52 @@
 </section>
 <section id="summary-of-section-18.2" class="slide level2">
 <h2>Summary of Section 18.2</h2>
-<p>Even with no computational constraints and a quasi-infinite sample, adjusting for all available variables is not advisable. Ideally the adjustment set excludes every variable that may <strong>introduce</strong> (colliders, their descendants, mediators, other variables affected by treatment) or <strong>amplify</strong> (instruments) bias. Because these variables cannot be identified by purely statistical algorithms, <strong>expert knowledge must guide variable selection</strong> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 246</a>)</span>.</p>
+<div id="tbl-adjustment-bias" class="quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-tbl">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-adjustment-bias-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: What adjusting for each kind of variable does to an <a href="../chapters/10-random-variability.html#def-estimate">estimate</a> of the <a href="../chapters/01-introduction.html#def-average-causal-effect">average causal effect</a> of <span class="math inline">\(A\)</span> on <span class="math inline">\(Y\)</span>
+</figcaption>
+<div aria-describedby="tbl-adjustment-bias-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>What adjusting for it does</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="../chapters/06-graphical-representation.html#def-collider">Collider</a>, or its <a href="../chapters/06-graphical-representation.html#def-dag-relatives">descendant</a></td>
+<td>bias even under the null</td>
+<td><a href="#/exm-adjusting-for-collider" class="quarto-xref">Example&nbsp;10</a>, <a href="#/exm-m-bias-pretreatment" class="quarto-xref">Example&nbsp;16</a></td>
+</tr>
+<tr class="even">
+<td>Noncollider affected by <span class="math inline">\(A\)</span> through <span class="math inline">\(Y\)</span></td>
+<td>bias under the alternative</td>
+<td><a href="#/exm-adjusting-for-affected-noncollider" class="quarto-xref">Example&nbsp;12</a></td>
+</tr>
+<tr class="odd">
+<td><a href="#/def-mediator">Mediator</a>, or its descendant</td>
+<td>blocks part of the total effect</td>
+<td><a href="#/exm-adjusting-for-mediator" class="quarto-xref">Example&nbsp;13</a></td>
+</tr>
+<tr class="even">
+<td><a href="../chapters/16-instrumental-variable-estimation.html#def-instrumental-conditions">Instrument</a></td>
+<td>may amplify <a href="../chapters/07-confounding.html#def-confounding">confounding</a> bias</td>
+<td><a href="#/exm-z-bias-diagram" class="quarto-xref">Example&nbsp;17</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>So we should not adjust for every available variable, however large the sample and however fast the computer. No purely statistical algorithm can identify these variables, so <strong>expert knowledge must guide variable selection</strong> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 246</a>)</span>.</p>
 </section>
 <section id="supplement-encoding-expert-knowledge-with-dagitty" class="slide level2">
 <h2>Supplement: Encoding Expert Knowledge with <code>dagitty</code></h2>
-<p>Once subject-matter knowledge is written down as a causal diagram, software can list adjustment sets that satisfy the backdoor criterion. For the M-bias diagram of Figure 18.6:</p>
+<div id="exm-dagitty-m-bias" class="theorem example">
+<p><span class="theorem-title"><strong>Example 19 (Adjustment Sets for the M-Bias Diagram)</strong></span> Once subject-matter knowledge is written down as a causal diagram, software can list adjustment sets that satisfy the <a href="../chapters/07-confounding.html#def-backdoor-criterion-ch7">backdoor criterion</a>. For the diagram of Figure 18.6:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-label="1"></a><span class="fu">library</span>(dagitty)</span>
 <span id="cb1-2"><a aria-label="2"></a>m_bias <span class="ot">&lt;-</span> <span class="fu">dagitty</span>(<span class="st">"dag {</span></span>
 <span id="cb1-3"><a aria-label="3"></a><span class="st">  U1 -&gt; L</span></span>
@@ -476,8 +791,10 @@
 <span id="cb1-7"><a aria-label="7"></a><span class="st">  A -&gt; Y</span></span>
 <span id="cb1-8"><a aria-label="8"></a><span class="st">}"</span>)</span>
 <span id="cb1-9"><a aria-label="9"></a><span class="fu">adjustmentSets</span>(m_bias, <span class="at">exposure =</span> <span class="st">"A"</span>, <span class="at">outcome =</span> <span class="st">"Y"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The only minimal adjustment set is the empty set: no adjustment is needed, and adjusting for <span class="math inline">\(L\)</span> alone would open the M <a href="../chapters/06-graphical-representation.html#def-path">path</a>.</p>
+</div>
 <aside class="notes">
-<p>Here the only minimal adjustment set is the empty set: no adjustment is needed, and adjusting for <span class="math inline">\(L\)</span> alone would open the M path. The output is only as good as the diagram, which is exactly the subject-matter knowledge Section 18.2 says cannot come from the data. This supplement is not in the book.</p>
+<p>What <code>dagitty</code> returns is only as good as the diagram, which is exactly the subject-matter knowledge that Section 18.2 says cannot come from the data. This supplement is not in the book.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -497,23 +814,53 @@
 </section>
 <section class="slide level2">
 
-<p>From here on, assume <span class="math inline">\(X\)</span> includes all confounders <span class="math inline">\(L\)</span> and no variable that would induce or amplify bias, and that positivity holds. The problem is now <strong>estimation</strong> when <span class="math inline">\(X\)</span> is very high-dimensional or has many continuous variables. Since good estimates of <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^{a=1}\right]\mathclose{}}\)</span> and <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^{a=0}\right]\mathclose{}}\)</span> give a good estimate of their difference, focus on <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^{a=1}\right]\mathclose{}}\)</span>.</p>
+<p>From here on, assume that <span class="math inline">\(X\)</span> includes all <a href="../chapters/07-confounding.html#def-confounder-ch7">confounders</a> <span class="math inline">\(L\)</span> and no variable that would induce or amplify bias, and that <a href="../chapters/02-randomized-experiments.html#def-positivity-ch2">positivity</a> holds. The problem is now <em>estimation</em> when <span class="math inline">\(X\)</span> is very high-dimensional or has many continuous variables. Good <a href="../chapters/10-random-variability.html#def-estimate">estimates</a> of <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^{a=1}\right]\mathclose{}}\)</span> and <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^{a=0}\right]\mathclose{}}\)</span> give a good estimate of their difference, so we focus on <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^{a=1}\right]\mathclose{}}\)</span>.</p>
 <div id="def-nuisance-functions" class="theorem definition">
-<p><span class="theorem-title"><strong>Definition 1 (The Two Nuisance Functions)</strong></span> <span id="eqn-4f7635c1" class="equation-anchor-auto"><span class="math display">\[
-b(X) \stackrel{\text{def}}{=}{\mathbb{E}\mathopen{}\left[Y \mid A = 1, X\right]\mathclose{}}, \qquad \pi(X) \stackrel{\text{def}}{=}\Pr[A = 1 \mid X].
-\]</span></span></p>
-<p>The plug-in g-formula (standardization) estimates <span class="math inline">\(b(X)\)</span>; IP weighting estimates <span class="math inline">\(\pi(X)\)</span> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 246–47</a>)</span>.</p>
+<p><span class="theorem-title"><strong>Definition 16 (Nuisance Function)</strong></span> A <strong>nuisance function</strong> is a function of the covariates that an <a href="../chapters/01-introduction.html#def-estimator-ch1">estimator</a> of an <a href="../chapters/01-introduction.html#def-average-causal-effect">average causal effect</a> must <a href="../chapters/10-random-variability.html#def-estimate">estimate</a> along the way, although it is not itself the target of inference.</p>
+</div>
+<p>It is the functional counterpart of a <a href="../chapters/15-outcome-regression-propensity-scores.html#def-nuisance-parameter">nuisance parameter</a>. For <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^{a=1}\right]\mathclose{}}\)</span> there are two, the <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> regression among the treated and the <a href="../chapters/15-outcome-regression-propensity-scores.html#def-propensity-score">propensity score</a> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 246–47</a>)</span>:</p>
+<p><span id="eq-18-3-causal-inference"><span class="math display">\[
+\begin{aligned}
+b(X) &amp;\stackrel{\text{def}}{=}{{\mathbb{E}\mathopen{}\left[Y \mid A = 1, X\right]\mathclose{}}} \\
+\pi(X) &amp;\stackrel{\text{def}}{=}\Pr[A = 1 \mid X]
+\end{aligned}
+\tag{11}\]</span></span></p>
+<div id="exm-which-method-needs-which" class="theorem example">
+<p><span class="theorem-title"><strong>Example 20 (Each Method Uses Its Own Nuisance Functions)</strong></span> &nbsp;</p>
+<ul>
+<li><a href="../chapters/02-randomized-experiments.html#def-standardization">Standardization</a> (the <a href="../chapters/21-g-methods-time-varying.html#def-plug-in-g-formula">plug-in g-formula</a>) <a href="../chapters/10-random-variability.html#def-estimate">estimates</a> <span class="math inline">\(b(X)\)</span> and averages it over <span class="math inline">\(X\)</span>.</li>
+<li><a href="../chapters/02-randomized-experiments.html#def-ip-weights">IP weighting</a> estimates <span class="math inline">\(\pi(X)\)</span> and weights the treated by its inverse.</li>
+<li>The <a href="../chapters/13-standardization-parametric-g-formula.html#def-aipw">augmented IP weighted estimator</a> uses both.</li>
+</ul>
 </div>
 </section>
 <section id="why-traditional-parametric-models-fail-here" class="slide level2">
 <h2>Why Traditional Parametric Models Fail Here</h2>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>With High-Dimensional Covariates, Small Models Are Wrong and Large Models Are Unstable</strong></p>
+</div>
+<div class="callout-content">
 <ul>
-<li>With high-dimensional <span class="math inline">\(X\)</span>, low-dimensional parametric models for <span class="math inline">\(b\)</span> and <span class="math inline">\(\pi\)</span> are certain to be misspecified, so <span class="math inline">\(\hat b\)</span> and <span class="math inline">\(\hat\pi\)</span> are inconsistent.</li>
-<li><strong>Richly parameterized</strong> generalized linear models use a linear predictor <span class="math inline">\(\theta^\top s(x) = \sum_j \theta_j s_j(x)\)</span>, where <span class="math inline">\(s(X)\)</span> is a high-dimensional vector of transformations of <span class="math inline">\(X\)</span> (e.g., cubic splines and their cross-products), e.g., <span class="math inline">\(\hat b(x) = {\operatorname{expit}\mathopen{}\left\{\hat\theta^\top s(x)\right\}\mathclose{}}\)</span> and <span class="math inline">\(\hat\pi(x) = {\operatorname{expit}\mathopen{}\left\{\hat\theta_\pi^\top s(x)\right\}\mathclose{}}\)</span>.</li>
-<li>Even when consistent, their finite-sample errors are much larger than those of a correct low-dimensional model, and if the dimension of <span class="math inline">\(s(X)\)</span> exceeds <span class="math inline">\(n\)</span> the fit fails to converge <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 247</a>)</span>.</li>
+<li><strong>Few <a href="../chapters/11-why-model.html#def-parametric-conditional-mean-model">parameters</a></strong>: such <a href="../chapters/11-why-model.html#def-model">models</a> for <span class="math inline">\(b\)</span> and <span class="math inline">\(\pi\)</span> are certain to be <a href="../chapters/11-why-model.html#def-model">misspecified</a>, so <span class="math inline">\(\hat{b}\)</span> and <span class="math inline">\(\hat{\pi}\)</span> are inconsistent.</li>
+<li><strong>Many parameters</strong>: even if <span class="math inline">\(\hat{b}\)</span> and <span class="math inline">\(\hat{\pi}\)</span> are consistent, their finite-sample errors are much larger than those of a correct small model. With more parameters than individuals, the fit fails <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 246–47</a>)</span>.</li>
 </ul>
+</div>
+</div>
+</div>
+<div id="exm-rich-parametric-model" class="theorem example">
+<p><span class="theorem-title"><strong>Example 21 (A Richly Parameterized Logistic Model)</strong></span> Use the linear predictor <span class="math inline">\({\theta}^{\top} s(x) = \sum_{j=1}^p\theta_j s_j(x)\)</span>, where <span class="math inline">\(s(X)\)</span> is a vector of <span class="math inline">\(p\)</span> transformations of <span class="math inline">\(X\)</span>, with <span class="math inline">\(p\)</span> large, such as cubic splines of each variable and products of those splines across variables. With a logit link,</p>
+<p><span id="eq-rich-parametric-model"><span class="math display">\[
+\hat{b}(x) = {\operatorname{expit}\mathopen{}\left\{{\hat\theta}^{\top} s(x)\right\}\mathclose{}}, \qquad \hat{\pi}(x) = {\operatorname{expit}\mathopen{}\left\{{\hat\theta_\pi}^{\top} s(x)\right\}\mathclose{}}
+\tag{12}\]</span></span></p>
+<p><span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 247</a>)</span>. With 50 variables, 5 spline terms each, and all products of two terms from different variables, <span class="math inline">\(s(X)\)</span> has <span class="math inline">\(p = 250 + {\binom{50}{2}} \times 25 = 30\,875\)</span> components.</p>
+</div>
 <aside class="notes">
-<p>Remember that some variables in <span class="math inline">\(X\)</span> may not be confounders; we would not need to adjust for them if we knew which they were <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 247</a>)</span>.</p>
+<p>Some variables in <span class="math inline">\(X\)</span> may not be <a href="../chapters/07-confounding.html#def-confounder-ch7">confounders</a>. Adjusting for such variables is unnecessary, but we cannot tell which they are <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 247</a>)</span>.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -528,29 +875,48 @@ b(X) \stackrel{\text{def}}{=}{\mathbb{E}\mathopen{}\left[Y \mid A = 1, X\right]\
 </section>
 <section id="machine-learning-for-the-nuisance-functions" class="slide level2">
 <h2>Machine Learning for the Nuisance Functions</h2>
-<p>Options <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 247</a>)</span>:</p>
+<div id="exm-ml-for-nuisance" class="theorem example">
+<p><span class="theorem-title"><strong>Example 22 (Three Kinds of Algorithm for the Nuisance Functions)</strong></span> &nbsp;</p>
 <ul>
-<li>the parametric model with a <strong>lasso or ridge penalty</strong> (Fine Point 18.1);</li>
-<li>a variable selection algorithm such as <strong>stepwise selection</strong>;</li>
-<li>other machine learning algorithms: <strong>tree-based</strong> (e.g., random forests) or <strong>neural networks</strong> (deep learning), which effectively fit thousands or millions of parameters.</li>
+<li>The richly parameterized <a href="../chapters/11-why-model.html#def-model">model</a> with a <a href="#/def-shrinkage">lasso or ridge penalty</a>.</li>
+<li>The same model after <em>stepwise selection</em> or another <a href="#/def-subset-selection">subset selection</a>.</li>
+<li>Other predictive algorithms: <em>tree-based</em> ones (e.g., random forests) or <em>neural networks</em>, which effectively fit thousands or millions of <a href="../chapters/11-why-model.html#def-parametric-conditional-mean-model">parameters</a> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 247</a>)</span>.</li>
 </ul>
-<p>With large samples and many covariates, machine learning usually predicts conditional expectations better than traditional parametric models.</p>
-<p><strong>But prediction is not enough</strong>: to get valid 95% Wald confidence intervals (covering the true parameter at least 95% of the time), machine learning must be combined with <strong>doubly robust</strong> estimators using <strong>sample splitting</strong> and <strong>cross-fitting</strong> (Section 18.4).</p>
+</div>
+<p>With large samples and many covariates, machine learning usually predicts conditional expectations better than traditional parametric <a href="../chapters/11-why-model.html#def-model">models</a>.</p>
+<div class="callout callout-important callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Good Prediction Is Not Enough</strong></p>
+</div>
+<div class="callout-content">
+<p>To get <a href="../chapters/10-random-variability.html#def-valid-ci">valid</a> 95% <a href="../chapters/10-random-variability.html#def-wald-ci">Wald confidence intervals</a>, machine learning must be combined with <a href="../chapters/13-standardization-parametric-g-formula.html#def-doubly-robust">doubly robust estimators</a> that use <a href="#/def-sample-splitting">sample splitting</a> and <a href="#/def-cross-fitting">cross-fitting</a>, both defined later, in Section 18.4 <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 247</a>)</span>.</p>
+</div>
+</div>
+</div>
 </section></section>
 <section>
 <section id="doubly-robust-machine-learning-estimators-pp.-247-250" class="title-slide slide level1 center" data-number="4">
 <h1><span class="header-section-number">4</span> 18.4 Doubly Robust Machine Learning Estimators (pp.&nbsp;247-250)</h1>
 
 </section>
-<section id="what-a-valid-wald-interval-requires" class="slide level2">
+<section id="what-a-valid-wald-interval-requires" class="slide level2 scrollable">
 <h2>What a Valid Wald Interval Requires</h2>
-<p>For <span class="math inline">\(\psi = {\mathbb{E}\mathopen{}\left[Y^{a=1}\right]\mathclose{}}\)</span> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 247</a>)</span>:</p>
-<ul>
-<li>The standard error of most estimators <span class="math inline">\({\mathop{\hat{\mathbb{E}}}\nolimits\mathopen{}\left[Y^{a=1}\right]\mathclose{}}\)</span> scales as <span class="math inline">\(1/\sqrt{n}\)</span>, so the <strong>bias must be much smaller than <span class="math inline">\(1/\sqrt{n}\)</span></strong>.</li>
-<li>The estimator must also be asymptotically normal (usually easier than small bias).</li>
-</ul>
+<div id="rem-wald-interval-requirements" class="proof remark">
+<p><span class="proof-title"><em>Remark 3</em> (Two Requirements). </span>Most <a href="../chapters/01-introduction.html#def-estimator-ch1">estimators</a> <span class="math inline">\({\mathop{\hat{\mathbb{E}}}\nolimits\mathopen{}\left[Y^{a=1}\right]\mathclose{}}\)</span> have a standard error that is a constant times <span class="math inline">\(1/\sqrt{n}\)</span>. For a Wald interval centered on the <a href="../chapters/10-random-variability.html#def-estimate">estimate</a> to be valid, we generally need</p>
+<ol type="1">
+<li>a bias much smaller than the standard error, i.e., much smaller than <span class="math inline">\(1/\sqrt{n}\)</span>; and</li>
+<li>an estimator whose distribution is close to normal when <span class="math inline">\(n\)</span> is large, which is usually easier to achieve <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 247</a>)</span>.</li>
+</ol>
+</div>
+<div id="exm-bias-coverage" class="theorem example">
+<p><span class="theorem-title"><strong>Example 23 (Bias Lowers Coverage)</strong></span> Suppose the <a href="../chapters/01-introduction.html#def-estimator-ch1">estimator</a> is normal with a known standard error, and its bias equals one standard error. The 95% interval covers the truth when a standard normal variable falls between <span class="math inline">\(-1.96 - 1 = -2.96\)</span> and <span class="math inline">\(1.96 - 1 = 0.96\)</span>, which has probability about 0.83, not 0.95. If the bias shrinks more slowly than <span class="math inline">\(1/\sqrt{n}\)</span>, coverage gets worse as the sample grows.</p>
+</div>
 <aside class="notes">
-<p>Undercoverage is worse when there is confounding in the superpopulation, because the Wald interval is then centered on a biased estimator (Chapter 10) <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 247</a>)</span>.</p>
+<p>Undercoverage is worse when there is <a href="../chapters/07-confounding.html#def-confounding">confounding</a> in the superpopulation, because the Wald interval is then centered on a <a href="../chapters/10-random-variability.html#def-unbiased-estimator">biased</a> <a href="../chapters/01-introduction.html#def-estimator-ch1">estimator</a> (Chapter 10) <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 247</a>)</span>.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -565,20 +931,41 @@ b(X) \stackrel{\text{def}}{=}{\mathbb{E}\mathopen{}\left[Y \mid A = 1, X\right]\
 </section>
 <section id="why-double-robustness-helps" class="slide level2">
 <h2>Why Double Robustness Helps</h2>
+<div id="rem-second-order-bias" class="proof remark">
+<p><span class="proof-title"><em>Remark 4</em> (Second-Order Bias). </span></p>
 <ul>
-<li>The bias of a <strong>doubly robust</strong> estimator depends on the <strong>product</strong> of the errors in <span class="math inline">\(1/\hat\pi(x)\)</span> and <span class="math inline">\(\hat b(x)\)</span>, so it is below <span class="math inline">\(1/\sqrt{n}\)</span> if both errors are much smaller than <span class="math inline">\(n^{-1/4}\)</span> (since <span class="math inline">\(n^{-1/4} \times n^{-1/4} = n^{-1/2}\)</span>). Machine learning can often achieve that when <span class="math inline">\(\pi\)</span> and <span class="math inline">\(b\)</span> are <strong>smooth</strong> (many derivatives) or <strong>sparse</strong> (depend on few, unknown components of <span class="math inline">\(X\)</span>). This is the <strong>second-order bias</strong> property (Technical Point 13.2).</li>
-<li>The <strong>IP weighted</strong> and <strong>plug-in g-formula</strong> estimators can have bias as large as the error in <span class="math inline">\(1/\hat\pi\)</span> or in <span class="math inline">\(\hat b\)</span> alone, and with high-dimensional <span class="math inline">\(X\)</span> those errors must exceed <span class="math inline">\(1/\sqrt{n}\)</span>, so neither can generally center a valid Wald interval <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 247–48</a>)</span>.</li>
+<li><a href="../chapters/13-standardization-parametric-g-formula.html#def-doubly-robust"><strong>Doubly robust estimators</strong></a>: <a href="#/prp-conditional-bias">the bias depends on the <em>product</em></a> of the errors in <span class="math inline">\(1/\hat{\pi}(x)\)</span> and <span class="math inline">\(\hat{b}(x)\)</span>, as proved later in this section (see also Technical Point 13.2). Two errors much smaller than <span class="math inline">\(n^{-1/4}\)</span> have a product much smaller than <span class="math inline">\(n^{-1/4} \times n^{-1/4} = 1/\sqrt{n}\)</span>, and then a Wald interval can be valid. <!-- hybrid-ok: the rate is named in words and given once as a formula --></li>
+<li><strong>IP weighted and <a href="../chapters/21-g-methods-time-varying.html#def-plug-in-g-formula">plug-in g-formula</a> <a href="../chapters/01-introduction.html#def-estimator-ch1">estimators</a></strong>: the bias can be as large as the error in <span class="math inline">\(1/\hat{\pi}(x)\)</span> alone or in <span class="math inline">\(\hat{b}(x)\)</span> alone. With high-dimensional <span class="math inline">\(X\)</span>, any estimator of <span class="math inline">\(\pi\)</span> or <span class="math inline">\(b\)</span> has an error larger than <span class="math inline">\(1/\sqrt{n}\)</span>, so these estimators generally cannot center a valid Wald interval <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 247–48</a>)</span>.</li>
+</ul>
+</div>
+<div id="exm-product-of-errors" class="theorem example">
+<p><span class="theorem-title"><strong>Example 24 (The Product Is Much Smaller Than Its Factors)</strong></span> With 10,000 individuals, <span class="math inline">\(1/\sqrt{n}\)</span> is 0.01, and <span class="math inline">\(n^{-1/4}\)</span> is 0.1. If the errors in <span class="math inline">\(1/\hat{\pi}\)</span> and <span class="math inline">\(\hat{b}\)</span> are each 0.03, below <span class="math inline">\(n^{-1/4}\)</span> but above <span class="math inline">\(1/\sqrt{n}\)</span>, their product is 0.0009, well below <span class="math inline">\(1/\sqrt{n}\)</span>.</p>
+</div>
+<p>Machine learning can often get both errors well below <span class="math inline">\(n^{-1/4}\)</span> when <span class="math inline">\(\pi\)</span> and <span class="math inline">\(b\)</span> are</p>
+<ul>
+<li><em>smooth</em>, with many derivatives, or</li>
+<li><em>sparse</em>, depending on only a few components of <span class="math inline">\(X\)</span>, even if we do not know which or how many <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 247–48</a>)</span>.</li>
 </ul>
 </section>
 <section id="sample-splitting" class="slide level2 scrollable">
 <h2>Sample Splitting</h2>
+<div id="def-sample-splitting" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 17 (Sample Splitting)</strong></span> <strong>Sample splitting</strong> randomly divides the individuals into two parts: the nuisance functions are estimated in one part, and the <a href="../chapters/01-introduction.html#def-average-causal-effect">average causal effect</a> is estimated in the other part with those nuisance <a href="../chapters/10-random-variability.html#def-estimate">estimates</a>.</p>
+</div>
+<div id="alg-split-sample-estimator" class="theorem algorithm">
+<p><span class="theorem-title"><strong>Algorithm 1 (Split-Sample AIPW Estimator)</strong></span> &nbsp;</p>
 <ol type="1">
-<li>Randomly divide the <span class="math inline">\(n\)</span> individuals into an <strong>estimation sample</strong> and a <strong>training sample</strong>, each of size <span class="math inline">\(n/2\)</span>.</li>
-<li>Apply machine learning to the training sample to estimate <span class="math inline">\(\hat b(x)\)</span> and <span class="math inline">\(\hat\pi(x)\)</span>.</li>
-<li>Compute the doubly robust estimator in the estimation sample, using <span class="math inline">\(\hat b\)</span> and <span class="math inline">\(\hat\pi\)</span> from the training sample <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 248</a>)</span>.</li>
+<li>Randomly divide the <span class="math inline">\(n\)</span> individuals into an <em>estimation sample</em> of size <span class="math inline">\(q\)</span> and a <a href="#/def-training-sample"><strong>training sample</strong></a> of size <span class="math inline">\(n_{tr} = n - q\)</span>, with <span class="math inline">\(q / n \approx 1/2\)</span>.</li>
+<li>In the training sample, use machine learning to <a href="../chapters/10-random-variability.html#def-estimate">estimate</a> the <a href="#/def-nuisance-functions">nuisance functions</a> <span class="math inline">\(b(x)\)</span> and <span class="math inline">\(\pi(x)\)</span>.</li>
+<li>In the estimation sample, compute the <a href="../chapters/13-standardization-parametric-g-formula.html#def-aipw">AIPW estimator</a> of <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^{a=1}\right]\mathclose{}}\)</span> with the <span class="math inline">\(\hat{b}\)</span> and <span class="math inline">\(\hat{\pi}\)</span> from the training sample:</li>
 </ol>
+<p><span id="eq-split-sample-estimator"><span class="math display">\[
+\hat{\psi} = \frac{1}{q} \sum_{i=1}^{q} \mathopen{}\left\{\hat{b}(X_i) + \frac{A_i}{\hat{\pi}(X_i)} \mathopen{}\left[Y_i - \hat{b}(X_i)\right]\mathclose{}\right\}\mathclose{}
+\tag{13}\]</span></span></p>
+<p><span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 248–49</a>)</span>.</p>
+</div>
 <aside class="notes">
-<p>The training sample is also called the <strong>nuisance sample</strong>, since it estimates the nuisance regressions (Fine Point 15.1). Sample splitting and cross-fitting are not new; combining them with machine learning has only recently been emphasized <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 248</a>)</span>.</p>
+<p>Another name for the training sample is the <em>nuisance sample</em> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 248</a>)</span>. Neither sample splitting nor cross-fitting is new. What is recent is the emphasis on combining them with machine learning.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -591,28 +978,43 @@ b(X) \stackrel{\text{def}}{=}{\mathbb{E}\mathopen{}\left[Y \mid A = 1, X\right]\
           display:block!important;
       }</style></aside>
 </section>
-<section id="why-split-the-full-sample-aipw-estimator" class="slide level2">
-<h2>Why Split? The Full-Sample AIPW Estimator</h2>
-<p>The full-sample augmented IP weighted (AIPW) estimator of <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^{a=1}\right]\mathclose{}}\)</span> (Technical Point 13.2) is</p>
-<p><span id="eqn-49d97892" class="equation-anchor-auto"><span class="math display">\[
-\frac{1}{n} \sum_{i=1}^n\mathopen{}\left\{\hat b(X_i) + \frac{A_i}{\hat\pi(X_i)} \mathopen{}\left[Y_i - \hat b(X_i)\right]\mathclose{}\right\}\mathclose{},
-\]</span></span></p>
-<p>with <span class="math inline">\(\hat b\)</span> and <span class="math inline">\(\hat\pi\)</span> fit by machine learning on <strong>all</strong> <span class="math inline">\(n\)</span> individuals.</p>
+<section class="slide level2">
+
+<div id="rem-why-split" class="proof remark">
+<p><span class="proof-title"><em>Remark 5</em> (Using the Whole Sample Twice Is Not Enough). </span>Consider the full-sample <a href="../chapters/13-standardization-parametric-g-formula.html#def-aipw">AIPW estimator</a>,</p>
+<p><span id="eq-why-split"><span class="math display">\[
+\frac{1}{n} \sum_{i=1}^n\mathopen{}\left\{\hat{b}(X_i) + \frac{A_i}{\hat{\pi}(X_i)} \mathopen{}\left[Y_i - \hat{b}(X_i)\right]\mathclose{}\right\}\mathclose{},
+\tag{14}\]</span></span></p>
+<p>with <span class="math inline">\(\hat{b}\)</span> and <span class="math inline">\(\hat{\pi}\)</span> fit on <strong>all</strong> <span class="math inline">\(n\)</span> individuals.</p>
 <ul>
-<li>Then <span class="math inline">\(\hat b\)</span> and <span class="math inline">\(\hat\pi\)</span> are correlated with the estimator itself, which can affect its bias, variance, and asymptotic normality in unpredictable ways, by an unknown amount.</li>
-<li>In the split-sample version, the estimation sample is independent of <span class="math inline">\(\hat b\)</span> and <span class="math inline">\(\hat\pi\)</span>, so under weak conditions (Technical Point 18.2) the estimator is asymptotically normal with standard error of order <span class="math inline">\(1/\sqrt{n}\)</span> and only the product bias. If the product bias is below <span class="math inline">\(1/\sqrt{n}\)</span>, Wald intervals are valid <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 248</a>)</span>.</li>
+<li>Each individual’s own data then help to determine the <span class="math inline">\(\hat{b}\)</span> and <span class="math inline">\(\hat{\pi}\)</span> applied to that individual. This dependence can change the <a href="../chapters/01-introduction.html#def-estimator-ch1">estimator</a>’s bias, variance, and asymptotic normality in ways we cannot predict or measure well.</li>
+<li>In the split-sample version, <span class="math inline">\(\hat{b}\)</span> and <span class="math inline">\(\hat{\pi}\)</span> are <a href="../chapters/01-introduction.html#def-independence">independent</a> of the estimation sample. The estimator’s distribution is then close to normal for large <span class="math inline">\(n\)</span> under weak conditions, and only the <a href="#/prp-conditional-bias">product bias</a> remains, as proved later in this section <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 248</a>)</span>.</li>
 </ul>
+</div>
+<div id="exm-memorizing-outcome-model" class="theorem example">
+<p><span class="theorem-title"><strong>Example 25 (An Outcome Model That Memorizes)</strong></span> Suppose <span class="math inline">\(\hat{b}\)</span> <a href="#/def-overfitting">overfits</a> so badly that <span class="math inline">\(\hat{b}(X_i) = Y_i\)</span> for every treated individual in the data used to fit it. In the full-sample <a href="../chapters/01-introduction.html#def-estimator-ch1">estimator</a>, every correction term <span class="math inline">\(\frac{A_i}{\hat{\pi}(X_i)} \mathopen{}\left[Y_i - \hat{b}(X_i)\right]\mathclose{}\)</span> is 0, so the estimator reduces to the <a href="../chapters/21-g-methods-time-varying.html#def-plug-in-g-formula">plug-in g-formula</a> and has lost its double robustness. In a separate estimation sample, the correction terms are not 0, and they do their job.</p>
+</div>
 </section>
 <section id="cross-fitting" class="slide level2 scrollable">
 <h2>Cross-Fitting</h2>
-<p>Sample splitting’s cost: the standard error corresponds to a sample of size <span class="math inline">\(n/2\)</span>, so intervals are wider. <strong>Cross-fitting</strong> recovers the lost efficiency <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 248–49</a>)</span>:</p>
+<div id="def-cross-fitting" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 18 (Cross-Fitting)</strong></span> <strong>Cross-fitting</strong> repeats <a href="#/def-sample-splitting">sample splitting</a> with the roles of the parts exchanged, so that every individual is used for estimation once, and averages the resulting <a href="../chapters/10-random-variability.html#def-estimate">estimates</a>.</p>
+</div>
+<p><a href="#/def-sample-splitting">Sample splitting</a> alone gives the standard error of a sample of size <span class="math inline">\(n/2\)</span>, so the intervals are wider than they need to be. <a href="#/def-cross-fitting">Cross-fitting</a> recovers the lost efficiency <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 248–49</a>)</span>.</p>
+<div id="alg-cross-fit-estimator" class="theorem algorithm">
+<p><span class="theorem-title"><strong>Algorithm 2 (Cross-Fit AIPW Estimator)</strong></span> &nbsp;</p>
 <ol type="1">
-<li>Swap the roles: the former estimation half becomes the training sample and vice versa, and recompute the doubly robust estimate.</li>
-<li>Average the two estimates to estimate the effect in the whole study population.</li>
-<li>Get a 95% confidence interval by bootstrapping (estimate <span class="math inline">\(\pm 1.96\)</span> bootstrap standard errors, or the 2.5 and 97.5 percentiles of the bootstrap estimates).</li>
+<li>Compute <span class="math inline">\(\hat{\psi}\)</span> by Algorithm <a href="#/alg-split-sample-estimator" class="quarto-xref">1</a>.</li>
+<li>Exchange the training and estimation samples and repeat, which gives <span class="math inline">\(\hat{\psi}'\)</span>.</li>
+<li>Average the two: <span class="math inline">\(\hat{\psi}_{\text{cross-fit}} = (\hat{\psi} + \hat{\psi}') / 2\)</span>.</li>
+<li>Bootstrap the procedure to get a 95% confidence interval: either the <a href="../chapters/10-random-variability.html#def-estimate">estimate</a> <span class="math inline">\(\pm 1.96\)</span> bootstrap standard errors, or the 2.5 and 97.5 percentiles of the bootstrap estimates.</li>
 </ol>
+</div>
+<div id="exm-five-fold-cross-fit" class="theorem example">
+<p><span class="theorem-title"><strong>Example 26 (Cross-Fitting with Five Parts)</strong></span> Split 1000 individuals into <span class="math inline">\(M = 5\)</span> parts of 200. For each part, <a href="../chapters/10-random-variability.html#def-estimate">estimate</a> <span class="math inline">\(b\)</span> and <span class="math inline">\(\pi\)</span> from the other 800 individuals, and compute the AIPW estimate in the 200. The cross-fit estimate is the average of the 5 estimates. Each nuisance fit uses 80% of the data instead of 50%.</p>
+</div>
 </section>
-<section class="slide level2 scrollable">
+<section class="slide level2">
 
 <div class="callout callout-note callout-titled callout-style-default">
 <div class="callout-body">
@@ -623,21 +1025,13 @@ b(X) \stackrel{\text{def}}{=}{\mathbb{E}\mathopen{}\left[Y \mid A = 1, X\right]\
 <p><strong>Technical Point 18.1: Augmented IP Weighted Split-Sample and Cross-Fit Estimator</strong></p>
 </div>
 <div class="callout-content">
-<p>For <span class="math inline">\(\psi = {\mathbb{E}\mathopen{}\left[Y^{a=1}\right]\mathclose{}}\)</span> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 249</a>)</span>:</p>
-<ol type="1">
-<li>Randomly split the <span class="math inline">\(n\)</span> subjects into an estimation sample of size <span class="math inline">\(q\)</span> and a training sample of size <span class="math inline">\(n_{tr} = n - q\)</span>, with <span class="math inline">\(q/n \approx 1/2\)</span>.</li>
-<li>From the training sample, estimate <span class="math inline">\(b(x) = {\mathbb{E}\mathopen{}\left[Y \mid A = 1, X = x\right]\mathclose{}}\)</span> and <span class="math inline">\(\pi(x) = \Pr[A = 1 \mid X = x]\)</span> by machine learning.</li>
-<li>In the estimation sample, compute <span id="eqn-0b9cbdf9" class="equation-anchor-auto"><span class="math display">\[
-\hat\psi = \frac{1}{q} \sum_{i=1}^{q} \mathopen{}\left\{\hat b(X_i) + \frac{A_i}{\hat\pi(X_i)} \mathopen{}\left[Y_i - \hat b(X_i)\right]\mathclose{}\right\}\mathclose{}.
-\]</span></span></li>
-<li>Compute <span class="math inline">\(\hat\psi_{\text{cross-fit}} = (\hat\psi + \tilde\psi)/2\)</span>, where <span class="math inline">\(\tilde\psi\)</span> is <span class="math inline">\(\hat\psi\)</span> with the training and estimation samples swapped.</li>
-</ol>
-<p>A version with better finite-sample behavior uses <span class="math inline">\(M &gt; 2\)</span> equal-sized random subsamples: compute <span class="math inline">\(\hat\psi^{(m)}\)</span> using subsample <span class="math inline">\(m\)</span> for estimation and the other <span class="math inline">\(M - 1\)</span> for training, and set <span class="math inline">\(\hat\psi_{\text{cross-fit}} = \frac{1}{M} \sum_{m=1}^{M} \hat\psi^{(m)}\)</span>.</p>
+<p>Hernán and Robins give two algorithms together <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 249</a>)</span>: Algorithm <a href="#/alg-split-sample-estimator" class="quarto-xref">1</a> computes the split-sample <a href="../chapters/01-introduction.html#def-estimator-ch1">estimator</a>, and steps 1-3 of Algorithm <a href="#/alg-cross-fit-estimator" class="quarto-xref">2</a> compute the cross-fit estimator.</p>
+<p>A version that behaves better in finite samples uses <span class="math inline">\(M &gt; 2\)</span> random parts of equal size. Let <span class="math inline">\(\hat{\psi}^{(m)}\)</span> use part <span class="math inline">\(m\)</span> for estimation and the other <span class="math inline">\(M - 1\)</span> parts for training. Then <span class="math inline">\(\hat{\psi}_{\text{cross-fit}} = \frac{1}{M} \sum_{m=1}^{M} \hat{\psi}^{(m)}\)</span>.</p>
 </div>
 </div>
 </div>
 <aside class="notes">
-<p>Open problems: detecting whether the bias of split-sample doubly robust estimators is as large as the standard error, and reducing it without redoing the machine learning. Lin et al.&nbsp;(2020) built estimators based on higher-order influence functions with smaller bias than doubly robust cross-fit estimators and without much larger variance <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 249</a>)</span>.</p>
+<p>Two problems are still open: detecting whether the bias of a split-sample <a href="../chapters/13-standardization-parametric-g-formula.html#def-doubly-robust">doubly robust estimator</a> is as large as its standard error or larger, and reducing that bias without redoing the machine learning. <span class="citation" data-cites="liu2020nearly">Liu et al. (<a href="#/references" role="doc-biblioref" onclick="">2020</a>)</span> used higher-order influence functions to build <a href="../chapters/01-introduction.html#def-estimator-ch1">estimators</a> with smaller bias than <a href="../chapters/13-standardization-parametric-g-formula.html#def-doubly-robust">doubly robust</a> cross-fit estimators and not much larger variance <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 249</a>)</span>.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -650,7 +1044,69 @@ b(X) \stackrel{\text{def}}{=}{\mathbb{E}\mathopen{}\left[Y \mid A = 1, X\right]\
           display:block!important;
       }</style></aside>
 </section>
+<section id="the-conditional-bias-is-a-product-of-errors" class="slide level2">
+<h2>The Conditional Bias Is a Product of Errors</h2>
+<div id="prp-conditional-bias" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 4 (The Conditional Bias of the Split-Sample AIPW Estimator Is a Mean Product of Errors <!-- check-exercise-before-result: allow (exercises are added in win#157) -->)</strong></span> Let <span class="math inline">\(A\)</span> be dichotomous, and let <span class="math inline">\(\psi\)</span> denote <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^{a=1}\right]\mathclose{}}\)</span>. Let <span class="math inline">\(Tr\)</span> be the training data, and let <span class="math inline">\(\hat{\psi}\)</span> be the split-sample <a href="../chapters/13-standardization-parametric-g-formula.html#def-aipw">AIPW estimator</a> (Algorithm <a href="#/alg-split-sample-estimator" class="quarto-xref">1</a>), computed in an estimation sample of <a href="../chapters/01-introduction.html#def-independence">independent</a> draws from the same population that is independent of <span class="math inline">\(Tr\)</span>. Suppose that</p>
+<ul>
+<li><a href="../chapters/02-randomized-experiments.html#def-conditional-exchangeability">conditional exchangeability</a> <span class="math inline">\(Y^{a=1} \perp\!\!\!\perp A \mid X\)</span> and <a href="../chapters/01-introduction.html#def-consistency-ch1">consistency</a> hold;</li>
+<li><a href="../chapters/02-randomized-experiments.html#def-positivity-ch2">positivity</a> holds: <span class="math inline">\(\pi(X) &gt; 0\)</span> with probability 1;</li>
+<li>the <a href="../chapters/10-random-variability.html#def-estimate">estimate</a> <span class="math inline">\(\hat{\pi}\)</span> is bounded away from 0; and</li>
+<li><span class="math inline">\({\mathbb{E}\mathopen{}\left[\mathopen{}\left|Y\right|\mathclose{}\right]\mathclose{}}\)</span>, <span class="math inline">\({\mathbb{E}\mathopen{}\left[\mathopen{}\left|Y^{a=1}\right|\mathclose{}\right]\mathclose{}}\)</span>, and <span class="math inline">\({{\mathbb{E}\mathopen{}\left[\mathopen{}\left|\hat{b}(X)\right|\mathclose{} \mid Tr\right]\mathclose{}}}\)</span> are finite.</li>
+</ul>
+<p>Then the bias given the training data is the mean of a product of the two nuisance estimation errors, weighted by <span class="math inline">\(\pi(X)\)</span>:</p>
+<p><span id="eq-conditional-bias"><span class="math display">\[
+{{\mathbb{E}\mathopen{}\left[\hat{\psi} - \psi \mid Tr\right]\mathclose{}}} = {{\mathbb{E}\mathopen{}\left[\pi(X) \mathopen{}\left(\frac{1}{\pi(X)} - \frac{1}{\hat{\pi}(X)}\right)\mathclose{} \mathopen{}\left(\hat{b}(X) - b(X)\right)\mathclose{} \mid Tr\right]\mathclose{}}}
+\tag{15}\]</span></span></p>
+<p><span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 250</a>)</span>.</p>
+</div>
+</section>
 <section class="slide level2">
+
+<div class="proof">
+<p><span class="proof-title"><em>Proof</em>. </span><strong>Step 1: <span class="math inline">\(\psi = {\mathbb{E}\mathopen{}\left[b(X)\right]\mathclose{}}\)</span>.</strong></p>
+<p><span id="eq-conditional-bias-proof"><span class="math display">\[
+\begin{aligned}
+{\mathbb{E}\mathopen{}\left[Y^{a=1}\right]\mathclose{}} &amp;= {\mathbb{E}\mathopen{}\left[{{\mathbb{E}\mathopen{}\left[Y^{a=1} \mid X\right]\mathclose{}}}\right]\mathclose{}} &amp;&amp; \text{(iterated expectations)} \\
+&amp;= {\mathbb{E}\mathopen{}\left[{{\mathbb{E}\mathopen{}\left[Y^{a=1} \mid A = 1, X\right]\mathclose{}}}\right]\mathclose{}} &amp;&amp; \text{(conditional exchangeability; positivity)} \\
+&amp;= {\mathbb{E}\mathopen{}\left[b(X)\right]\mathclose{}}. &amp;&amp; \text{(consistency)}
+\end{aligned}
+\tag{16}\]</span></span></p>
+<p><strong>Step 2: the correction term.</strong> Given <span class="math inline">\(Tr\)</span>, <span class="math inline">\(\hat{b}\)</span> and <span class="math inline">\(\hat{\pi}\)</span> are fixed functions and each term of <span class="math inline">\(\hat{\psi}\)</span> has the same mean, so <span class="math inline">\({{\mathbb{E}\mathopen{}\left[\hat{\psi} \mid Tr\right]\mathclose{}}}\)</span> is the mean of one term. Conditioning on <span class="math inline">\(X\)</span> first,</p>
+<p><span id="eq-conditional-bias-proof-2"><span class="math display">\[
+\begin{aligned}
+{{\mathbb{E}\mathopen{}\left[\frac{A}{\hat{\pi}(X)} \mathopen{}\left[Y - \hat{b}(X)\right]\mathclose{} \mid X, Tr\right]\mathclose{}}}
+&amp;= \frac{\Pr[A = 1 \mid X]}{\hat{\pi}(X)} {{\mathbb{E}\mathopen{}\left[Y - \hat{b}(X) \mid A = 1, X, Tr\right]\mathclose{}}} &amp;&amp; (A = 1 \text{ only)} \\
+&amp;= \frac{\pi(X)}{\hat{\pi}(X)} \mathopen{}\left(b(X) - \hat{b}(X)\right)\mathclose{}. &amp;&amp; \text{(independent of } Tr)
+\end{aligned}
+\tag{17}\]</span></span></p>
+<p><strong>Step 3: combine.</strong> Since <span class="math inline">\(X\)</span> in the estimation sample is <a href="../chapters/01-introduction.html#def-independence">independent</a> of <span class="math inline">\(Tr\)</span>, <span class="math inline">\(\psi = {{\mathbb{E}\mathopen{}\left[b(X) \mid Tr\right]\mathclose{}}}\)</span>, and</p>
+<p><span id="eq-conditional-bias-proof-3"><span class="math display">\[
+\begin{aligned}
+{{\mathbb{E}\mathopen{}\left[\hat{\psi} - \psi \mid Tr\right]\mathclose{}}}
+&amp;= {{\mathbb{E}\mathopen{}\left[\hat{b}(X) + \frac{\pi(X)}{\hat{\pi}(X)} \mathopen{}\left(b(X) - \hat{b}(X)\right)\mathclose{} - b(X) \mid Tr\right]\mathclose{}}} &amp;&amp; \text{(Steps 1 and 2)} \\
+&amp;= {{\mathbb{E}\mathopen{}\left[\mathopen{}\left(\hat{b}(X) - b(X)\right)\mathclose{} \mathopen{}\left(1 - \frac{\pi(X)}{\hat{\pi}(X)}\right)\mathclose{} \mid Tr\right]\mathclose{}}} &amp;&amp; \text{(collect terms)} \\
+&amp;= {{\mathbb{E}\mathopen{}\left[\pi(X) \mathopen{}\left(\frac{1}{\pi(X)} - \frac{1}{\hat{\pi}(X)}\right)\mathclose{} \mathopen{}\left(\hat{b}(X) - b(X)\right)\mathclose{} \mid Tr\right]\mathclose{}}} . &amp;&amp; \text{(factor out } \pi(X))
+\end{aligned}
+\tag{18}\]</span></span></p>
+</div>
+<aside class="notes">
+<p>Hernán and Robins write the same product with both factors negated:</p>
+<p><span id="eq-conditional-bias-negated"><span class="math display">\[{{\mathbb{E}\mathopen{}\left[\pi(X) \mathopen{}\left(\frac{1}{\hat{\pi}(X)} - \frac{1}{\pi(X)}\right)\mathclose{} \mathopen{}\left(b(X) - \hat{b}(X)\right)\mathclose{} \mid Tr\right]\mathclose{}}} \tag{19}\]</span></span></p>
+<p>If either <span class="math inline">\(\hat{\pi} = \pi\)</span> or <span class="math inline">\(\hat{b} = b\)</span>, the bias is 0, which is the double robustness of Chapter 13.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section class="slide level2 scrollable">
 
 <div class="callout callout-note callout-titled callout-style-default">
 <div class="callout-body">
@@ -661,43 +1117,36 @@ b(X) \stackrel{\text{def}}{=}{\mathbb{E}\mathopen{}\left[Y \mid A = 1, X\right]\
 <p><strong>Technical Point 18.2: Statistical Properties of Split-Sample and Cross-Fit Estimators</strong></p>
 </div>
 <div class="callout-content">
-<p>Conditional on the training data <span class="math inline">\(Tr\)</span>, <span class="math inline">\(\hat b\)</span> and <span class="math inline">\(\hat\pi\)</span> are fixed functions, so <span class="math inline">\(\hat\psi\)</span> is an average of independent and identically distributed terms and, by the central limit theorem, is asymptotically normal given <span class="math inline">\(Tr\)</span> with standard error proportional to <span class="math inline">\(n^{-1/2}\)</span>.</p>
-<p>If (i) <span class="math inline">\(\hat b\)</span> and <span class="math inline">\(\hat\pi\)</span> are consistent in mean square and (ii) the conditional bias divided by the standard error converges to 0 in probability, then <span class="math inline">\(\hat\psi\)</span> and <span class="math inline">\(\hat\psi_{\text{cross-fit}}\)</span> are asymptotically normal and unbiased, and their Wald intervals (with bootstrap standard errors) are valid and calibrated. <span class="math inline">\(\hat\psi_{\text{cross-fit}}\)</span> is then semiparametric efficient, with standard error smaller than that of <span class="math inline">\(\hat\psi\)</span> by a factor of <span class="math inline">\(1/\sqrt{2}\)</span> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 250</a>)</span>.</p>
+<p>Given the training data <span class="math inline">\(Tr\)</span>, <span class="math inline">\(\hat{b}\)</span> and <span class="math inline">\(\hat{\pi}\)</span> are fixed functions, so <span class="math inline">\(\hat{\psi}\)</span> is an average of <a href="../chapters/01-introduction.html#def-independence">independent</a> and identically distributed terms. By the central limit theorem its distribution given <span class="math inline">\(Tr\)</span> is close to normal for large <span class="math inline">\(n\)</span>, with standard error proportional to <span class="math inline">\(n^{-1/2}\)</span>. Its bias given <span class="math inline">\(Tr\)</span> is in <a href="#/prp-conditional-bias" class="quarto-xref">Proposition&nbsp;4</a>.</p>
+<p>Suppose that</p>
+<ul>
+<li><ol type="i">
+<li><span class="math inline">\(\hat{b}\)</span> and <span class="math inline">\(\hat{\pi}\)</span> are consistent for <span class="math inline">\(b\)</span> and <span class="math inline">\(\pi\)</span> in mean square, and</li>
+</ol></li>
+<li><ol start="2" type="i">
+<li>the bias given <span class="math inline">\(Tr\)</span>, divided by the standard error, converges to 0 in probability.</li>
+</ol></li>
+</ul>
+<p>Then <span class="math inline">\(\hat{\psi}\)</span> and <span class="math inline">\(\hat{\psi}_{\text{cross-fit}}\)</span> have distributions close to normal and centered at the target for large <span class="math inline">\(n\)</span>, and their Wald intervals, with bootstrap standard errors, are valid and calibrated. The cross-fit <a href="../chapters/01-introduction.html#def-estimator-ch1">estimator</a> is then also semiparametric efficient, with a standard error smaller than that of <span class="math inline">\(\hat{\psi}\)</span> by a factor of <span class="math inline">\(1/\sqrt{2}\)</span> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 250</a>)</span>.</p>
 </div>
 </div>
 </div>
 </section>
 <section class="slide level2">
 
-<div id="prp-conditional-bias" class="theorem proposition">
-<p><span class="theorem-title"><strong>Proposition 1 (Conditional Bias of the Split-Sample AIPW Estimator)</strong></span> Assume conditional exchangeability given <span class="math inline">\(X\)</span> and positivity, so <span class="math inline">\(\psi = {\mathbb{E}\mathopen{}\left[b(X)\right]\mathclose{}}\)</span>. Then</p>
-<p><span id="eqn-043701ff" class="equation-anchor-auto"><span class="math display">\[
-{\mathbb{E}\mathopen{}\left[\hat\psi - \psi \mid Tr\right]\mathclose{}} = {\mathbb{E}\mathopen{}\left[\pi(X) \mathopen{}\left(\frac{1}{\pi(X)} - \frac{1}{\hat\pi(X)}\right)\mathclose{} \mathopen{}\left(\hat b(X) - b(X)\right)\mathclose{} \mid Tr\right]\mathclose{}} .
-\]</span></span></p>
+<div id="rem-rates" class="proof remark">
+<p><span class="proof-title"><em>Remark 6</em> (The Nuisance Estimates May Converge More Slowly Than <span class="math inline">\(1/\sqrt{n}\)</span>). </span>If the error in <span class="math inline">\(\hat{\pi}(x)\)</span> is of order <span class="math inline">\(n^{-\alpha}\)</span> and the error in <span class="math inline">\(\hat{b}(x)\)</span> is of order <span class="math inline">\(n^{-\epsilon}\)</span>, the bias given <span class="math inline">\(Tr\)</span> is <span class="math inline">\(o(n^{-1/2})\)</span> when <span class="math inline">\(\alpha + \epsilon &gt; 1/2\)</span> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 250</a>)</span>. So one <a href="../chapters/10-random-variability.html#def-estimate">estimate</a> may converge more slowly than <span class="math inline">\(n^{-1/4}\)</span> if the other converges fast enough.</p>
 </div>
-<div class="proof">
-<p><span class="proof-title"><em>Proof</em>. </span>Given <span class="math inline">\(Tr\)</span>, each term of <span class="math inline">\(\hat\psi\)</span> has the same mean, so <span class="math inline">\({\mathbb{E}\mathopen{}\left[\hat\psi \mid Tr\right]\mathclose{}}\)</span> is the mean of one term. Conditioning on <span class="math inline">\(X\)</span> first:</p>
-<p><span id="eqn-c9b30f5f" class="equation-anchor-auto"><span class="math display">\[
-\begin{aligned}
-{\mathbb{E}\mathopen{}\left[\frac{A}{\hat\pi(X)} \mathopen{}\left[Y - \hat b(X)\right]\mathclose{} \mid X, Tr\right]\mathclose{}}
-&amp;= \frac{\Pr[A = 1 \mid X]}{\hat\pi(X)} {\mathbb{E}\mathopen{}\left[Y - \hat b(X) \mid A = 1, X, Tr\right]\mathclose{}} &amp;&amp; \text{(only } A = 1 \text{ contributes)} \\
-&amp;= \frac{\pi(X)}{\hat\pi(X)} \mathopen{}\left(b(X) - \hat b(X)\right)\mathclose{}. &amp;&amp; (\text{estimation sample independent of } Tr)
-\end{aligned}
-\]</span></span></p>
-<p>So</p>
-<p><span id="eqn-a2169c62" class="equation-anchor-auto"><span class="math display">\[
-\begin{aligned}
-{\mathbb{E}\mathopen{}\left[\hat\psi - \psi \mid Tr\right]\mathclose{}}
-&amp;= {\mathbb{E}\mathopen{}\left[\hat b(X) + \frac{\pi(X)}{\hat\pi(X)} \mathopen{}\left(b(X) - \hat b(X)\right)\mathclose{} - b(X) \mid Tr\right]\mathclose{}} &amp;&amp; (\psi = {\mathbb{E}\mathopen{}\left[b(X)\right]\mathclose{}}) \\
-&amp;= {\mathbb{E}\mathopen{}\left[\mathopen{}\left(\hat b(X) - b(X)\right)\mathclose{} \mathopen{}\left(1 - \frac{\pi(X)}{\hat\pi(X)}\right)\mathclose{} \mid Tr\right]\mathclose{}} &amp;&amp; \text{(collect terms)} \\
-&amp;= {\mathbb{E}\mathopen{}\left[\pi(X) \mathopen{}\left(\frac{1}{\pi(X)} - \frac{1}{\hat\pi(X)}\right)\mathclose{} \mathopen{}\left(\hat b(X) - b(X)\right)\mathclose{} \mid Tr\right]\mathclose{}} . &amp;&amp; \text{(factor out } \pi(X))
-\end{aligned}
-\]</span></span></p>
+<div id="exm-trading-rates" class="theorem example">
+<p><span class="theorem-title"><strong>Example 27 (Trading One Rate for the Other)</strong></span> &nbsp;</p>
+<ul>
+<li>Errors of order <span class="math inline">\(n^{-0.3}\)</span> in both: <span class="math inline">\(0.3 + 0.3 = 0.6 &gt; 0.5\)</span>, so the bias is negligible.</li>
+<li>Errors of order <span class="math inline">\(n^{-0.2}\)</span> in <span class="math inline">\(\hat{b}\)</span> and <span class="math inline">\(n^{-0.4}\)</span> in <span class="math inline">\(\hat{\pi}\)</span>: again <span class="math inline">\(0.6\)</span>, although <span class="math inline">\(\hat{b}\)</span> is slower than <span class="math inline">\(n^{-1/4}\)</span>.</li>
+<li>Errors of order <span class="math inline">\(n^{-0.2}\)</span> in both: <span class="math inline">\(0.4 &lt; 0.5\)</span>, so there is no such guarantee.</li>
+</ul>
 </div>
 <aside class="notes">
-<p>The bias is a <strong>product</strong> of the two errors, the second-order property used in this section. (The book writes the same product with both factors negated, <span class="math inline">\({\mathbb{E}\mathopen{}\left[\pi(X) \mathopen{}\left(\frac{1}{\hat\pi(X)} - \frac{1}{\pi(X)}\right)\mathclose{} \mathopen{}\left(b(X) - \hat b(X)\right)\mathclose{} \mid Tr\right]\mathclose{}}\)</span>.)</p>
-<p><strong>Rates</strong>: if <span class="math inline">\(1/\hat\pi(x) - 1/\pi(x)\)</span> converges at rate <span class="math inline">\(n^{-\alpha}\)</span> and <span class="math inline">\(\hat b(x) - b(x)\)</span> at rate <span class="math inline">\(n^{-\epsilon}\)</span>, the conditional bias is <span class="math inline">\(o(n^{-1/2})\)</span> when <span class="math inline">\(\alpha + \epsilon &gt; 1/2\)</span>. So <span class="math inline">\(\hat b\)</span> may converge more slowly than <span class="math inline">\(n^{-1/4}\)</span> if <span class="math inline">\(\hat\pi\)</span> converges fast enough, and vice versa <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 250</a>)</span>.</p>
-<p>The efficient standard error of <span class="math inline">\(\hat\psi_{\text{cross-fit}}\)</span> (scaled by <span class="math inline">\(n^{1/2}\)</span>) is <span class="math inline">\(\mathopen{}\left\{{\operatorname{Var}\mathopen{}\left(b(X) + \frac{A}{\pi(X)} \mathopen{}\left[Y - b(X)\right]\mathclose{}\right)\mathclose{}}\right\}\mathclose{}^{1/2}\)</span>.</p>
+<p>Scaled by <span class="math inline">\(n^{1/2}\)</span>, the efficient standard error of <span class="math inline">\(\hat{\psi}_{\text{cross-fit}}\)</span> is <span class="math inline">\(\mathopen{}\left\{{\operatorname{Var}\mathopen{}\left(b(X) + \frac{A}{\pi(X)} \mathopen{}\left[Y - b(X)\right]\mathclose{}\right)\mathclose{}}\right\}\mathclose{}^{1/2}\)</span> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 250</a>)</span>.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -715,24 +1164,69 @@ b(X) \stackrel{\text{def}}{=}{\mathbb{E}\mathopen{}\left[Y \mid A = 1, X\right]\
 <h1><span class="header-section-number">5</span> 18.5 Variable Selection Is a Difficult Problem (pp.&nbsp;250-251)</h1>
 
 </section>
-<section class="slide level2 scrollable">
+<section class="slide level2">
 
-<p>Doubly robust machine learning refutes the belief that <strong>any</strong> data-adaptive selection of adjustment variables must give incorrect confidence intervals. But it does not solve every problem, for at least three reasons <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 250</a>)</span>:</p>
-<ol type="1">
-<li><strong>Knowledge</strong>: subject-matter knowledge may be insufficient to include all important confounders or to exclude bias-inducing or bias-amplifying variables, so small bias is not guaranteed.</li>
-<li><strong>Implementation</strong>: doubly robust estimators have been hard (and, with machine learning, computationally expensive) to implement for high-dimensional time-varying treatments, especially in survival analysis. Most published longitudinal analyses use singly robust estimators, the ones emphasized in Part III, although these methods are becoming routine in some fields.</li>
-<li><strong>Variance</strong>: the estimator can reach the variance we would have if <span class="math inline">\(b(X)\)</span> and <span class="math inline">\(\pi(X)\)</span> were known, but that variance may still be too large to be useful.</li>
-</ol>
+<p><a href="../chapters/13-standardization-parametric-g-formula.html#def-doubly-robust">Doubly robust</a> machine learning refutes the belief that <strong>any</strong> data-adaptive selection of adjustment variables must give incorrect confidence intervals. But it does not solve every problem <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 250</a>)</span>.</p>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Knowledge May Be Insufficient</strong></p>
+</div>
+<div class="callout-content">
+<p>We may not know enough to include all important <a href="../chapters/07-confounding.html#def-confounder-ch7">confounders</a>, or to exclude the variables that induce or amplify bias. Then nothing guarantees a small bias.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Implementation Can Be Hard</strong></p>
+</div>
+<div class="callout-content">
+<p>In high-dimensional settings with time-varying treatments, and especially in survival analysis, <a href="../chapters/13-standardization-parametric-g-formula.html#def-doubly-robust">doubly robust estimators</a> have been hard to implement, and computationally expensive with machine learning. Most published analyses of complex longitudinal data use singly robust <a href="../chapters/01-introduction.html#def-estimator-ch1">estimators</a>, the ones emphasized in Part III. The <a href="../chapters/13-standardization-parametric-g-formula.html#def-doubly-robust">doubly robust</a> ones are becoming routine in some fields.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>The Variance May Be Too Large</strong></p>
+</div>
+<div class="callout-content">
+<p>A cross-fit <a href="../chapters/01-introduction.html#def-estimator-ch1">estimator</a> can reach the variance we would have if <span class="math inline">\(b(X)\)</span> and <span class="math inline">\(\pi(X)\)</span> were known, but that variance may still be too large for the <a href="../chapters/10-random-variability.html#def-estimate">estimate</a> to be useful.</p>
+</div>
+</div>
+</div>
 </section>
 <section id="the-variance-problem" class="slide level2">
 <h2>The Variance Problem</h2>
-<ul>
-<li>If some covariates in <span class="math inline">\(X\)</span> are strongly associated with <span class="math inline">\(A\)</span>, <span class="math inline">\(\pi(X)\)</span> can be near 0 or 1 for some individuals, giving a very wide (but often correct) 95% confidence interval, even with small product bias.</li>
-<li>Discarding the covariates that cause the “problem” after seeing the data <strong>changes the game</strong>: dropping covariates that are associated with treatment but not much with the outcome makes it impossible to guarantee that the interval is valid.</li>
-<li>The tension between including all potential confounders (less bias) and excluding some (less variance) is hard to resolve <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 251</a>)</span>.</li>
-</ul>
+<div id="exm-strong-predictor-of-treatment" class="theorem example">
+<p><span class="theorem-title"><strong>Example 28 (A Covariate That Nearly Determines Treatment)</strong></span> If some covariates in <span class="math inline">\(X\)</span> are strongly <a href="../chapters/01-introduction.html#def-association">associated</a> with <span class="math inline">\(A\)</span>, <span class="math inline">\(\pi(X)\)</span> may be near 0 or 1 for some individuals. A treated individual with <span class="math inline">\(\pi(X) = 0.01\)</span> gets a weight of <span class="math inline">\(1/0.01 = 100\)</span>, so a few people drive the <a href="../chapters/10-random-variability.html#def-estimate">estimate</a>. The 95% confidence interval can then be very wide, though often correct, even when the product bias is small <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 251</a>)</span>.</p>
+</div>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Dropping Covariates After Seeing the Data</strong></p>
+</div>
+<div class="callout-content">
+<p>Faced with a wide interval, we may be tempted to discard the covariates that cause it and repeat the analysis. But if we use the data to discard covariates that are <a href="../chapters/01-introduction.html#def-association">associated</a> with treatment and not much with the <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a>, we can no longer guarantee that the new interval is valid. Including all potential <a href="../chapters/07-confounding.html#def-confounder-ch7">confounders</a> limits bias, excluding some limits variance, and no simple rule reconciles the two aims <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 251</a>)</span>.</p>
+</div>
+</div>
+</div>
 <aside class="notes">
-<p>The book poses a puzzle: if the interval is invalid when we use the data to discard, say, 5 variables that make the variance too large, why would it be valid had we received a data set that never included those 5 variables? Since some potential confounders are always unrecorded, how should we interpret confidence intervals from any observational analysis <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 251</a>)</span>?</p>
+<p>Hernán and Robins pose a puzzle <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 251</a>)</span>. Suppose that dropping five covariates after looking at the data makes the interval invalid. Would the interval be valid if those five had never been recorded? Every observational data set lacks some potential <a href="../chapters/07-confounding.html#def-confounder-ch7">confounders</a>, so the puzzle bears on what a confidence interval from any observational analysis means.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;
@@ -747,7 +1241,19 @@ b(X) \stackrel{\text{def}}{=}{\mathbb{E}\mathopen{}\left[Y \mid A = 1, X\right]\
 </section>
 <section id="practical-advice" class="slide level2">
 <h2>Practical Advice</h2>
-<p>General, prescriptive guidelines for variable selection may not be possible while so much research is ongoing. As in Section 13.5, the book’s advice is to run <strong>multiple sensitivity analyses</strong>: apply several analytic methods and compare the estimates. If they agree, we gain confidence; if they disagree, our job is to understand why <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 251</a>)</span>.</p>
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Run Several Analyses and Compare Them</strong></p>
+</div>
+<div class="callout-content">
+<p>General guidelines for variable selection may not be possible while so much research is under way. As in Section 13.5, the book’s advice is to run <strong>multiple sensitivity analyses</strong>: apply several analytic methods and compare the <a href="../chapters/10-random-variability.html#def-estimate">estimates</a>. If they agree, we gain confidence. If they disagree, our job is to understand why <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 251</a>)</span>.</p>
+</div>
+</div>
+</div>
 </section></section>
 <section>
 <section id="summary" class="title-slide slide level1 center" data-number="6">
@@ -757,10 +1263,10 @@ b(X) \stackrel{\text{def}}{=}{\mathbb{E}\mathopen{}\left[Y \mid A = 1, X\right]\
 <section class="slide level2 smaller scrollable" id="references">
 
 <ul>
-<li><strong>Prediction</strong> needs no confounding adjustment and may use any algorithm that predicts well; <strong>causal inference</strong> needs a carefully chosen adjustment set.</li>
-<li>Adjusting for some variables <strong>induces</strong> bias (colliders and their descendants, noncolliders affected by treatment, mediators, M-bias structures) or <strong>amplifies</strong> it (instruments; Z-bias). Data alone cannot find them, so <strong>expert knowledge</strong> must guide selection.</li>
-<li>Temporal order alone is not the rule: a post-treatment variable can be a valid adjustment variable, and a pre-treatment variable can be a collider.</li>
-<li>With high-dimensional <span class="math inline">\(X\)</span>, estimate <span class="math inline">\(b(X)\)</span> and <span class="math inline">\(\pi(X)\)</span> with machine learning inside a <strong>doubly robust</strong> estimator, with <strong>sample splitting and cross-fitting</strong>, to get valid Wald intervals.</li>
+<li><em>Prediction</em> needs no adjustment for <a href="../chapters/07-confounding.html#def-confounding">confounding</a> and may use any algorithm that predicts well. <em>Causal inference</em> needs a <a href="#/rem-prediction-versus-causation">carefully chosen adjustment set</a>.</li>
+<li>Adjusting for some variables <em>induces</em> bias (<a href="../chapters/06-graphical-representation.html#def-collider">colliders</a> and their <a href="../chapters/06-graphical-representation.html#def-dag-relatives">descendants</a>, noncolliders affected by treatment through the <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a>, <a href="#/def-mediator">mediators</a>), and adjusting for <a href="../chapters/16-instrumental-variable-estimation.html#def-instrumental-conditions">instruments</a> <a href="#/def-z-bias">may <em>amplify</em> it</a>. Data alone cannot find these variables, so <em>expert knowledge</em> must guide selection.</li>
+<li>Temporal order alone is not the rule: a post-treatment variable <a href="#/exm-post-treatment-confounder">can be a valid adjustment variable</a>, and a pre-treatment variable <a href="#/exm-m-bias-pretreatment">can be a collider</a>.</li>
+<li>With high-dimensional <span class="math inline">\(X\)</span>, <a href="../chapters/10-random-variability.html#def-estimate">estimate</a> <span class="math inline">\(b(X)\)</span> and <span class="math inline">\(\pi(X)\)</span> with machine learning inside a <a href="../chapters/13-standardization-parametric-g-formula.html#def-doubly-robust"><strong>doubly robust estimator</strong></a>, with <a href="#/def-sample-splitting"><strong>sample splitting</strong></a> and <a href="#/def-cross-fitting"><strong>cross-fitting</strong></a> (Algorithm <a href="#/alg-cross-fit-estimator" class="quarto-xref">2</a>), to get valid Wald intervals. <a href="#/prp-conditional-bias">The bias is a mean product of two errors</a>.</li>
 <li>Valid intervals may still be very wide; dropping covariates after seeing the data threatens validity. Run multiple sensitivity analyses.</li>
 </ul>
 
@@ -1247,8 +1753,23 @@ window.addEventListener("hashchange", revealEquationHashTarget);
 </script>
 
 <div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-ding2017instrumental" class="csl-entry" role="listitem">
+Ding, Peng, Tyler J VanderWeele, and James M Robins. 2017. <span>“Instrumental Variables as Bias Amplifiers with General Outcome and Confounding.”</span> <em>Biometrika</em> 104 (2): 291–302. <a href="https://doi.org/10.1093/biomet/asx009">https://doi.org/10.1093/biomet/asx009</a>.
+</div>
+<div id="ref-hernan2002causal" class="csl-entry" role="listitem">
+Hernán, Miguel A, Sonia Hernández-Dı́az, Martha M Werler, and Allen A Mitchell. 2002. <span>“Causal Knowledge as a Prerequisite for Confounding Evaluation: An Application to Birth Defects Epidemiology.”</span> <em>American Journal of Epidemiology</em> 155 (2): 176–84.
+</div>
 <div id="ref-hernan2020causal" class="csl-entry" role="listitem">
 Hernán, Miguel A, and James M Robins. 2020. <em>Causal Inference: What If</em>. Chapman &amp; Hall/CRC. <a href="https://miguelhernan.org/whatifbook">https://miguelhernan.org/whatifbook</a>.
+</div>
+<div id="ref-liu2020nearly" class="csl-entry" role="listitem">
+Liu, Lin, Rajarshi Mukherjee, and James M Robins. 2020. <span>“On Nearly Assumption-Free Tests of Nominal Confidence Interval Coverage for Causal Parameters Estimated by Machine Learning.”</span> <em>Statistical Science</em> 35 (3): 518–39. <a href="https://doi.org/10.1214/20-STS786">https://doi.org/10.1214/20-STS786</a>.
+</div>
+<div id="ref-pearl2011understanding" class="csl-entry" role="listitem">
+Pearl, Judea. 2011. <span>“Invited Commentary: Understanding Bias Amplification.”</span> <em>American Journal of Epidemiology</em> 174 (11): 1223–27. <a href="https://doi.org/10.1093/aje/kwr352">https://doi.org/10.1093/aje/kwr352</a>.
+</div>
+<div id="ref-wooldridge2010econometric" class="csl-entry" role="listitem">
+Wooldridge, Jeffrey M. 2010. <em>Econometric Analysis of Cross Section and Panel Data</em>. 2nd ed. MIT Press.
 </div>
 </div>
 </section></section>
