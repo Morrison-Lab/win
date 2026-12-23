@@ -434,17 +434,9 @@ ggplot2::ggplot(data.frame(effect = boot_effects), ggplot2::aes(x = effect)) +
 #| label: nhefs-ipw-comparison
 #| code-fold: true
 #| code-summary: "R code: Chapter 12's IP weighted estimate, for comparison"
-# Stabilized weights for treatment and censoring, SW^{A,C}, as in Chapter 12.
-p_quit <- fitted(glm(nhefs_confounder_formula("qsmk"), family = binomial(), data = nhefs_all))
-sw_a <- ip_weights(nhefs_all$qsmk, p_denominator = p_quit, p_numerator = mean(nhefs_all$qsmk))
-uncensored <- 1 - nhefs_all$cens
-p_unc_given_l <- fitted(glm(
-  nhefs_confounder_formula("uncensored", extra = "qsmk"),
-  family = binomial(),
-  data = cbind(nhefs_all, uncensored)
-))
-p_unc_given_a <- fitted(glm(uncensored ~ qsmk, family = binomial(), data = nhefs_all))
-sw_ac <- (sw_a * p_unc_given_a / p_unc_given_l)[uncensored == 1]
+# Stabilized weights for treatment and censoring, SW^{A,C}, as built step by
+# step in Chapter 12 (the package helper nhefs_sw_ac() does the same).
+sw_ac <- nhefs_sw_ac(nhefs_all)
 ipw_fit <- lm(wt82_71 ~ qsmk, data = nhefs, weights = sw_ac)
 ipw_ci <- robust_ci(ipw_fit)
 ipw_effect <- ipw_ci[ipw_ci$term == "qsmk", ]
