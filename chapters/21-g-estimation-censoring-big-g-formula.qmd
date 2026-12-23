@@ -1,0 +1,736 @@
+---
+title: "Chapter 21 (continued): G-Estimation, Censoring, and the Big G-Formula"
+format:
+  html: default
+  revealjs:
+    output-file: 21-g-estimation-censoring-big-g-formula-slides.html
+  pdf:
+    output-file: 21-g-estimation-censoring-big-g-formula-handout.pdf
+  docx:
+    output-file: 21-g-estimation-censoring-big-g-formula.docx
+---
+
+{{< include ../latex-macros/macros.qmd >}}
+
+<!-- check-heading-siblings: allow -- the lone level-3 headings in Sections 21.5 and 21.6 moved unchanged from 21-g-methods-time-varying.qmd -->
+
+This page continues [Chapter 21](21-g-methods-time-varying.qmd),
+which covers Sections 21.1-21.3 of the book: the g-formula, IP weighting,
+and a doubly robust estimator for time-varying treatments.
+Its running example is the [sequentially randomized experiment](21-g-methods-time-varying.qmd#tbl-seq-rand) table.
+
+## 21.4 G-Estimation for Time-Varying Treatments (pp. 289-296)<!-- check-heading-levels: allow -->
+
+---
+
+::: {#def-snmm-tv}
+## Structural Nested Mean Model
+
+A **structural nested mean model** (SNMM) for a time-varying treatment
+specifies, for each $k = 0, \ldots, K$,
+
+$$\E{Y^{\trtvalhist{k-1}, a_k, \underline{0}_{k+1}} - Y^{\trtvalhist{k-1}, \underline{0}_k}
+\mid \covhist{k}^{\trtvalhist{k-1}} = \covvalhist{k}, \trthist{k-1} = \trtvalhist{k-1}, A_k = a_k}
+= a_k \, \gamma_k\paren{\trtvalhist{k-1}, \covvalhist{k}, \beta},$$
+
+where $(\trtvalhist{k-1}, a_k, \underline{0}_{k+1})$ follows $\trtvalhist{k-1}$ through $k - 1$, gives $a_k$ at $k$,
+and gives no treatment from $k + 1$ to $K$;
+$\gamma_k(\trtvalhist{k-1}, \covvalhist{k}, \psi^\dagger)$ is a known function of past treatment, covariate history, and a parameter value $\psi^\dagger$,
+with $\gamma_k(\trtvalhist{k-1}, \covvalhist{k}, 0) = 0$;
+and $\beta$ is the unknown true value of that parameter.
+:::
+
+::: {#rem-snmm-last-blip}
+## An SNMM Models the Effect of the Last Blip of Treatment
+
+An SNMM models the effect on the mean of $Y$ of a **last blip** of treatment $a_k$ at time $k$,
+as a function of past treatment and covariate history.
+Because $\gamma_k(\cdot, 0) = 0$, the null hypothesis of no effect corresponds to $\beta = 0$.
+:::
+
+---
+
+::: {#exm-snmm-saturated-two-times}
+## A saturated SNMM for two time points
+
+An SNMM (@def-snmm-tv) has **one equation per time point**.
+For [the sequentially randomized experiment](21-g-methods-time-varying.qmd#tbl-seq-rand) ($K = 1$), a saturated additive SNMM is
+
+$$
+\begin{aligned}
+k = 0: &\quad \E{Y^{a_0, a_1 = 0} - Y^{a_0 = 0, a_1 = 0} \mid A_0 = a_0} = \beta_0 a_0, \\
+k = 1: &\quad \E{Y^{a_0, a_1} - Y^{a_0, a_1 = 0} \mid L_1^{a_0} = l_1, A_0 = a_0, A_1^{a_0} = a_1}
+= a_1 \paren{\beta_{11} + \beta_{12} l_1 + \beta_{13} a_0 + \beta_{14} a_0 l_1}.
+\end{aligned}
+$$
+
+The first equation is the effect of treating at time 0 and never again;
+the second, of treating at time 1 and never again.
+Under sequential exchangeability, $A_0 = a_0$ and $A_1^{a_0} = a_1$ can be dropped from the conditioning events.
+:::
+
+::: {.notes}
+Both equations are saturated:
+$\beta_0$ covers the single possible history at time 0,
+and the four $\beta_{1j}$ cover the four histories $(A_0, L_1)$ at time 1.
+The effect of $a_1$ is
+
+- $\beta_{11}$ when $A_0 = 0, L_1^{a_0} = 0$;
+- $\beta_{11} + \beta_{12}$ when $A_0 = 0, L_1^{a_0} = 1$;
+- $\beta_{11} + \beta_{13}$ when $A_0 = 1, L_1^{a_0} = 0$;
+- $\beta_{11} + \beta_{12} + \beta_{13} + \beta_{14}$ when $A_0 = 1, L_1^{a_0} = 1$.
+
+The two equations nested within each other are why the model is called *nested*
+[@hernan2020causal, p. 291].
+:::
+
+---
+
+::: {#def-rank-preserving-snmm-tv}
+## Additive rank-preserving model for two time points
+
+As in Chapter 14, g-estimation starts from the additive **rank-preserving** model for each individual $i$.
+At time 0 the model sets $Y_i^{a_0, 0} = Y_i^{0, 0} + \psi_0 a_0$,
+and at time 1 it sets
+
+$$
+Y_i^{a_0, a_1} = Y_i^{a_0, 0} + \psi_{11} a_1 + \psi_{12} a_1 L_{1,i}^{a_0} + \psi_{13} a_1 a_0 + \psi_{14} a_1 a_0 L_{1,i}^{a_0}.
+$$ {#eq-rank-preserving-tv}
+
+The second equation is only *locally* rank-preserving:
+ranks are preserved among individuals with the same $a_0$ and $l_1$.
+:::
+
+::: {.callout-warning title="Rank Preservation Is Implausible but Not Required"}
+Rank preservation is biologically implausible,
+but it is not needed.
+G-estimation (the Chapter 14 method, extended here to time-varying treatment) is consistent for the SNMM parameters $\beta$ of @def-snmm-tv
+even if the rank-preserving model is wrong,
+provided the SNMM is correctly specified,
+sequential exchangeability for $Y$ and consistency hold,
+and the model for treatment given past treatment and covariates is correctly specified.
+:::
+
+::: {.notes}
+The proof is in Robins (1994).
+To fit an unsaturated SNMM by g-estimation, positivity is not required
+[@hernan2020causal, p. 292].
+:::
+
+---
+
+::: {#def-candidate-counterfactuals-tv}
+## Candidate counterfactuals for two time points
+
+By consistency ($Y^{A_0, A_1} = Y$ and $L_1^{A_0} = L_1$),
+the model can be written in terms of observed data.
+Replacing $\psi$ by a candidate value $\psi^\dagger$ defines the **candidate counterfactuals**
+
+$$
+H_1(\psi^\dagger) \eqdef Y - \paren{\psi_{11}^\dagger A_1 + \psi_{12}^\dagger A_1 L_1 + \psi_{13}^\dagger A_1 A_0 + \psi_{14}^\dagger A_1 A_0 L_1}
+$$ {#eq-candidate-h1-tv}
+
+and $H_0(\psi^\dagger) \eqdef H_1(\psi^\dagger) - \psi_0^\dagger A_0$.
+:::
+
+::: {#rem-candidate-counterfactuals-true-psi}
+## Candidate counterfactuals at the true parameter
+
+When $\psi^\dagger = \psi$, $H_k(\psi^\dagger)$ equals the counterfactual $Y^{\trthist{k-1}, \bar{0}_k}$:
+observed treatment through $k - 1$ and no treatment afterwards.
+Sequential exchangeability then says $H_k(\psi)$ is independent of $A_k$ given the past.
+:::
+
+---
+
+::: {.callout-note title="Fine Point 21.3: G-Estimation with a Saturated Structural Nested Model"}
+With a saturated SNMM, g-estimation needs no search:
+at the true $\psi$, sequential exchangeability forces the mean of $H_k(\psi)$
+to agree between those treated and those untreated at time $k$
+within every stratum of the past.
+Each such equality is one linear equation in the parameters,
+and solving them from the last time point backwards recovers $\psi$
+[@hernan2020causal, p. 293].
+@exm-g-estimation-saturated below carries this out for [the sequentially randomized experiment](21-g-methods-time-varying.qmd#tbl-seq-rand).
+:::
+
+::: {#exm-g-estimation-saturated}
+## G-Estimation in the Sequentially Randomized Experiment
+
+**Time 1.**
+Within each stratum of $(A_0, L_1)$, the mean of $H_1(\psi)$ must not depend on $A_1$.
+The means of $H_1(\psi)$ by row of [the sequentially randomized experiment](21-g-methods-time-varying.qmd#tbl-seq-rand) are $84$ and $84 - \psi_{11}$ in stratum $(0, 0)$,
+$52$ and $52 - \psi_{11} - \psi_{12}$ in $(0, 1)$,
+$76$ and $76 - \psi_{11} - \psi_{13}$ in $(1, 0)$, and
+$44$ and $44 - \psi_{11} - \psi_{12} - \psi_{13} - \psi_{14}$ in $(1, 1)$
+(for $A_1 = 0$ and $A_1 = 1$ respectively).
+Equating within strata:
+
+$$
+\begin{aligned}
+84 = 84 - \psi_{11} &\implies \psi_{11} = 0, \\
+52 = 52 - \psi_{11} - \psi_{12} = 52 - \psi_{12} &\implies \psi_{12} = 0, \\
+76 = 76 - \psi_{11} - \psi_{13} = 76 - \psi_{13} &\implies \psi_{13} = 0, \\
+44 = 44 - \psi_{11} - \psi_{12} - \psi_{13} - \psi_{14} = 44 - \psi_{14} &\implies \psi_{14} = 0.
+\end{aligned}
+$$
+
+**Time 0.**
+With all $\psi_{1j} = 0$, $H_1(\psi) = Y$ and $H_0(\psi) = Y - \psi_0 A_0$.
+Exchangeability $Y^{0,0} \ind A_0$ requires equal means of $H_0(\psi)$ in the two arms of 16,000 each:
+
+$$
+\begin{aligned}
+A_0 = 0: &\quad 84 \times 0.25 + 52 \times 0.75 = 60, \\
+A_0 = 1: &\quad (76 - \psi_0) \times 0.5 + (44 - \psi_0) \times 0.5 = 60 - \psi_0,
+\end{aligned}
+$$
+
+so $60 = 60 - \psi_0$ and $\psi_0 = 0$.
+All parameters are 0, so $\E{Y^g} = 60$ under every static or dynamic strategy $g$,
+in agreement with the g-formula and IP weighting
+[@hernan2020causal, pp. 292-293].
+:::
+
+### General Structural Nested Mean Models
+
+::: {#def-candidate-counterfactuals-snmm}
+## Candidate counterfactuals for a general SNMM
+
+The candidate counterfactuals generalize to
+
+$$H_k(\psi^\dagger) = Y - \sum_{j=k}^{K} A_j \, \gamma_j\paren{\trthist{j-1}, \covhist{j}, \psi^\dagger}.$$
+:::
+
+::: {.notes}
+
+::: {#prp-snmm-h-mean}
+## Mean of the candidate counterfactuals at the true parameter
+
+Suppose the SNMM of @def-snmm-tv is correctly specified and consistency holds.
+Even when local rank preservation is false (as it essentially always is when treatment has an effect),
+$\E{H_k(\beta) \mid \trthist{k}, \covhist{k}} = \E{Y^{\trthist{k-1}, \underline{0}_k} \mid \trthist{k}, \covhist{k}}$
+and $\E{H_0(\beta)} = \E{Y^{\bar{0}}}$.
+Hence, if $\hb$ is consistent for $\beta$,
+$\E{Y^{\bar{0}}}$ is consistently estimated by the sample average of $H_0(\hb)$
+[@hernan2020causal, p. 294].
+:::
+:::
+
+::: {#exm-blip-functions}
+## Unsaturated blip functions
+
+Unsaturated examples of the blip function:
+$\beta_1$ (same effect for all histories and times),
+$\beta_1 + \beta_2 k$ (effect varies linearly with time),
+and $\beta_1 + \beta_2 k + \beta_3 a_{k-1} + \beta_4 l_k + \beta_5 l_k a_{k-1}$
+(modification by the most recent treatment and covariate).
+:::
+
+::: {.callout-note title="Technical Point 21.7: Marginal Structural Models and Structural Nested Models"}
+An SNMM is a semiparametric MSM
+if and only if $\gamma_k$ does not depend on $\covvalhist{k}$;
+the implied MSM is $\E{Y^{\bar{a}}} = \alpha_0 + \sum_{k=0}^{K} a_k \gamma_k(\trtvalhist{k-1}, \beta)$ with $\alpha_0 = \E{Y^{\bar{0}}}$.
+Such an SNMM additionally assumes no effect modification by past covariates.
+If that assumption holds, g-estimation is more efficient than IP weighting;
+if it fails, g-estimation is biased while IP weighting of the MSM is not:
+a variance-bias trade-off.
+:::
+
+### G-Estimation Algorithm (One Parameter)
+
+::: {#alg-g-estimation-one-parameter}
+## G-estimation of a one-parameter SNMM
+
+Take $\gamma_k(\trtvalhist{k-1}, \covvalhist{k}, \psi^\dagger) = \psi^\dagger$ (true value $\beta_1$), so $H_k(\psi^\dagger) = Y - \sum_{j=k}^{K} A_j \psi^\dagger$.
+
+1. For each $\psi^\dagger$ on a grid from $\psi_{low}$ to $\psi_{up}$ (e.g., steps of 0.1),
+   compute $H_k(\psi^\dagger)$ for every person and time.
+2. Fit the pooled logistic model
+   $\logit \Pr[A_k = 1 \mid H_k(\psi^\dagger), \covhist{k}, \trthist{k-1}] = \alpha_0 + \alpha_1 H_k(\psi^\dagger) + \alpha_2 W_k$,
+   where $W_k = w_k(\covhist{k}, \trthist{k-1})$ and each person contributes $K + 1$ rows.
+3. The g-estimate $\hb$ is the $\psi^\dagger$ with $\hat{\alpha}_1$ closest to 0;
+   the 95% confidence interval is the set of $\psi^\dagger$ with $P > 0.05$ for $\alpha_1 = 0$.
+
+:::
+
+---
+
+::: {#rem-g-estimating-equation}
+## G-estimation as solving an estimating equation
+
+Equivalently, $\hb$ is the $\psi^\dagger$ at which the score test of $\alpha_1 = 0$ has $P = 1$,
+that is, the solution of
+
+$$\sum_{i=1}^{N} \sum_{k=0}^{K} \cb{A_{i,k} - \expit\paren{\hat{\alpha}_0 + \hat{\alpha}_2 W_{i,k}}} H_{i,k}(\psi^\dagger) = 0,$$
+
+with $\hat{\alpha}_0, \hat{\alpha}_2$ from the model fit with $\alpha_1 = 0$.
+:::
+
+::: {#exr-g-estimator-consistent}
+## Conditions for a Consistent G-Estimator
+
+An analyst fits the one-parameter SNMM of @alg-g-estimation-one-parameter, whose blip is a constant,
+and takes as the g-estimate $\hb$ the solution of the estimating equation of @rem-g-estimating-equation.
+
+Under what conditions is $\hb$ consistent for the true $\beta_1$?
+:::
+
+---
+
+::: {#sol-g-estimator-consistent .solution}
+Two models must be right:
+the true blip must be the constant $\beta_1$,
+and the logistic model for $A_k$ given past treatment and covariates must be correct,
+with $H_k(\psi^\dagger)$ entering it linearly.
+The identifying conditions must also hold:
+sequential exchangeability for $Y$ and consistency.
+@prp-g-estimator-consistent lists these five conditions.
+:::
+
+::: {#prp-g-estimator-consistent}
+## Consistency of the g-estimator
+
+Let $\hb$ be the solution of the estimating equation of @rem-g-estimating-equation
+(equivalently, the limit of the grid-search estimate of @alg-g-estimation-one-parameter as the grid step goes to 0).
+Then $\hb$ is consistent for the true $\beta_1$ if
+(i) the one-parameter SNMM of @alg-g-estimation-one-parameter,
+$\gamma_k(\trtvalhist{k-1}, \covvalhist{k}, \beta) = \beta_1$, is correct,
+(ii) sequential exchangeability for $Y$ holds,
+(iii) consistency holds, $Y^{\bar{A}} = Y$,
+(iv) the treatment model $\logit \Pr[A_k = 1 \mid \covhist{k}, \trthist{k-1}] = \alpha_0 + \alpha_2 W_k$ is correct, and
+(v) $H_k(\psi^\dagger)$ enters the treatment model linearly (Technical Point 14.2).
+:::
+
+::: {#rem-g-estimation-vector-beta}
+## G-estimation of a vector parameter
+
+**Vector $\beta$**: for the five-parameter blip
+$\beta_0 + \beta_1 k + \beta_2 a_{k-1} + \beta_3 l_k + \beta_4 l_k a_{k-1}$,
+the treatment model needs five terms involving $H_k(\psi^\dagger)$, e.g.
+$\alpha_0 + H_k(\psi^\dagger)(\alpha_1 + \alpha_2 k + \alpha_3 A_{k-1} + \alpha_4 L_k + \alpha_5 L_k A_{k-1}) + \alpha_6 W_k$,
+and $\hb$ solves the corresponding five-dimensional estimating equation.
+The choice of these terms affects the width of the confidence interval, not consistency.
+A grid search is impractical beyond about two dimensions
+($20^5$ points for 20 values per component),
+but for an SNMM linear in $\beta$ the estimating equation has a closed-form solution
+(Technical Point 21.8, which also gives a $2^{K+1}$ multiply robust version)
+[@hernan2020causal, pp. 295-296].
+:::
+
+::: {.callout-note title="Technical Point 21.8: A Closed Form Estimator for Linear Structural Nested Mean Models"}
+Suppose the blip is linear in $\beta$,
+$\gamma_k(\bar{a}_{k-1}, \bar{l}_k, \beta) = \tp{\beta} R_k$,
+where $R_k = r_k(\bar{L}_k, \bar{A}_{k-1})$ is a vector of known functions,
+and the treatment model is $\logit \Pr[A_k = 1 \mid \bar{L}_k, \bar{A}_{k-1}] = \tp{\alpha} W_k$.
+Then $H_k(\beta) = Y - \tp{\beta} S_k$ with $S_k \eqdef \sum_{j=k}^{K} A_j R_j$,
+so the g-estimating equation
+
+$$\sum_{i=1}^{N} \sum_{k=0}^{K} X_{i,k}(\hat{\alpha})\, Q_{i,k}\, \paren{Y_i - \tp{S_{i,k}} \beta} = 0,
+\qquad X_{i,k}(\hat{\alpha}) \eqdef A_{i,k} - \expit\paren{\tp{\hat{\alpha}} W_{i,k}},$$
+
+is linear in $\beta$ and, when the matrix below is invertible, has the explicit solution
+
+$$\hb = \paren{\sum_{i=1}^{N} \sum_{k=0}^{K} X_{i,k}(\hat{\alpha})\, Q_{i,k}\, \tp{S_{i,k}}}^{-1}
+\sum_{i=1}^{N} \sum_{k=0}^{K} Y_i\, X_{i,k}(\hat{\alpha})\, Q_{i,k}.$$
+
+Here $Q_{i,k} = q_k(\bar{L}_{i,k}, \bar{A}_{i,k-1})$ has the dimension of $\beta$;
+its choice changes the efficiency of $\hb$ but not its consistency
+(Robins 1994 gives the optimal choice).
+
+A **multiply robust** version adds a working model $\tp{\varsigma} D_k$, with $D_k = d_k(\bar{L}_k, \bar{A}_{k-1})$,
+for $\E{H_k(\beta) \mid \bar{L}_k, \bar{A}_{k-1}} = \E{Y^{\bar{A}_{k-1}, \underline{0}_k} \mid \bar{L}_k, \bar{A}_{k-1}}$,
+and solves jointly for $(\tilde{\beta}, \tilde{\varsigma})$
+
+$$\sum_{i,k} X_{i,k}(\hat{\alpha})\, Q_{i,k}\, \paren{H_{i,k}(\beta) - \tp{\varsigma} D_{i,k}} = 0,
+\qquad
+\sum_{i,k} D_{i,k}\, \paren{H_{i,k}(\beta) - \tp{\varsigma} D_{i,k}} = 0,$$
+
+which are again linear, so the solution is in closed form.
+$\tilde{\beta}$ is consistent and asymptotically normal if, at each $k$,
+either the working outcome model or the treatment model is correct,
+which makes it $2^{K+1}$ multiply robust
+[@hernan2020causal, p. 296].
+:::
+
+::: {.notes}
+
+::: {.callout-warning title="Fact-Check: The Book's Closed-Form Display"}
+*Fact-check note*: the book's display [@hernan2020causal, p. 296] multiplies by $A_{i,k}$ outside the sum
+and defines $S_{i,k}$ as a sum of $R_{i,j}$ without the treatment indicators $A_{i,j}$.
+Since $H_k(\beta) = Y - \sum_{j \ge k} A_j \gamma_j$ (@def-candidate-counterfactuals-snmm),
+substituting the linear blip gives $\tp{\beta} \sum_{j \ge k} A_j R_j$,
+which is the form used above;
+the two agree when $K = 0$ but not in general.
+:::
+:::
+
+### Using $\hb$ to Estimate Counterfactual Means
+
+::: {#rem-counterfactual-means-after-g-estimation}
+## Counterfactual means after g-estimation
+
+Given $\hb$, how to estimate a counterfactual mean depends on the strategy and the blip function:
+
+- $\E{Y^{\bar{0}}}$: the sample average of $H_0(\hb)$.
+- If there is no effect modification by past covariates,
+  $\gamma_k(\trtvalhist{k-1}, \covvalhist{k}, \beta) = \gamma_k(\trtvalhist{k-1}, \beta)$, and for a static $\bar{a}$
+  $$\hE{Y^{\bar{a}}} = \hE{Y^{\bar{0}}} + \sum_{k=0}^{K} a_k \gamma_k(\trtvalhist{k-1}, \hb).$$
+- If $\gamma_k$ depends on $\covvalhist{k}$, or $g$ is dynamic,
+  simulate $L_k$ from a model for $f(l_k \mid \trtvalhist{k-1}, \covvalhist{k-1})$ (Technical Point 21.9).
+
+:::
+
+::: {.callout-note title="Technical Point 21.9: Estimating a Counterfactual Mean After g-estimation of a Structural Nested Mean Model"}
+Estimate $\E{Y^{\bar{0}}}$ by the average of $H_0(\hb)$;
+fit a model for $f(l_k \mid \trtvalhist{k-1}, \covvalhist{k-1})$;
+simulate covariate histories under $g$;
+and add to $\hE{Y^{\bar{0}}}$ the average over simulations of
+$\sum_{j=0}^{K} a_{v,j} \gamma_j(\trtvalhist{v,j-1}, \covvalhist{v,j}, \hb)$.
+The result is consistent for $\E{Y^g}$ if the covariate model and the SNMM are correct
+and either the treatment model or the outcome model $\E{Y^{\trthist{k-1}, \underline{0}_k} \mid \covhist{k}, \trthist{k-1}}$ is correct.
+Under the null, $\gamma_j(\cdot, \hb)$ converges to 0 whenever $\hb$ is consistent for $\beta = 0$,
+even when the covariate model is wrong.
+So, under the identifiability conditions, this procedure **preserves the null**, unlike the parametric g-formula,
+provided $\Pr[A_k = 1 \mid \covhist{k}, \trthist{k-1}]$ is known (as in a sequentially randomized experiment)
+or either the treatment model or the outcome model is correct at each $k$
+[@hernan2020causal, p. 297].
+:::
+
+::: {.callout-note title="Technical Point 21.13: Formal Definition of a General Structural Nested Mean Model"}
+This technical point generalizes SNMMs to blips followed by an arbitrary strategy $g$ rather than "never treat"
+(Robins 2004), and notes identification under a time-varying parallel-trends assumption
+instead of sequential exchangeability [@hernan2020causal, p. 303].
+:::
+
+## 21.5 Censoring Is a Time-Varying Treatment (pp. 297-299)
+
+---
+
+Part II treated censoring $C$ as time-fixed.
+
+::: {#def-time-varying-censoring-tv}
+## Time-varying censoring
+
+More realistically, censoring is time-varying: $C_1, C_2, \ldots, C_{K+1}$,
+where $C_m = 0$ if the individual is still uncensored at $m$ and 1 otherwise.
+
+- Censoring is **monotone**: $C_m = 0$ implies $C_1 = \cdots = C_{m-1} = 0$.
+- $C_0 = 0$ for everybody, since otherwise they would not be in the study.
+- After censoring, treatments, confounders, and outcomes are unobserved,
+  so analyses are restricted to uncensored person-times.
+
+:::
+
+---
+
+::: {#def-g-formula-censoring}
+## The g-formula with time-varying censoring
+
+With time-varying censoring, the [g-formula for time-varying treatments](21-g-methods-time-varying.qmd#def-g-formula-tv) for strategy $\bar{a}$ becomes
+
+$$\sum_{\bar{l}} \E{Y \mid \bar{C} = \bar{0}, \bar{A} = \bar{a}, \bar{L} = \bar{l}}
+\prod_{k=0}^{K} f\paren{l_k \mid \censvalhist{k} = \bar{0}, \trtvalhist{k-1}, \covvalhist{k-1}}.$$
+:::
+
+::: {#exr-g-formula-censoring}
+## The G-Formula With Censoring
+
+In a study with time-varying treatment $\bar{A}$ and time-varying censoring $\bar{C}$,
+suppose sequential exchangeability, positivity, and consistency hold
+with each $A_m$ replaced by the joint treatment $(A_m, C_{m+1})$.
+
+Which counterfactual mean does the g-formula of @def-g-formula-censoring equal?
+:::
+
+---
+
+::: {#sol-g-formula-censoring .solution}
+Treating censoring as a second treatment makes "remain uncensored" part of the strategy,
+so the formula equals $\E{Y^{\bar{a}, \bar{c} = \bar{0}}}$,
+the mean outcome had everyone followed $\bar{a}$ and nobody been lost to follow-up,
+as @prp-g-formula-censoring-identifies states.
+:::
+
+::: {#prp-g-formula-censoring-identifies}
+## The censored g-formula identifies the uncensored counterfactual mean
+
+If sequential exchangeability, positivity, and consistency hold
+with $A_m$ replaced by the joint treatment $(A_m, C_{m+1})$ at every $m$,
+then the g-formula of @def-g-formula-censoring equals $\E{Y^{\bar{a}, \bar{c} = \bar{0}}}$:
+the mean outcome had everyone followed $\bar{a}$ and nobody been lost to follow-up.
+:::
+
+::: {.notes}
+The superscript $\bar{c} = \bar{0}$ makes explicit the contrast
+many investigators have in mind when they speak of "the effect of treatment"
+[@hernan2020causal, p. 298].
+
+::: {.callout-warning title="Conditioning on Being Uncensored Can Create Selection Bias"}
+Conditioning on being uncensored induces selection bias under the null
+when $C$ is a collider on a path between $A$ and $Y$, or a descendant of one (Chapter 8).
+:::
+:::
+
+### IP Weighting with Censoring
+
+::: {#alg-ipw-censoring-tv}
+## IP weighting with time-varying censoring
+
+Fit, for example, $\E{Y \mid \bar{A}, \bar{C} = \bar{0}} = \theta_0 + \theta_1 \mathrm{cum}(\bar{A})$
+in the pseudo-population created by $W^{\bar{A}} \times W^{\bar{C}}$ or $SW^{\bar{A}} \times SW^{\bar{C}}$, where
+
+$$W^{\bar{C}} = \prod_{k=1}^{K+1} \frac{1}{\Pr\sb{C_k = 0 \mid C_{k-1} = 0, \trthist{k-1}, \covhist{k-1}}},
+\qquad
+SW^{\bar{C}} = \prod_{k=1}^{K+1} \frac{\Pr\sb{C_k = 0 \mid C_{k-1} = 0, \trthist{k-1}}}{\Pr\sb{C_k = 0 \mid C_{k-1} = 0, \trthist{k-1}, \covhist{k-1}}}.$$
+
+Numerator and denominator are estimated with separate logistic models.
+:::
+
+---
+
+::: {#rem-censoring-pseudo-population}
+## The pseudo-population created by censoring weights
+
+- **Nonstabilized** weights replace censored individuals by copies of uncensored ones
+  with the same treatment and covariate history:
+  the pseudo-population has the size of the study population **before** censoring,
+  and censoring is abolished.
+- **Stabilized** weights keep the size **after** censoring
+  (the same proportion censored at each $k$),
+  but make censoring occur at random with respect to $\covhist{k}$:
+  selection, but no selection bias.
+- With nonstabilized weights the pseudo-population has no arrows from $L_k$ or $A_k$ into later $C_m$ ($m > k$).
+  With stabilized weights it has no arrows from $L_k$ into later $C_m$,
+  but censoring may still depend on past treatment,
+  because the numerator conditions on $\trthist{k-1}$
+  (as for $SW^C$ in Chapter 12).
+  Either way, censoring no longer depends on the measured covariate history,
+  so IP weighting can estimate the joint effect of $(\bar{A}, \bar{C})$
+  even when $\bar{L}$ is affected by prior treatment.
+
+:::
+
+::: {#rem-g-estimation-censoring}
+## G-estimation with censoring
+
+**G-estimation with censoring**: first create, with nonstabilized weights $W^{\bar{C}}$,
+a pseudo-population in which nobody is censored, then g-estimate in it.
+:::
+
+::: {.notes}
+
+::: {.callout-tip title="Check the Mean of the Stabilized Weights"}
+After fitting the censoring models, compute the sample mean of the estimated $SW^{\bar{C}}$.
+Correctly specified models give a mean close to 1
+[@hernan2020causal, p. 298],
+so for $SW^{\bar{C}}$ a mean well away from 1 suggests that the numerator or the denominator model is misspecified.
+The same check applies to $SW^{\bar{A}}$ with a narrower reading:
+given a correct denominator $f_k$, taking iterated expectations over $a_k$ at each time $k$
+gives $\E{\prod_k n_k / f_k} = 1$ for any proper conditional numerator $n_k$,
+so for $SW^{\bar{A}}$ a mean away from 1 points to the denominator (treatment) model,
+or to extreme weights from near-violations of positivity,
+not to the numerator.
+:::
+
+::: {.callout-warning title="Fact-Check: Stabilized Weights Keep Arrows from Past Treatment"}
+*Fact-check note*: the book states that "regardless of the type of IP weights used",
+the pseudo-population has no arrows from $L_k$ and $A_k$ into future $C_m$ [@hernan2020causal, p. 299].
+For stabilized weights this holds for $L_k$ only:
+their numerator $\Pr[C_k = 0 \mid C_{k-1} = 0, \trthist{k-1}]$ keeps the dependence of censoring on past treatment,
+which is harmless because the analysis conditions on $\bar{A}$.
+:::
+:::
+
+::: {.callout-note title="Technical Point 21.10: Survival Analysis with Time-Varying Treatments"}
+To estimate the risk $\Pr[D_{k+1}^{\bar{a}, \bar{c} = \bar{0}} = 1]$,
+either use the g-formula with models for the discrete-time hazards
+and for the confounder densities, conditional on being event-free and uncensored
+(e.g., pooled logistic models, as in Chapter 17),
+or fit a pooled logistic hazards model in which each person-time receives the time-varying weight
+$W_k^{\bar{A}} \times W_k^{\bar{C}}$ (or its stabilized version);
+the latter estimates a marginal structural pooled logistic model (Robins 1998)
+[@hernan2020causal, p. 299].
+:::
+
+## 21.6 The Big G-Formula (pp. 300-303)
+
+---
+
+This part of the book relies on sequential exchangeability given the measured $L$
+and identification by the g-formula,
+because few realistic longitudinal analyses use other identifying conditions
+(such as the front door criterion).
+But all identifying formulas are mathematically linked to the g-formula
+based on **all** variables, measured and unmeasured.
+
+::: {#def-big-g-formula}
+## The Big G-Formula
+
+Given a causal DAG with treatment $A$, outcome $Y$, measured covariates $L$, and unmeasured variables $U$,
+let $X = (L, U)$.
+Every parent of a treatment node is in $A$ or $X$, so $X$ ensures sequential exchangeability.
+The **big g-formula** is the g-formula with $L$ replaced by $X$.
+If positivity held, it would identify $\E{Y^g}$ under any strategy $g$
+[@hernan2020causal, p. 300].
+:::
+
+::: {#def-factuals}
+## Factuals
+
+*Factuals* are variables of the actual world, in contrast to counterfactuals;
+some factuals, like $U$, are unavailable for analysis because they were not measured
+[@hernan2020causal, p. 300].
+:::
+
+::: {#rem-big-g-formula-not-computable}
+## The big g-formula cannot be computed directly
+
+The big g-formula is a function of the distribution of the factuals $(A, L, Y, U)$ (@def-factuals) alone,
+but it includes unmeasured $U$, so it cannot be computed directly.
+:::
+
+### Reducing the Big G-Formula to Observed Data
+
+::: {#rem-reducing-big-g-formula}
+## Some Big G-Formulas Reduce to Observed-Data Formulas
+
+The key question: can the big g-formula be rewritten as a functional
+of the distribution of the observed $(A, L, Y)$ only?
+If so, the new formula reproduces the big g-formula and can be used in data analysis.
+
+- Under the **front door** criterion (Figure 7.14), the big g-formula for $\E{Y^a}$
+  reduces to the front door formula (Technical Point 21.11).
+- In general, whether such a reduction exists, and what the formula is,
+  using only the d-separations implied by the DAG,
+  was settled by Tian and Pearl (2002), Shpitser and Pearl (2006), and Huang and Valtorta (2006).
+
+:::
+
+::: {.callout-warning title="A Reduction Is Causal Only If the DAG Is"}
+These are purely mathematical questions about distributions obeying d-separation;
+they acquire a causal meaning only if the DAG is truly causal,
+which we can never know for certain in an observational study.
+:::
+
+---
+
+::: {#exm-front-door-big-g}
+## The Front Door Formula from the Big G-Formula
+
+Under Figure 7.14 ($A \to M \to Y$, with $U$ a common cause of $A$ and $Y$),
+the big g-formula for $\Pr[Y^a = y]$ is
+
+$$\sum_m \sum_u \Pr[Y = y \mid M = m, A = a, U = u] \Pr[M = m \mid A = a, U = u] \Pr[U = u].$$
+
+Step 1: by $A \ind Y \mid M, U$, drop $A = a$ from the first factor;
+by $U \ind M \mid A$, replace $\Pr[M = m \mid A = a, U = u]$ by $\Pr[M = m \mid A = a]$;
+and write $\Pr[U = u] = \sum_{a'} \Pr[U = u \mid A = a'] \Pr[A = a']$:
+
+$$\sum_m \Pr[M = m \mid A = a] \sum_u \Pr[Y = y \mid M = m, U = u] \sum_{a'} \Pr[U = u \mid A = a'] \Pr[A = a'].$$
+
+Step 2: by $U \ind M \mid A$, $\Pr[U = u \mid A = a'] = \Pr[U = u \mid M = m, A = a']$,
+and by $A \ind Y \mid M, U$, $\Pr[Y = y \mid M = m, U = u] = \Pr[Y = y \mid M = m, A = a', U = u]$:
+
+$$\sum_m \Pr[M = m \mid A = a] \sum_{a'} \cb{\sum_u \Pr[Y = y \mid M = m, A = a', U = u] \Pr[U = u \mid M = m, A = a']} \Pr[A = a'].$$
+
+Step 3: the braces sum over $u$ to $\Pr[Y = y \mid M = m, A = a']$, giving the front door formula
+
+$$\Pr[Y^a = y] = \sum_m \Pr[M = m \mid A = a] \sum_{a'} \Pr[Y = y \mid M = m, A = a'] \Pr[A = a'],$$
+
+which involves observed variables only.
+This proof does not require that counterfactuals $Y^m$ exist
+[@hernan2020causal, p. 301].
+:::
+
+---
+
+::: {.callout-note title="Technical Point 21.11: A Big G-Formula Proof of the Front Door Formula"}
+Technical Point 7.4 derived the front door formula using counterfactuals $Y^m$.
+Starting instead from the big g-formula,
+the conditional independencies of Figure 7.14 alone reduce it to observed data
+(@exm-front-door-big-g),
+so the front door formula holds even if no well-defined $Y^m$ exists.
+
+A second route, also free of $Y^m$, is a **coupling** argument.
+Even if everyone agrees that $Y^m$ is not well defined,
+any law of the observed data that factorizes according to Figure 7.14
+can be generated by some FFRCISTG model (Technical Point 6.2)
+that is "as detailed as the data" in the sense of Robins and Richardson (2010),
+and such a model formally includes a variable $Y^m$.
+Within that model, Technical Point 7.4 shows that the two formulas coincide.
+A factorizing law for which they differed
+could therefore not be generated by any such model,
+so no such distribution exists
+[@hernan2020causal, p. 301].
+:::
+
+---
+
+::: {.callout-note title="Technical Point 21.12: A Front Door Formula Proof Using d-Separation of Treatment Nodes on SWIGs"}
+**A SWIG property** (Shpitser et al. 2022).
+Let $G(a)$ be the SWIG for strategy $a$,
+assume only treatment counterfactuals are well defined,
+and let $B^a$ and $C^a$ be disjoint sets of random (not fixed) observed nodes of $G(a)$,
+such as $Y^a$, $M^a$, or the natural value of treatment $A$.
+If, in $G(a)$, $B^a$ and the fixed node $a_m$ are d-separated given $C^a$,
+then $\Pr[B^a = b \mid C^a = c]$ does not depend on $a_m$.
+This compares distributions from different single worlds;
+it is not a cross-world statement.
+
+**Front door example.**
+In the SWIG for Figure 7.14, let $C^a = (M^a, A)$ and $B^a = Y^a$.
+The only path from the fixed node $a$ to $Y^a$ passes through the non-collider $M^a$, which is conditioned on,
+so $\E{Y^a \mid M^a, A} = \E{Y^{a'} \mid M^{a'}, A}$ for all $a, a'$.
+
+**Proof of the front door formula.**
+Following Technical Point 7.4, it remains to show $\E{Y^a \mid M^a = m} = \sum_{a'} \E{Y \mid M = m, A = a'} \Pr[A = a']$:
+
+$$
+\begin{aligned}
+\E{Y^a \mid M^a = m}
+&= \sum_{a'} \E{Y^a \mid M^a = m, A = a'} \Pr[A = a' \mid M^a = m] \\
+&= \sum_{a'} \E{Y^a \mid M^a = m, A = a'} \Pr[A = a'] \\
+&= \sum_{a'} \E{Y^{a'} \mid M^{a'} = m, A = a'} \Pr[A = a'] \\
+&= \sum_{a'} \E{Y \mid M = m, A = a'} \Pr[A = a'].
+\end{aligned}
+$$
+
+The four equalities use, in turn,
+the law of total expectation,
+the d-separation of $M^a$ from $A$ in the SWIG,
+the SWIG property just shown,
+and consistency.
+
+So $\E{Y^a \mid M^a}$ is the same for every $a$,
+yet it generally differs from $\E{Y \mid M} = \sum_{a'} \E{Y \mid M, A = a'} \Pr[A = a' \mid M]$,
+because the factual $M = M^A$, unlike $M^a$, is associated with $A$
+[@hernan2020causal, p. 302].
+:::
+
+## Summary
+
+---
+
+- In [the sequentially randomized experiment](21-g-methods-time-varying.qmd#tbl-seq-rand), the treatment has no effect;
+  the g-formula, IP weighting, and g-estimation all give $\E{Y^{1,1}} - \E{Y^{0,0}} = 60 - 60 = 0$,
+  where traditional methods failed.
+- **G-formula**: standardize to the distribution of each $L_k$ given past treatment and covariates;
+  estimate with parametric models (the parametric g-formula), which is subject to the g-null paradox.
+- **IP weighting**: $W^{\bar{A}}$ or $SW^{\bar{A}}$, a product over time,
+  fit marginal structural models by weighted regression;
+  $SW^{\bar{A}}$ preferred for unsaturated models.
+- **Doubly robust**: sequential outcome regressions with the time-varying IP weight as a covariate,
+  consistent if either set of models is correct, and in fact $K + 2$ robust.
+- **G-estimation**: one SNMM equation per time;
+  find $\psi^\dagger$ making $H_k(\psi^\dagger)$ independent of $A_k$ given the past.
+- **Censoring** is handled like treatment: the joint strategy $(\bar{a}, \bar{c} = \bar{0})$ and weights $W^{\bar{C}}$ or $SW^{\bar{C}}$.
+- The **big g-formula** uses all variables, measured and unmeasured;
+  other identifying formulas, such as the front door formula, are reductions of it to observed data.
+
+## References
+
+---
+
+::: {#refs}
+:::
