@@ -22,7 +22,7 @@ pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
 # nodes zigzag, so that no straight arrow passes through a node it skips.
 pos_19 <- paste(
   'L0 [pos="0,1"]; A0 [pos="1,2"]; L1 [pos="2,0.75"]',
-  'A1 [pos="3,2"]; Y [pos="4,1.5"]',
+  'A1 [pos="3,2.15"]; Y [pos="4,1.5"]',
   'U0 [pos="0,-0.75"]; U1 [pos="2,-0.25"]',
   sep = "; "
 )
@@ -625,11 +625,15 @@ $U_1$ is the true (unknown) CD4 count, which $L_1$ measures with error.
 
 ```{r}
 #| label: fig-dag-19-4
-#| fig-cap: "Book Figure 19.4: as in Book Figure 19.2, plus an unmeasured W0 that causes both A0 and L1."
-#| fig-alt: "The diagram of Book Figure 19.2 with a node W0 below A0 that has arrows into A0 and into L1. W0, U0 and U1 are gray because they are unmeasured."
+#| fig-cap: "Book Figure 19.4: Book Figure 19.2 without the arrow from $L_1$ to $Y$, plus an unmeasured $W_0$ that causes both $A_0$ and $L_1$."
+#| fig-alt: "The diagram of Book Figure 19.2 without the arrow from L1 to Y, and with a node W0 below A0 that has arrows into A0 and into L1. W0, U0 and U1 are gray because they are unmeasured."
 #| fig-height: 3.2
 draw_dag(
-  dag_19(arrows_19_2, 'W0 [pos="0.7,0.4"]; W0 -> A0; W0 -> L1'),
+  dag_19(
+    # Unlike Book Figure 19.2, no arrow from L1 to Y.
+    sub("; L1 -> Y", "", arrows_19_2, fixed = TRUE),
+    'W0 [pos="0.7,0.4"]; W0 -> A0; W0 -> L1'
+  ),
   unmeasured = c("U0", "U1", "W0")
 )
 ```
@@ -715,14 +719,15 @@ Robins (1997a) extended it to dynamic strategies.
 ### Two Simplified Diagrams
 
 ::: {#exm-figures-19-5-19-6}
-## The diagrams of Figures 19.5 and 19.6
+## The diagrams of Book Figures 19.5 and 19.6
 
 @fig-dag-19-5 and @fig-dag-19-6 simplify @fig-dag-19-2 and @fig-dag-19-4:
-they drop $U_0$, $L_0$, the arrow $A_0 \to U_1$, and the arrow $L_1 \to Y$.
+they drop $U_0$, $L_0$ and the arrow $A_0 \to U_1$,
+and @fig-dag-19-5 also drops the arrow $L_1 \to Y$ of @fig-dag-19-2.
 
 ```{r}
 #| label: fig-dag-19-5
-#| fig-cap: "Book Figure 19.5: a simplified version of Book Figure 19.2, with one baseline treatment A0."
+#| fig-cap: "Book Figure 19.5: Book Figure 19.2 without $U_0$, $L_0$, the arrow from $A_0$ to $U_1$ or the arrow from $L_1$ to $Y$."
 #| fig-alt: "Causal diagram with nodes A0, L1, A1 and Y along the top and U1 below L1. Arrows: A0 to L1, A1 and Y; L1 to A1; A1 to Y; U1 to L1 and Y. L1 has no arrow into Y. U1 is gray because it is unmeasured."
 #| fig-height: 3.2
 draw_dag(
@@ -733,7 +738,7 @@ draw_dag(
 
 ```{r}
 #| label: fig-dag-19-6
-#| fig-cap: "Book Figure 19.6: Book Figure 19.5 plus an unmeasured W0 that causes both A0 and L1."
+#| fig-cap: "Book Figure 19.6: Book Figure 19.5 plus an unmeasured $W_0$ that causes both $A_0$ and $L_1$."
 #| fig-alt: "The diagram of Book Figure 19.5 with a node W0 below A0 that has arrows into A0 and into L1. W0 and U1 are gray because they are unmeasured."
 #| fig-height: 3.2
 draw_dag(
@@ -964,7 +969,7 @@ So $g_0 = 0$ for everybody, $g_1(L_1^g) = 1$ when $L_1^g = 1$, and $g_1(L_1^g) =
 ### Book Figure 19.9 Versus Book Figure 19.10
 
 ::: {#exm-fig-19-9-vs-19-10}
-## Dynamic strategies under Figures 19.5 and 19.6
+## Dynamic strategies under Book Figures 19.5 and 19.6
 
 - **The book's Figure 19.9** (from @fig-dag-19-5, @exm-figures-19-5-19-6):
   d-separation gives $Y^g \ind A_0$ and $Y^g \ind A_1^g \mid A_0, L_1^g$ for every $g$.
@@ -1037,7 +1042,7 @@ recently called "modified treatment policies" (Diaz et al. 2021).
 
 ```{r}
 #| label: fig-dag-19-11
-#| fig-cap: "Book Figure 19.11: Book Figure 19.6 plus an arrow from L1 to Y."
+#| fig-cap: "Book Figure 19.11: Book Figure 19.6 plus an arrow from $L_1$ to $Y$."
 #| fig-alt: "The diagram of Book Figure 19.6 with one more arrow, from L1 to Y. W0 and U1 are gray because they are unmeasured."
 #| fig-height: 3.2
 draw_dag(
@@ -1062,7 +1067,7 @@ The book states that then **no** strategy's effect is identified
 | @fig-dag-19-11 | not identified | not identified |
 
 Identification of static strategies and of dynamic strategies whose assignment depends on $L_1$,
-under Figures 19.5, 19.6, and 19.11.
+under @fig-dag-19-5, @fig-dag-19-6 and @fig-dag-19-11.
 "Not identified" is the book's conclusion [@hernan2020causal, Section 19.5];
 the exchangeability conditions behind it fail generically, that is, under faithfulness.
 :::
@@ -1087,7 +1092,7 @@ Approximating it requires expert knowledge
 to decide which time-varying variables $\covhist{k}$ to measure
 (in HIV: CD4 count, viral load, symptoms).
 Whether the measured covariates suffice can never be known with certainty,
-but causal diagrams such as Figures 19.1-19.4 organize our beliefs.
+but causal diagrams such as @fig-dag-19-1 to @fig-dag-19-4 organize our beliefs.
 :::
 
 These diagrams were drawn without selection (e.g., censoring) so as to focus on confounding.
