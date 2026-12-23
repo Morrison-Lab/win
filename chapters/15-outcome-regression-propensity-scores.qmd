@@ -277,18 +277,20 @@ From the logistic model for quitting smoking given $L$ [@hernan2020causal, p. 20
 - highest: 0.793 (individual 24949);
 - mean estimated propensity score: 0.312 among quitters ($A = 1$), 0.245 among nonquitters ($A = 0$).
 
+::: {.notes}
 The book's Figure 15.1 shows the two distributions as histograms.
 @fig-nhefs-propensity shows the same comparison as cumulative distributions,
 which need no choice of bin width.
-The two arms' scores cover nearly the same range,
-so the distributions overlap over most of it,
-and the quitters' curve sits to the right because quitters tend to have higher scores.
+The two distributions overlap over most of the range [@hernan2020causal, p. 204],
+and the quitters' curve sits to the right,
+because quitters tend to have higher scores.
+:::
 
 ```{r}
 #| label: fig-nhefs-propensity
 #| fig-cap: "Counterpart of Book Figure 15.1: cumulative distribution of the estimated propensity score among quitters and nonquitters in NHEFS (all 1,629 participants)."
 #| fig-alt: "Two step curves of the cumulative distribution of the estimated propensity score, one for quitters and one for nonquitters, both running from about 0.05 to about 0.8 on the horizontal axis. The quitters' curve lies to the right of the nonquitters' curve over most of the range."
-#| fig-height: 3.5
+#| fig-height: 2.6
 # The page-201 values reproduce only when the model is fit to all 1,629
 # participants, including the 63 whose 1982 weight is missing.
 nhefs_ps <- nhefs_data(uncensored = FALSE)
@@ -405,8 +407,9 @@ Rosenbaum and Rubin proved that exchangeability and positivity given $L$ imply e
 So if adjusting for $L$ suffices, adjusting for $b(L)$, and in particular for $\pi(L)$, suffices too.
 
 In a causal diagram, $\pi(L)$ is a node on the way from $L$ to $A$ (@fig-dag-15-2),
-and the arrow $L \to \pi(L)$ is deterministic because $\pi(L)$ is a function of $L$;
-conditioning on $\pi(L)$ blocks the backdoor paths from $A$ to $Y$ through $L$ ($A \leftarrow \pi(L) \leftarrow L \to Y$), so adjusting for it suffices.
+and the arrow $L \to \pi(L)$ is deterministic because $\pi(L)$ is a function of $L$.
+Conditioning on $\pi(L)$ blocks the backdoor paths from $A$ to $Y$ through $L$ ($A \leftarrow \pi(L) \leftarrow L \to Y$),
+so adjusting for it suffices.
 
 A **prognostic score** $s(L)$ is the outcome-side counterpart:
 given $s(L)$, $L$ carries no further information about $Y^{a=0}$,
@@ -416,6 +419,8 @@ but those based on prognostic scores need stronger assumptions and do not extend
 see Hansen (2008) and Abadie et al. (2013), as cited in @hernan2020causal [p. 202].
 :::
 
+---
+
 ```{r}
 #| label: fig-dag-15-2
 #| fig-cap: "Book Figure 15.2: the propensity score $\\pi(L)$ lies on the path from $L$ to $A$, and $L$ also affects $Y$ directly."
@@ -423,18 +428,16 @@ see Hansen (2008) and Abadie et al. (2013), as cited in @hernan2020causal [p. 20
 #| fig-height: 2.4
 # pi(L) sits below the line from L to Y so that the arrow L -> Y
 # does not pass through it.
-draw_dag(
-  dagitty::dagitty('dag {
-    L [pos="0,1"]
-    "pi(L)" [pos="1,0.4"]
-    A [pos="2,0.4"]
-    Y [pos="3,1"]
-    L -> "pi(L)"
-    "pi(L)" -> A
-    A -> Y
-    L -> Y
-  }')
-)
+draw_dag('dag {
+  L [pos="0,1"]
+  "pi(L)" [pos="1,0.4"]
+  A [pos="2,0.4"]
+  Y [pos="3,1"]
+  L -> "pi(L)"
+  "pi(L)" -> A
+  A -> Y
+  L -> Y
+}')
 ```
 
 ---
