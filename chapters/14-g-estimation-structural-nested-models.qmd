@@ -24,8 +24,8 @@ This chapter is based on @hernan2020causal [Chapter 14, pp. 187-198].
 **Why g-methods?**
 The "g" in g-methods stands for "generalized":
 IP weighting, standardization, and g-estimation can all handle contrasts of treatments that change over time.
-For time-fixed treatments they may be overkill,
-but the simple setting lets us focus on their main features before Part III.
+Simpler methods would do for a treatment given once;
+we use g-methods here to learn them before the harder problems of Part III.
 
 **Why only now?**
 IP weighting and standardization appeared already in Part I (Chapter 2).
@@ -59,7 +59,9 @@ the mean weight difference had everybody been treated and uncensored vs. untreat
 :::
 
 ::: {.notes}
-As in Chapters 12-13, the analysis keeps only individuals with complete data on the main baseline (1971-75) and follow-up (1982) variables
+As in Chapters 12-13, the analysis keeps only individuals who
+answered the medical history questionnaire at baseline (1971-75)
+and whose weight, height, smoking intensity, alcohol use, age, sex, race, and education are known at baseline and follow-up (1982)
 [@hernan2020causal, p. 187].
 :::
 
@@ -240,12 +242,14 @@ They are "nested" when treatment is time-varying
 Let $a$ be a treatment level,
 and suppose that $\E{\abs{Y^a}}$ and $\E{\abs{Y^{a=0}}}$ are finite,
 that $Y^{a} \ind A \given L$ and $Y^{a=0} \ind A \given L$,
-and that [positivity](02-randomized-experiments.qmd#def-positivity-ch2) holds.
+and that [positivity](02-randomized-experiments.qmd#def-positivity-ch2) holds at $a$:
+$\Pr[A = a \given L] > 0$ with probability 1.
 Then
 
 $$\condE{Y^a - Y^{a=0}}{A = a, L} = \condE{Y^a - Y^{a=0}}{L}.$$
 
-So, under these conditions, a structural nested mean model (@def-snmm) is also a model for the average causal effect
+So, if these conditions hold at every treatment level $a$,
+a structural nested mean model (@def-snmm) is also a model for the average causal effect
 among **all** individuals with the same $L$.
 :::
 
@@ -309,6 +313,14 @@ $$\condE{Y^a - Y^{a=0}}{V} = \beta_1 a + a \tp{\beta_2} V,$$
 and leaves $\condE{Y^{a=0}}{V}$ unspecified [@hernan2020causal, p. 190].
 :::
 
+::: {#exm-semiparametric-msm-age}
+## Effect Modification by Age
+
+With $V$ = age, the model $\condE{Y^a - Y^{a=0}}{V} = \beta_1 a + \beta_2 a V$ says that
+the average effect of quitting changes by $\beta_2$ kg per year of age.
+It says nothing about how weight gain without quitting depends on age.
+:::
+
 ::: {.callout-note title="Fine Point 14.1: Marginal vs. Structural Nested Models"}
 Let $V$ be one continuous component of $L$,
 and consider the [marginal structural model with an effect modifier](12-ip-weighting-marginal-structural-models.qmd#def-msm-effect-modification)
@@ -331,7 +343,7 @@ even when $\beta_1 a + \beta_2 a V$ is correct.
 - Conditional on all of $L$ (so $SW^A(L) = 1$), the "faux semiparametric" model
   $\condE{Y^a - Y^{a=0}}{L} = \beta_1 a + a \tp{\beta_2} L$
   is, under conditional exchangeability, the structural nested mean model of this chapter
-  (@prp-snmm-conditioning-on-treatment).
+  (@prp-snmm-conditioning-on-treatment) [@hernan2020causal, p. 190].
 :::
 
 ---
@@ -343,7 +355,7 @@ which requires adjusting for both confounding and selection bias.
 
 ::: {.callout-warning title="G-Estimation Adjusts for Confounding Only"}
 G-estimation does not adjust for selection bias due to censoring.
-IP weighting for censoring has to do that part first.
+IP weighting for censoring has to do that part first [@hernan2020causal, p. 190].
 :::
 
 ::: {#rem-snmm-censoring}
@@ -372,6 +384,9 @@ when treatment is time-fixed and affects no variable in $L$,
 and the outcome is measured only once:
 if $Y^{a,c=0} \ind (A, C) \given L$, g-estimation can be applied to the uncensored individuals without weights
 [@hernan2020causal, p. 190].
+The treatment model must then be correct **among the uncensored**,
+that is, for $\Pr[A = 1 \given L, C = 0]$,
+which differs from $\Pr[A = 1 \given L]$ in general when treatment affects censoring.
 :::
 
 ::: {#exm-snmm-continuous-treatment}
@@ -399,14 +414,21 @@ $$\log\paren{\frac{\condE{Y^a}{A = a, L}}{\condE{Y^{a=0}}{A = a, L}}} = \beta_1 
 [@hernan2020causal, p. 191].
 :::
 
+::: {#exm-multiplicative-snmm}
+## A Constant Ratio
+
+If $\beta_2 = 0$ and $\exp{\beta_1} = 1.2$,
+then treatment raises the mean outcome of the treated by 20% in every stratum of $L$.
+:::
+
 ::: {.callout-note title="Technical Point 14.1: Multiplicative Structural Nested Mean Models"}
 When $Y$ can take only positive values, the model of @def-multiplicative-snmm is often preferred to the additive one.
 It can be g-estimated as in Section 14.5,
-with $H(\psi^\dagger) = Y \exp{-\psi_1^\dagger A - A \tp{\psi_2^\dagger} L}$ as the candidate counterfactual.
+with $H(\psi^\dagger) = Y \exp{-\psi_1^\dagger A - A \tp{\psi_2^\dagger} L}$ as the candidate counterfactual (defined for the additive model in @def-candidate-counterfactual).
 
 - For binary outcomes, this model was originally usable only for rare outcomes (to avoid predicted probabilities above 1).
   Richardson, Robins, and Wang (2017) removed that restriction,
-  and the approach was extended to time-varying treatments with doubly robust g-estimation (Wang et al. 2022).
+  and the approach was extended to time-varying treatments with [doubly robust](13-standardization-parametric-g-formula.qmd#def-doubly-robust) g-estimation (Wang et al. 2022).
 - The older alternative is a structural nested **logistic** model,
   which specifies $\logit \Pr[Y^a = 1 \given A = a, L] - \logit \Pr[Y^{a=0} = 1 \given A = a, L]$.
   Its effect measure, the odds ratio, is not [collapsible](04-effect-modification.qmd#def-collapsible-effect-measure) (Fine Point 4.3),
@@ -524,15 +546,15 @@ shifts vary across individuals with the same $L$, and ranks are not preserved
 ### Rank Preservation Is Implausible, and Not Needed
 
 ::: {.callout-warning title="Rank Preservation Is Scientifically Implausible"}
-Individual effects of quitting surely vary even within levels of $L$:
-some people gain a lot of weight, some a little, and some may lose weight.
+Even among people with the same $L$,
+the effect of quitting could range from a large weight gain to a weight loss.
 So methods that rely on rank preservation should generally be avoided [@hernan2020causal, p. 193].
 :::
 
 ::: {.callout-important title="No Method in the Book Requires Rank Preservation"}
 The marginal structural model of Chapter 12 (estimate 3.5 kg, 95% CI 2.5 to 4.5)
 and the structural nested **mean** model of Section 14.3 are models for average effects.
-They are agnostic about whether individual effects preserve ranks.
+They are agnostic about whether individual effects preserve ranks [@hernan2020causal, p. 193].
 :::
 
 The rank-preserving model is used only to **introduce** g-estimation:
@@ -544,7 +566,7 @@ and the procedure does not change when rank preservation fails.
 ::: {#prp-rank-preserving-is-mean-model}
 ## A Rank-Preserving Model Is a Special Mean Model
 
-If the rank-preserving model $Y_i^a - Y_i^{a=0} = \psi_1 a + a \tp{\psi_2} L_i$ holds for all individuals $i$,
+If the rank-preserving model $Y_i^a - Y_i^{a=0} = \psi_1 a + a \tp{\psi_2} L_i$ holds for all individuals $i$ and every treatment level $a$,
 then the structural nested mean model of @def-snmm holds with $\beta_1 = \psi_1$ and $\beta_2 = \psi_2$.
 The converse is false.
 :::
@@ -651,7 +673,8 @@ and that
 
 - the one-parameter structural nested mean model $\condE{Y^a - Y^{a=0}}{A = a, L} = \beta_1 a$ is correctly specified;
 - conditional exchangeability holds for $Y^{a=0}$: $Y^{a=0} \ind A \given L$;
-- [positivity](02-randomized-experiments.qmd#def-positivity-ch2) and [consistency](01-introduction.qmd#def-consistency-ch1) hold.
+- [positivity](02-randomized-experiments.qmd#def-positivity-ch2) holds, $0 < \Pr[A = 1 \given L] < 1$ with probability 1; and
+- [consistency](01-introduction.qmd#def-consistency-ch1) holds, $Y = Y^A$.
 
 Then, for every candidate value $\psi^\dagger$ and every level of $L$,
 
@@ -717,8 +740,8 @@ each weighted by the estimated [IP weight for censoring](12-ip-weighting-margina
 :::
 
 ::: {.notes}
-Rosenbaum (1987) proposed a version of this procedure for non-time-varying treatments.
-A finer grid gets closer to the exact solution but is more computationally demanding.
+For treatments fixed at one time, a form of this search goes back to Rosenbaum (1987) [@hernan2020causal, p. 194].
+A finer grid gets closer to the exact solution but takes more computing.
 :::
 
 ---
@@ -759,11 +782,11 @@ So the 95% CI around the g-estimate of 3.4 kg is 2.5 to 4.5 kg [@hernan2020causa
 ::: {.notes}
 
 - Any valid test can be used;
-  a score test avoids fitting multiple models and is essentially equivalent to the Wald test in large samples.
+  a score test needs only one model fit and agrees closely with the Wald test in large samples.
 - Because the test used a robust variance estimator (due to the IP weights),
-  the 95% CI is [conservative](10-random-variability.qmd#def-valid-ci) in large samples:
-  its coverage is 95% or more.
-  Bootstrapping the whole g-estimation procedure gives a non-conservative, possibly narrower, interval.
+  the 95% CI is [valid but possibly conservative](10-random-variability.qmd#def-valid-ci) in large samples:
+  its coverage is at least 95%.
+  An interval from bootstrapping all the g-estimation steps is calibrated in large samples, so it may be narrower.
 :::
 
 ---
@@ -773,13 +796,15 @@ So the 95% CI around the g-estimate of 3.4 kg is 2.5 to 4.5 kg [@hernan2020causa
 ::: {#prp-g-estimation-without-rank-preservation}
 ## G-Estimation Targets $\beta_1$ With or Without Rank Preservation
 
+Fix a candidate value $\psi^\dagger$.
 Suppose the conditions of @prp-candidate-mean-difference hold,
 that $\logit \Pr[A = 1 \given L] = \alpha_0^* + \tp{\alpha_2^*} L$ is correctly specified,
 that $Y$ and $L$ have finite means,
 and that no nonzero linear combination of $1$, $H(\psi^\dagger)$, and the components of $L$ is 0 with probability 1.
 Let $\alpha_1(\psi^\dagger)$ be the coefficient of $H(\psi^\dagger)$
 in the population logistic regression of $A$ on $H(\psi^\dagger)$ and $L$
-(the coefficients that maximize the expected log-likelihood, when a maximizer exists).
+(the coefficients that maximize the expected log-likelihood).
+It is undefined, and so not 0, when no maximizer exists.
 Then
 
 $$\alpha_1(\psi^\dagger) = 0 \quad \text{if and only if} \quad \psi^\dagger = \beta_1.$$
@@ -817,16 +842,20 @@ so the product is 0 if and only if $\psi^\dagger = \beta_1$.
 
 ---
 
-So the algorithm written for $\psi_1$ gives a **consistent estimate of $\beta_1$** in the mean model
+So the procedure written for $\psi_1$ gives a **consistent estimate of $\beta_1$** in the mean model
 whenever the mean model and the treatment model are correctly specified and the identifiability conditions hold,
 **regardless of whether rank preservation holds** [@hernan2020causal, pp. 195-196].
+"The estimate" here is the exact solution of $\hat\alpha_1 = 0$,
+which the grid search approaches as the grid gets finer.
 
 - It does not need $H(\beta_1) = Y^{a=0}$ for every individual.
 - It only needs $H(\beta_1)$ and $Y^{a=0}$ to have the same conditional mean given $L$.
 
 ::: {.notes}
-The book states this conclusion without proof;
-the arguments in @prp-candidate-mean-difference and @prp-g-estimation-without-rank-preservation are ours.
+The book states this conclusion without proof.
+@prp-g-estimation-without-rank-preservation shows that $\beta_1$ is the only value that solves the population version of $\hat\alpha_1 = 0$;
+going from there to consistency of the estimate also takes standard regularity conditions for logistic regression.
+The arguments in @prp-candidate-mean-difference and @prp-g-estimation-without-rank-preservation are ours.
 :::
 
 ---
@@ -843,7 +872,7 @@ G-estimation uses the fact that $\alpha_1 = 0$ under conditional exchangeability
 - Repeating the analysis over a range of $\alpha_1$ values and plotting the estimates
   shows how sensitive the effect estimate is to unmeasured confounding.
 - A practical difficulty: how much confounding is $\alpha_1 = 0.1$?
-  See Robins, Rotnitzky, and Scharfstein (1999) for technical details.
+  See Robins, Rotnitzky, and Scharfstein (1999) for technical details [@hernan2020causal, p. 195].
 :::
 
 ## 14.6 Structural Nested Models with Two or More Parameters (pp. 196-197)
@@ -890,13 +919,22 @@ At $\beta_1 = 0$ and $\beta_2 = 0$, the right-hand side of the model is $0 \cdot
 which equals the left-hand side.
 :::
 
-The null hypothesis here is about effects within levels of $L$.
-If effects in different strata cancel out, so that only the population effect is 0,
-a structural nested mean model without product terms is still misspecified.
+::: {#exm-null-within-strata}
+## A Population Null Is Not Enough
 
-Marginal structural models (Chapter 12) preserve the null too.
-The parametric g-formula preserves the null for time-fixed treatments,
-but not in the time-varying setting (Part III).
+Suppose treatment adds 2 kg on average when $L = 1$ and removes 2 kg on average when $L = 0$,
+and each level of $L$ holds half of the population.
+The population effect is 0,
+but the model $\condE{Y^a - Y^{a=0}}{A = a, L} = \beta_1 a$ is misspecified:
+no single $\beta_1$ equals both 2 and $-2$.
+The null hypothesis in @prp-snmm-null-preservation is about effects within levels of $L$, which are not 0 here.
+:::
+
+Marginal structural models for $\E{Y^a}$ with an intercept (Chapter 12) preserve the null too.
+A marginal structural model conditional on $V$ also needs its $\beta_0 + \beta_3 V$ part to be correct;
+the semiparametric version (@def-semiparametric-msm) does not.
+The parametric g-formula has the property only when treatment is fixed in time;
+Part III shows how it can fail otherwise [@hernan2020causal, p. 196].
 :::
 
 ---
@@ -910,7 +948,7 @@ $$\condE{Y^a - Y^{a=0}}{A = a, L} = \beta_1 a + \beta_2 a V$$
 ::: {#alg-g-estimation-two-parameters}
 ## G-Estimation of Two Parameters
 
-Under the conditions of @alg-g-estimation-grid-search, with the two-parameter model in place of the one-parameter model:
+Under the conditions of Algorithm [-@alg-g-estimation-grid-search], with the two-parameter model in place of the one-parameter model:
 
 1. For each candidate $\beta^\dagger = (\beta_1^\dagger, \beta_2^\dagger)$, compute $H(\beta^\dagger) = Y - \beta_1^\dagger A - \beta_2^\dagger A V$.
 2. Fit the logistic model (IP weighted if there is censoring)
@@ -949,18 +987,20 @@ Confidence intervals are most easily obtained by bootstrapping.
 
 ### Effect Modification by All of $L$
 
-For dichotomous $A$, the linear model with product terms for every component of $L$,
-
-$$\condE{Y^a - Y^{a=0}}{A = a, L} = \beta_1 a + a \sum_{j=1}^{p} \beta_{2j} L_j,$$
-
-is generally unsaturated and has $p + 1$ parameters.
+For dichotomous $A$, a linear model with product terms for every component of $L$
+has $p + 1$ parameters and is generally unsaturated.
 
 ::: {#prp-snmm-population-effect}
 ## From Stratum Effects to the Population Effect
 
-Suppose this model is correctly specified at $a = 1$,
+Let $A$ be dichotomous.
+Suppose that the structural nested mean model
+
+$$\condE{Y^a - Y^{a=0}}{A = a, L} = \beta_1 a + a \sum_{j=1}^{p} \beta_{2j} L_j$$
+
+is correctly specified,
 that $Y^{a=1} \ind A \given L$ and $Y^{a=0} \ind A \given L$,
-that positivity holds,
+that [positivity](02-randomized-experiments.qmd#def-positivity-ch2) holds, $0 < \Pr[A = 1 \given L] < 1$ with probability 1,
 and that $\E{\abs{Y^{a=1}}}$, $\E{\abs{Y^{a=0}}}$, and $\E{\abs{L_j}}$ are finite.
 Then the average causal effect in the population is
 
@@ -1017,6 +1057,15 @@ and $W_i^C$ and $\condE{A}{L_i} = \Pr[A = 1 \given L_i]$ are replaced by estimat
 [@hernan2020causal, p. 198].
 :::
 
+::: {#exm-g-estimating-equation-smoking}
+## The Equation for the Two-Parameter Model
+
+For effect modification by smoking intensity $V$, $\gamma(L; \beta^\dagger) = \beta_1^\dagger + \beta_2^\dagger V$.
+Choosing $q(L) = \tp{(1, V)}$ gives two equations in two unknowns:
+the one with $1$ corresponds to $\hat\alpha_1 = 0$ in Algorithm [-@alg-g-estimation-two-parameters],
+and the one with $V$ corresponds to $\hat\alpha_2 = 0$.
+:::
+
 ::: {.callout-note title="Technical Point 14.2: G-Estimation of Structural Nested Mean Models"}
 G-estimation chooses the $\beta^\dagger$ that minimizes the association between $H(\beta^\dagger)$ and $A$ given $L$.
 Basing this choice on a score test means solving the equation of @def-g-estimating-equation.
@@ -1027,7 +1076,13 @@ The estimator is consistent only if the models for $\condE{A}{L}$ and $\Pr[C = 1
 A modified equation, with $H(\beta^\dagger) - \condE{H(\beta^\dagger)}{L}$ in place of $H(\beta^\dagger)$,
 gives a **doubly robust** estimator (@prp-g-estimation-doubly-robust),
 in the sense of the [Chapter 13 definition](13-standardization-parametric-g-formula.qmd#def-doubly-robust), applied to the parameter $\beta$.
-The mean $\condE{H(\beta^\dagger)}{L}$ is estimated by an unweighted linear model among the uncensored.
+The mean $\condE{H(\beta^\dagger)}{L}$ is estimated by an unweighted linear model among the uncensored,
+and the book's Technical Point 21.6 gives the estimator in closed form for time-varying treatments.
+
+The treatment model for $\condE{A}{L}$ can be fit in two ways:
+among the uncensored, weighted by $W^C$,
+or among everyone without weights, because $A$ and $L$ are observed for all individuals
+[@hernan2020causal, p. 198].
 :::
 
 ---
@@ -1087,9 +1142,18 @@ how each quantile of $Y^a$ corresponds to a quantile of $Y^{a=0}$
 [@hernan2020causal, p. 198].
 :::
 
+::: {#exm-structural-nested-distribution-shift}
+## A Shift of the Whole Distribution
+
+A model saying that, among the treated with a given $L$,
+every quantile of $Y^{a=1}$ is $\beta_1$ kg above the same quantile of $Y^{a=0}$
+is a structural nested distribution model.
+It implies the mean model $\condE{Y^a - Y^{a=0}}{A = a, L} = \beta_1 a$, but not the reverse.
+:::
+
 These models impose distributional independence, $H(\beta) \ind A \given L$,
 so nonlinear functions of $H(\beta^\dagger)$ can be used to estimate them.
-The book does not cover them further.
+The book does not describe them in this chapter.
 :::
 
 ---
@@ -1100,12 +1164,18 @@ The book does not cover them further.
 ## A Doubly Robust G-Estimating Equation
 
 Let $A$ be dichotomous,
-and suppose the [identifiability conditions for the joint treatment](12-ip-weighting-marginal-structural-models.qmd#def-identifiability-a-c) $(A, C)$ hold
-and the structural nested mean model
-$\condE{Y^{a,c=0} - Y^{a=0,c=0}}{A = a, L} = a \, \gamma(L; \beta)$ is correctly specified.
+and let $H$, $\gamma$, and $q$ be as in @def-g-estimating-equation.
+Suppose that, for $a = 0, 1$,
+
+- $\E{\abs{Y^{a,c=0}}}$ is finite;
+- the [identifiability conditions for the joint treatment](12-ip-weighting-marginal-structural-models.qmd#def-identifiability-a-c) $(A, C)$ hold,
+  with positivity in the form $\Pr[A = a, C = 0 \given L] > 0$ with probability 1; and
+- the structural nested mean model
+  $\condE{Y^{a,c=0} - Y^{a=0,c=0}}{A = a, L} = a \, \gamma(L; \beta)$ is correctly specified.
+
 Let $m^*(L)$, $\pi^*(L)$, and $\kappa^*(L, A) > 0$ be working models for
 $\condE{Y^{a=0,c=0}}{L}$, $\Pr[A = 1 \given L]$, and $\Pr[C = 0 \given L, A]$.
-Then, provided the expectation exists,
+Then, provided the expectation is finite,
 
 $$\E{\frac{\indicp{C = 0}}{\kappa^*(L, A)} \paren{H(\beta) - m^*(L)} \paren{A - \pi^*(L)} q(L)} = 0$$
 
@@ -1162,7 +1232,8 @@ outcome regression and propensity scores.
 1. **Structural nested mean models** (@def-snmm) model the effect of treatment within levels of $L$
    and leave $\condE{Y^{a=0}}{L}$ unspecified (semiparametric).
 2. **Exchangeability** can be written as:
-   $Y^{a=0}$ does not predict $A$ given $L$ ($\alpha_1 = 0$; @prp-alpha1-zero).
+   $Y^{a=0}$ does not predict $A$ given $L$ (@prp-exchangeability-treatment-probability),
+   so $\alpha_1 = 0$ in a correct logistic model (@prp-alpha1-zero).
 3. **G-estimation** (Algorithm [-@alg-g-estimation-grid-search]) finds the parameter value
    whose candidate counterfactual $H(\psi^\dagger)$ is unassociated with $A$ given $L$.
    In NHEFS it gives 3.4 kg (95% CI 2.5, 4.5).
