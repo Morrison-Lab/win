@@ -444,11 +444,25 @@
 
 </section><section id="an-idealized-setting" class="slide level2"><h2>An Idealized Setting</h2>
 <p>Imagine unlimited computing power and a quasi-infinite number of individuals, with <span class="math inline">\(A\)</span>, <span class="math inline">\(Y\)</span>, and a few discrete covariates <span class="math inline">\(X\)</span> that may include <a href="../chapters/07-confounding.html#def-confounder-ch7">confounders</a>. No statistical or computational limit then stops us from adjusting for all of <span class="math inline">\(X\)</span>.</p>
-<div id="prp-best-predictor" class="theorem proposition">
-<p><span class="theorem-title"><strong>Proposition 1 (The Conditional Mean Is the Best Predictor Under Squared-Error Loss <!-- check-exercise-before-result: allow (exercises are added in win#157) -->)</strong></span> Let the <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> <span class="math inline">\(Y\)</span> have a finite second moment. Among all functions <span class="math inline">\(g\)</span> of <span class="math inline">\((A, X)\)</span> for which <span class="math inline">\(g(A, X)\)</span> has a finite second moment, the conditional mean of <span class="math inline">\(Y\)</span> given <span class="math inline">\((A, X)\)</span> has the smallest mean squared error:</p>
+<div id="exr-mean-or-median-predictor" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 1 (Predicting with the Mean or the Median)</strong></span> In one group of people with the same treatment and covariate values, the <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> takes the values 2, 4, and 9, each in one third of the group. The group’s mean outcome is 5, and its median is 4.</p>
+<p>Which prediction, 4 or 5, has the smaller mean squared error in this group?</p>
+</div>
+</section><section class="slide level2"><div id="sol-mean-or-median-predictor" class="proof solution">
+<p><span class="proof-title"><em>Solution 1</em>. </span>In <a href="#/exr-mean-or-median-predictor" class="quarto-xref">Exercise&nbsp;1</a>, average the squared errors over the three equally likely values:</p>
+<p><span id="eq-mean-or-median-predictor"><span class="math display">\[
+\begin{aligned}
+\text{predict 5:} \quad &amp; (9 + 1 + 16) / 3 = 26 / 3 \approx 8.7 \\
+\text{predict 4:} \quad &amp; (4 + 0 + 25) / 3 = 29 / 3 \approx 9.7
+\end{aligned}
+\tag{1}\]</span></span></p>
+<p>The mean, 5, has the smaller mean squared error, even though the median is closer to two of the three values. <a href="#/prp-best-predictor" class="quarto-xref">Proposition&nbsp;1</a> states that no other prediction does better than the conditional mean.</p>
+</div>
+</section><section class="slide level2"><div id="prp-best-predictor" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 1 (The Conditional Mean Is the Best Predictor Under Squared-Error Loss)</strong></span> Let the <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> <span class="math inline">\(Y\)</span> have a finite second moment. Among all functions <span class="math inline">\(g\)</span> of <span class="math inline">\((A, X)\)</span> for which <span class="math inline">\(g(A, X)\)</span> has a finite second moment, the conditional mean of <span class="math inline">\(Y\)</span> given <span class="math inline">\((A, X)\)</span> has the smallest mean squared error:</p>
 <p><span id="eq-best-predictor"><span class="math display">\[
 {\mathbb{E}\mathopen{}\left[(Y - {{\mathbb{E}\mathopen{}\left[Y \mid A, X\right]\mathclose{}}})^2\right]\mathclose{}} \le {\mathbb{E}\mathopen{}\left[(Y - g(A, X))^2\right]\mathclose{}} \quad \text{for every such } g.
-\tag{1}\]</span></span></p>
+\tag{2}\]</span></span></p>
 </div>
 <div class="proof">
 <p><span class="proof-title"><em>Proof</em>. </span>Let <span class="math inline">\(m(A, X)\)</span> denote <span class="math inline">\({{\mathbb{E}\mathopen{}\left[Y \mid A, X\right]\mathclose{}}}\)</span>, and let <span class="math inline">\(h(A, X)\)</span> denote <span class="math inline">\(m(A, X) - g(A, X)\)</span>. Then</p>
@@ -459,7 +473,7 @@
 &amp;= {\mathbb{E}\mathopen{}\left[(Y - m)^2\right]\mathclose{}} + 2\, {\mathbb{E}\mathopen{}\left[h\, {{\mathbb{E}\mathopen{}\left[Y - m \mid A, X\right]\mathclose{}}}\right]\mathclose{}} + {\mathbb{E}\mathopen{}\left[h^2\right]\mathclose{}} &amp;&amp; \text{(iterated expectations)} \\
 &amp;= {\mathbb{E}\mathopen{}\left[(Y - m)^2\right]\mathclose{}} + {\mathbb{E}\mathopen{}\left[h^2\right]\mathclose{}}, &amp;&amp; ({{\mathbb{E}\mathopen{}\left[Y - m \mid A, X\right]\mathclose{}}} = 0)
 \end{aligned}
-\tag{2}\]</span></span></p>
+\tag{3}\]</span></span></p>
 <p>which is smallest when <span class="math inline">\(h = 0\)</span>.</p>
 </div>
 <p>So for <em>prediction</em>, using all of <span class="math inline">\(X\)</span> is optimal in this setting. For the <strong><a href="../chapters/01-introduction.html#def-average-causal-effect">average causal effect</a></strong> <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^{a=1}\right]\mathclose{}} - {\mathbb{E}\mathopen{}\left[Y^{a=0}\right]\mathclose{}}\)</span> it need not be: adjusting for some variables induces bias <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 242–43</a>)</span>.</p>
@@ -479,29 +493,76 @@
 <p><span class="theorem-title"><strong>Definition 11 (Adjusted Contrast)</strong></span> For dichotomous <span class="math inline">\(A\)</span> and a discrete variable <span class="math inline">\(L\)</span>, the <strong><span class="math inline">\(L\)</span>-adjusted contrast</strong> is the difference that the <a href="../chapters/13-standardization-parametric-g-formula.html#def-parametric-g-formula">g-formula</a> gives when we adjust for <span class="math inline">\(L\)</span>:</p>
 <p><span id="eq-adjusted-contrast"><span class="math display">\[
 {\mathbb{E}\mathopen{}\left[{{\mathbb{E}\mathopen{}\left[Y \mid A = 1, L\right]\mathclose{}}}\right]\mathclose{}} - {\mathbb{E}\mathopen{}\left[{{\mathbb{E}\mathopen{}\left[Y \mid A = 0, L\right]\mathclose{}}}\right]\mathclose{}}.
-\tag{3}\]</span></span></p>
+\tag{4}\]</span></span></p>
 <p>The outer means average over the distribution of <span class="math inline">\(L\)</span> in the whole population.</p>
 </div>
 <div id="exm-adjusted-contrast" class="theorem example">
 <p><span class="theorem-title"><strong>Example 9 (A Weighted Average of Two Differences)</strong></span> Suppose <span class="math inline">\(L\)</span> is 1 in 40% of the population, and the treated and the untreated differ in mean <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> by 2 when <span class="math inline">\(L = 0\)</span> and by 5 when <span class="math inline">\(L = 1\)</span>. The <a href="#/def-adjusted-contrast"><span class="math inline">\(L\)</span>-adjusted contrast</a> is <span class="math inline">\(2 \times 0.6 + 5 \times 0.4 = 3.2\)</span>.</p>
 </div>
 <p>The examples in which treatment affects <span class="math inline">\(L\)</span> (book Figures 18.1-18.4) have <a href="../chapters/07-confounding.html#def-confounding">no confounding</a>, so the <em>unadjusted</em> contrast <span class="math inline">\({{\mathbb{E}\mathopen{}\left[Y \mid A = 1\right]\mathclose{}}} - {{\mathbb{E}\mathopen{}\left[Y \mid A = 0\right]\mathclose{}}}\)</span> equals the <a href="../chapters/01-introduction.html#def-average-causal-effect">average causal effect</a>, and any difference between it and the <a href="#/def-adjusted-contrast">adjusted contrast</a> is bias.</p>
-<div id="prp-adjusted-contrast-difference" class="theorem proposition">
-<p><span class="theorem-title"><strong>Proposition 2 (Adjusting for a Variable Unrelated to Treatment, or to the Outcome Given Treatment, Has No Effect on the Contrast <!-- check-exercise-before-result: allow (exercises are added in win#157) -->)</strong></span> Let the <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> <span class="math inline">\(Y\)</span> have a finite mean, and let <span class="math inline">\(L\)</span> be discrete. Suppose <a href="../chapters/02-randomized-experiments.html#def-positivity-ch2">positivity</a> holds: <span class="math inline">\(\Pr[A = 1 \mid L = l] \in (0, 1)\)</span> for every value <span class="math inline">\(l\)</span> that occurs in the population. Suppose that <span class="math inline">\(L\)</span> is <a href="../chapters/01-introduction.html#def-independence">independent</a> of <span class="math inline">\(A\)</span>, or that the mean of <span class="math inline">\(Y\)</span> given <span class="math inline">\(A\)</span> and <span class="math inline">\(L\)</span> does not depend on <span class="math inline">\(L\)</span>. Then the <a href="#/def-adjusted-contrast"><span class="math inline">\(L\)</span>-adjusted contrast</a> equals the unadjusted contrast:</p>
+</section><section class="slide level2"><div id="exr-adjusted-contrast-unrelated-to-treatment" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 2 (A Covariate Unrelated to Treatment)</strong></span> In a population, <span class="math inline">\(L\)</span> is 1 in 30% of the treated and in 30% of the untreated. The mean <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> is as follows (made up for this exercise).</p>
+<div id="tbl-adjusted-contrast-unrelated-to-treatment" class="quarto-float quarto-figure quarto-figure-center">
+<figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-adjusted-contrast-unrelated-to-treatment-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: Made-up mean outcomes by treatment and covariate
+</figcaption><div aria-describedby="tbl-adjusted-contrast-unrelated-to-treatment-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top">
+<thead><tr class="header">
+<th></th>
+<th><span class="math inline">\(L = 0\)</span></th>
+<th><span class="math inline">\(L = 1\)</span></th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Treated</td>
+<td>10</td>
+<td>16</td>
+</tr>
+<tr class="even">
+<td>Untreated</td>
+<td>7</td>
+<td>9</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>Do the <a href="#/def-adjusted-contrast"><span class="math inline">\(L\)</span>-adjusted contrast</a> and the unadjusted contrast differ?</p>
+</div>
+</section><section class="slide level2"><div id="sol-adjusted-contrast-unrelated-to-treatment" class="proof solution">
+<p><span class="proof-title"><em>Solution 2</em>. </span>In <a href="#/exr-adjusted-contrast-unrelated-to-treatment" class="quarto-xref">Exercise&nbsp;2</a>, <span class="math inline">\(L\)</span> is 1 in 30% of the whole population too, so the <a href="#/def-adjusted-contrast">adjusted contrast</a> weights the two differences by 0.7 and 0.3. The unadjusted means weight each row by the same shares:</p>
+<p><span id="eq-adjusted-contrast-unrelated-to-treatment"><span class="math display">\[
+\begin{aligned}
+\text{adjusted:} \quad &amp; 3 \times 0.7 + 7 \times 0.3 = 4.2 \\
+\text{unadjusted:} \quad &amp; (10 \times 0.7 + 16 \times 0.3) - (7 \times 0.7 + 9 \times 0.3) = 11.8 - 7.6 = 4.2
+\end{aligned}
+\tag{5}\]</span></span></p>
+<p>The two contrasts agree, because <span class="math inline">\(L\)</span> has the same distribution among the treated and the untreated.</p>
+</div>
+</section><section class="slide level2"><div id="exr-adjusted-contrast-unrelated-to-outcome" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 3 (A Covariate Unrelated to the Mean Outcome)</strong></span> In another population, <span class="math inline">\(L\)</span> is 1 in 60% of the treated and in 20% of the untreated, and 40% of the whole population. The mean <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> is 12 among the treated and 8 among the untreated, whatever the value of <span class="math inline">\(L\)</span>.</p>
+<p>Do the <a href="#/def-adjusted-contrast"><span class="math inline">\(L\)</span>-adjusted contrast</a> and the unadjusted contrast differ?</p>
+</div>
+</section><section class="slide level2"><div id="sol-adjusted-contrast-unrelated-to-outcome" class="proof solution">
+<p><span class="proof-title"><em>Solution 3</em>. </span>In <a href="#/exr-adjusted-contrast-unrelated-to-outcome" class="quarto-xref">Exercise&nbsp;3</a>, the difference between the treated and the untreated is 4 at each value of <span class="math inline">\(L\)</span>, so the <a href="#/def-adjusted-contrast">adjusted contrast</a> is 4 whatever weights the distribution of <span class="math inline">\(L\)</span> gives. The unadjusted contrast is 12 minus 8, also 4. The two contrasts agree although <span class="math inline">\(L\)</span> is <a href="../chapters/01-introduction.html#def-association">associated</a> with treatment, because the mean <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> does not depend on <span class="math inline">\(L\)</span>. <a href="#/prp-adjusted-contrast-difference" class="quarto-xref">Proposition&nbsp;2</a> states both conditions in general.</p>
+</div>
+</section><section class="slide level2"><div id="prp-adjusted-contrast-difference" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 2 (Adjusting for a Variable Unrelated to Treatment, or to the Outcome Given Treatment, Has No Effect on the Contrast)</strong></span> Let the <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> <span class="math inline">\(Y\)</span> have a finite mean, and let <span class="math inline">\(L\)</span> be discrete. Suppose <a href="../chapters/02-randomized-experiments.html#def-positivity-ch2">positivity</a> holds: <span class="math inline">\(\Pr[A = 1 \mid L = l] \in (0, 1)\)</span> for every value <span class="math inline">\(l\)</span> that occurs in the population. Suppose that <span class="math inline">\(L\)</span> is <a href="../chapters/01-introduction.html#def-independence">independent</a> of <span class="math inline">\(A\)</span>, or that the mean of <span class="math inline">\(Y\)</span> given <span class="math inline">\(A\)</span> and <span class="math inline">\(L\)</span> does not depend on <span class="math inline">\(L\)</span>. Then the <a href="#/def-adjusted-contrast"><span class="math inline">\(L\)</span>-adjusted contrast</a> equals the unadjusted contrast:</p>
 <p><span id="eq-adjusted-contrast-difference"><span class="math display">\[
 {\mathbb{E}\mathopen{}\left[{{\mathbb{E}\mathopen{}\left[Y \mid A = 1, L\right]\mathclose{}}}\right]\mathclose{}} - {\mathbb{E}\mathopen{}\left[{{\mathbb{E}\mathopen{}\left[Y \mid A = 0, L\right]\mathclose{}}}\right]\mathclose{}} = {{\mathbb{E}\mathopen{}\left[Y \mid A = 1\right]\mathclose{}}} - {{\mathbb{E}\mathopen{}\left[Y \mid A = 0\right]\mathclose{}}}.
-\tag{4}\]</span></span></p>
+\tag{6}\]</span></span></p>
 </div>
 <div class="proof">
 <p><span class="proof-title"><em>Proof</em>. </span>By iterated expectations, the unadjusted mean for each <span class="math inline">\(a\)</span> is</p>
 <p><span id="eq-adjusted-contrast-difference-proof"><span class="math display">\[
 {{\mathbb{E}\mathopen{}\left[Y \mid A = a\right]\mathclose{}}} = {{\mathbb{E}\mathopen{}\left[{{\mathbb{E}\mathopen{}\left[Y \mid A = a, L\right]\mathclose{}}} \mid A = a\right]\mathclose{}}}.
-\tag{5}\]</span></span></p>
+\tag{7}\]</span></span></p>
 <p>First suppose <span class="math inline">\(L \perp\!\!\!\perp A\)</span>. Then <span class="math inline">\(L\)</span> has the same distribution given <span class="math inline">\(A = a\)</span> as in the whole population, so the right-hand side equals the adjusted mean <span class="math inline">\({\mathbb{E}\mathopen{}\left[{{\mathbb{E}\mathopen{}\left[Y \mid A = a, L\right]\mathclose{}}}\right]\mathclose{}}\)</span>.</p>
 <p>Now suppose <span class="math inline">\({{\mathbb{E}\mathopen{}\left[Y \mid A, L\right]\mathclose{}}} = {{\mathbb{E}\mathopen{}\left[Y \mid A\right]\mathclose{}}}\)</span>. Then the adjusted mean is</p>
 <p><span id="eq-adjusted-contrast-difference-proof-2"><span class="math display">\[
 {\mathbb{E}\mathopen{}\left[{{\mathbb{E}\mathopen{}\left[Y \mid A = a, L\right]\mathclose{}}}\right]\mathclose{}} = {\mathbb{E}\mathopen{}\left[{{\mathbb{E}\mathopen{}\left[Y \mid A = a\right]\mathclose{}}}\right]\mathclose{}} = {{\mathbb{E}\mathopen{}\left[Y \mid A = a\right]\mathclose{}}}.
-\tag{6}\]</span></span></p>
+\tag{8}\]</span></span></p>
 </div>
 <p>So bias from adjusting requires both that <span class="math inline">\(L\)</span> be <a href="../chapters/01-introduction.html#def-association">associated</a> with <span class="math inline">\(A\)</span> and that <span class="math inline">\(L\)</span> be associated with the mean of <span class="math inline">\(Y\)</span> given <span class="math inline">\(A\)</span>.</p>
 </section><section class="slide level2"><div class="cell">
@@ -535,7 +596,7 @@ Figure&nbsp;2: Book Figure 18.2: <span class="math inline">\(L\)</span> is a des
 <p><span class="theorem-title"><strong>Example 11 (A Collider with Numbers)</strong></span> Let <span class="math inline">\(A\)</span> and <span class="math inline">\(U\)</span> be <a href="../chapters/01-introduction.html#def-independence">independent</a> coin flips. Let the <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> <span class="math inline">\(Y\)</span> equal <span class="math inline">\(U\)</span>, and let <span class="math inline">\(L\)</span> indicate that at least one of <span class="math inline">\(A\)</span> and <span class="math inline">\(U\)</span> is 1. Treatment has no effect on <span class="math inline">\(Y\)</span>, and the unadjusted contrast is correctly 0:</p>
 <p><span id="eq-collider-numbers-unadjusted"><span class="math display">\[
 {{\mathbb{E}\mathopen{}\left[Y \mid A = 1\right]\mathclose{}}} - {{\mathbb{E}\mathopen{}\left[Y \mid A = 0\right]\mathclose{}}} = 0.5 - 0.5 = 0.
-\tag{7}\]</span></span></p>
+\tag{9}\]</span></span></p>
 <p>Among individuals with <span class="math inline">\(L = 1\)</span>:</p>
 <ul>
 <li>if <span class="math inline">\(A = 1\)</span>, <span class="math inline">\(L\)</span> says nothing about <span class="math inline">\(U\)</span>, so <span class="math inline">\({{\mathbb{E}\mathopen{}\left[Y \mid A = 1, L = 1\right]\mathclose{}}} = 0.5\)</span>;</li>
@@ -697,14 +758,35 @@ Figure&nbsp;7: Book Figure 18.7 (same as Book Figure 16.1): <span class="math in
 <div id="exm-z-bias-diagram" class="theorem example">
 <p><span class="theorem-title"><strong>Example 17 (Reason 2: Adjusting for an Instrument)</strong></span> In <a href="#/fig-dag-18-7" class="quarto-xref">Figure&nbsp;7</a>, <span class="math inline">\(Z \rightarrow A \rightarrow Y\)</span>, and an unmeasured <span class="math inline">\(U\)</span> confounds <span class="math inline">\(A\)</span> and <span class="math inline">\(Y\)</span>. <span class="math inline">\(Z\)</span> is on no <a href="../chapters/07-confounding.html#def-backdoor-path-ch7">backdoor path</a>, so adjusting for <span class="math inline">\(Z\)</span> cannot remove the <a href="../chapters/07-confounding.html#def-confounding">confounding</a> by <span class="math inline">\(U\)</span>. But it can push the <span class="math inline">\(A\)</span>-<span class="math inline">\(Y\)</span> <a href="../chapters/01-introduction.html#def-association">association</a> further from the effect <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 246</a>)</span>.</p>
 </div>
+</section><section class="slide level2"><div id="exr-z-bias-without-instrument" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 4 (Bias Without Adjusting for an Instrument)</strong></span> Suppose <span class="math inline">\(Z\)</span>, <span class="math inline">\(U\)</span>, <span class="math inline">\(\varepsilon_A\)</span>, and <span class="math inline">\(\varepsilon_Y\)</span> are mutually <a href="https://morrison-lab.github.io/pds/independence.html#def-indpt">independent</a>. Each has mean 0 and variance 1, and</p>
+<p><span id="eq-z-bias-numbers"><span class="math display">\[
+\begin{aligned}
+A &amp;= Z + U + \varepsilon_A \\
+Y &amp;= \beta A + 2 U + \varepsilon_Y.
+\end{aligned}
+\tag{10}\]</span></span></p>
+<p>Here <span class="math inline">\(Z\)</span> is an <a href="../chapters/16-instrumental-variable-estimation.html#def-instrumental-conditions">instrument</a>: it affects <span class="math inline">\(Y\)</span> only through <span class="math inline">\(A\)</span>.</p>
+<p>By how much does the coefficient of <span class="math inline">\(A\)</span> in the linear regression of <span class="math inline">\(Y\)</span> on <span class="math inline">\(A\)</span> alone differ from <span class="math inline">\(\beta\)</span>?</p>
+</div>
+</section><section class="slide level2"><div id="sol-z-bias-without-instrument" class="proof solution">
+<p><span class="proof-title"><em>Solution 4</em>. </span>In <a href="#/exr-z-bias-without-instrument" class="quarto-xref">Exercise&nbsp;4</a>, the coefficient of <span class="math inline">\(A\)</span> is the covariance of <span class="math inline">\(A\)</span> and <span class="math inline">\(Y\)</span> divided by the variance of <span class="math inline">\(A\)</span>. The <a href="../chapters/07-confounding.html#def-confounder-ch7">confounder</a> <span class="math inline">\(U\)</span> adds <span class="math inline">\(2 {\operatorname{Var}\mathopen{}\left(U\right)\mathclose{}} = 2\)</span> to that covariance, beyond <span class="math inline">\(\beta {\operatorname{Var}\mathopen{}\left(A\right)\mathclose{}}\)</span>. The variance of <span class="math inline">\(A\)</span> is <span class="math inline">\(1 + 1 + 1 = 3\)</span>. So the coefficient differs from <span class="math inline">\(\beta\)</span> by <span class="math inline">\(2/3\)</span>.</p>
+</div>
+</section><section class="slide level2"><div id="exr-z-bias-with-instrument" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 5 (Bias After Adjusting for an Instrument)</strong></span> In the setting of <a href="#/exr-z-bias-without-instrument" class="quarto-xref">Exercise&nbsp;4</a>, fit the linear regression of <span class="math inline">\(Y\)</span> on <span class="math inline">\(A\)</span> and the <a href="../chapters/16-instrumental-variable-estimation.html#def-instrumental-conditions">instrument</a> <span class="math inline">\(Z\)</span>.</p>
+<p>By how much does the coefficient of <span class="math inline">\(A\)</span> differ from <span class="math inline">\(\beta\)</span>?</p>
+</div>
+</section><section class="slide level2"><div id="sol-z-bias-with-instrument" class="proof solution">
+<p><span class="proof-title"><em>Solution 5</em>. </span>In <a href="#/exr-z-bias-with-instrument" class="quarto-xref">Exercise&nbsp;5</a>, the coefficient of <span class="math inline">\(A\)</span> uses only the part of <span class="math inline">\(A\)</span> that <span class="math inline">\(Z\)</span> does not explain, <span class="math inline">\(U + \varepsilon_A\)</span>, which has variance 2. Its covariance with <span class="math inline">\(Y\)</span> is <span class="math inline">\(\beta\)</span> times 2, plus 2 from <span class="math inline">\(U\)</span>. So the coefficient differs from <span class="math inline">\(\beta\)</span> by <span class="math inline">\(2/2 = 1\)</span>. Adjusting for the <a href="../chapters/16-instrumental-variable-estimation.html#def-instrumental-conditions">instrument</a> raises the bias from about 0.67 to 1, as <a href="#/prp-z-bias-linear" class="quarto-xref">Proposition&nbsp;3</a> states.</p>
+</div>
 </section><section class="slide level2"><div id="prp-z-bias-linear" class="theorem proposition">
-<p><span class="theorem-title"><strong>Proposition 3 (Amplification Is Guaranteed in a Linear Model <!-- check-exercise-before-result: allow (exercises are added in win#157) -->)</strong></span> Let <span class="math inline">\(Z\)</span>, <span class="math inline">\(U\)</span>, <span class="math inline">\(\varepsilon_A\)</span>, and <span class="math inline">\(\varepsilon_Y\)</span> be mutually <a href="../chapters/01-introduction.html#def-independence">independent</a>, with mean 0 and finite variances, and let <span class="math inline">\(A\)</span> and <span class="math inline">\(Y\)</span> be generated by the linear structural equations</p>
+<p><span class="theorem-title"><strong>Proposition 3 (Amplification Is Guaranteed in a Linear Model)</strong></span> Let <span class="math inline">\(Z\)</span>, <span class="math inline">\(U\)</span>, <span class="math inline">\(\varepsilon_A\)</span>, and <span class="math inline">\(\varepsilon_Y\)</span> be mutually <a href="../chapters/01-introduction.html#def-independence">independent</a>, with mean 0 and finite variances, and let <span class="math inline">\(A\)</span> and <span class="math inline">\(Y\)</span> be generated by the linear structural equations</p>
 <p><span id="eq-z-bias-linear"><span class="math display">\[
 \begin{aligned}
 A &amp;= \alpha Z + \gamma U + \varepsilon_A \\
 Y &amp;= \beta A + \delta U + \varepsilon_Y
 \end{aligned}
-\tag{8}\]</span></span></p>
+\tag{11}\]</span></span></p>
 <p>so that <span class="math inline">\(\beta\)</span> is the <a href="../chapters/01-introduction.html#def-average-causal-effect">average causal effect</a> on <span class="math inline">\(Y\)</span> of a one-unit increase in <span class="math inline">\(A\)</span>. Suppose that the coefficients <span class="math inline">\(\alpha\)</span>, <span class="math inline">\(\gamma\)</span>, and <span class="math inline">\(\delta\)</span> are nonzero, and that <span class="math inline">\(Z\)</span>, <span class="math inline">\(U\)</span>, and <span class="math inline">\(\varepsilon_A\)</span> have positive variances. Then the coefficient of <span class="math inline">\(A\)</span> differs from the effect <span class="math inline">\(\beta\)</span></p>
 <ul>
 <li><p>in the linear regression of <span class="math inline">\(Y\)</span> on <span class="math inline">\(A\)</span>, by <span class="math inline">\(\dfrac{\gamma \delta {\operatorname{Var}\mathopen{}\left(U\right)\mathclose{}}}{\alpha^2 {\operatorname{Var}\mathopen{}\left(Z\right)\mathclose{}} + \gamma^2 {\operatorname{Var}\mathopen{}\left(U\right)\mathclose{}} + {\operatorname{Var}\mathopen{}\left(\varepsilon_A\right)\mathclose{}}}\)</span>;</p></li>
@@ -719,7 +801,7 @@ Y &amp;= \beta A + \delta U + \varepsilon_Y
 {\operatorname{Cov}\mathopen{}\left(A, Y\right)\mathclose{}} &amp;= \beta {\operatorname{Var}\mathopen{}\left(A\right)\mathclose{}} + \delta\, {\operatorname{Cov}\mathopen{}\left(A, U\right)\mathclose{}} &amp;&amp; \text{(substitute for } Y\text{; } \varepsilon_Y \perp\!\!\!\perp A) \\
 &amp;= \beta {\operatorname{Var}\mathopen{}\left(A\right)\mathclose{}} + \gamma \delta {\operatorname{Var}\mathopen{}\left(U\right)\mathclose{}}. &amp;&amp; \text{(independence of } Z, U, \varepsilon_A)
 \end{aligned}
-\tag{9}\]</span></span></p>
+\tag{12}\]</span></span></p>
 <p>Dividing by <span class="math inline">\({\operatorname{Var}\mathopen{}\left(A\right)\mathclose{}} = \alpha^2 {\operatorname{Var}\mathopen{}\left(Z\right)\mathclose{}} + \gamma^2 {\operatorname{Var}\mathopen{}\left(U\right)\mathclose{}} + {\operatorname{Var}\mathopen{}\left(\varepsilon_A\right)\mathclose{}}\)</span> gives <span class="math inline">\(\beta\)</span> plus the first expression.</p>
 <p><strong>With <span class="math inline">\(Z\)</span>.</strong> The coefficient of <span class="math inline">\(A\)</span> is <span class="math inline">\({\operatorname{Cov}\mathopen{}\left(R, Y\right)\mathclose{}} / {\operatorname{Var}\mathopen{}\left(R\right)\mathclose{}}\)</span>, where <span class="math inline">\(R\)</span> is the <a href="../chapters/11-why-model.html#def-ols">residual</a> from the linear regression of <span class="math inline">\(A\)</span> on <span class="math inline">\(Z\)</span>. Since <span class="math inline">\(Z \perp\!\!\!\perp(U, \varepsilon_A)\)</span>, that residual is <span class="math inline">\(R = \gamma U + \varepsilon_A\)</span>. Then</p>
 <p><span id="eq-z-bias-linear-proof-2"><span class="math display">\[
@@ -727,7 +809,7 @@ Y &amp;= \beta A + \delta U + \varepsilon_Y
 {\operatorname{Cov}\mathopen{}\left(R, Y\right)\mathclose{}} &amp;= \beta\, {\operatorname{Cov}\mathopen{}\left(R, A\right)\mathclose{}} + \delta\, {\operatorname{Cov}\mathopen{}\left(R, U\right)\mathclose{}} &amp;&amp; \text{(substitute for } Y) \\
 &amp;= \beta {\operatorname{Var}\mathopen{}\left(R\right)\mathclose{}} + \gamma \delta {\operatorname{Var}\mathopen{}\left(U\right)\mathclose{}}, &amp;&amp; (A = \alpha Z + R \text{, } Z \perp\!\!\!\perp R)
 \end{aligned}
-\tag{10}\]</span></span></p>
+\tag{13}\]</span></span></p>
 <p>and dividing by <span class="math inline">\({\operatorname{Var}\mathopen{}\left(R\right)\mathclose{}} = \gamma^2 {\operatorname{Var}\mathopen{}\left(U\right)\mathclose{}} + {\operatorname{Var}\mathopen{}\left(\varepsilon_A\right)\mathclose{}}\)</span> gives <span class="math inline">\(\beta\)</span> plus the second expression.</p>
 <p>The numerators are equal and nonzero, and the second denominator is smaller by <span class="math inline">\(\alpha^2 {\operatorname{Var}\mathopen{}\left(Z\right)\mathclose{}} &gt; 0\)</span>.</p>
 </div>
@@ -762,7 +844,7 @@ Y &amp;= \beta A + \delta U + \varepsilon_Y
       }</style></aside></section><section id="summary-of-section-18.2" class="slide level2"><h2>Summary of Section 18.2</h2>
 <div id="tbl-adjustment-bias" class="quarto-float quarto-figure quarto-figure-center">
 <figure class="quarto-float quarto-float-tbl"><figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-adjustment-bias-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table&nbsp;1: What adjusting for each kind of variable does to an <a href="../chapters/10-random-variability.html#def-estimate">estimate</a> of the <a href="../chapters/01-introduction.html#def-average-causal-effect">average causal effect</a> of <span class="math inline">\(A\)</span> on <span class="math inline">\(Y\)</span>
+Table&nbsp;2: What adjusting for each kind of variable does to an <a href="../chapters/10-random-variability.html#def-estimate">estimate</a> of the <a href="../chapters/01-introduction.html#def-average-causal-effect">average causal effect</a> of <span class="math inline">\(A\)</span> on <span class="math inline">\(Y\)</span>
 </figcaption><div aria-describedby="tbl-adjustment-bias-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <table class="caption-top">
 <thead><tr class="header">
@@ -842,7 +924,7 @@ Table&nbsp;1: What adjusting for each kind of variable does to an <a href="../ch
 b(X) &amp;\stackrel{\text{def}}{=}{{\mathbb{E}\mathopen{}\left[Y \mid A = 1, X\right]\mathclose{}}} \\
 \pi(X) &amp;\stackrel{\text{def}}{=}\Pr[A = 1 \mid X]
 \end{aligned}
-\tag{11}\]</span></span></p>
+\tag{14}\]</span></span></p>
 <div id="exm-which-method-needs-which" class="theorem example">
 <p><span class="theorem-title"><strong>Example 20 (Each Method Uses Its Own Nuisance Functions)</strong></span> &nbsp;</p>
 <ul>
@@ -876,7 +958,7 @@ b(X) &amp;\stackrel{\text{def}}{=}{{\mathbb{E}\mathopen{}\left[Y \mid A = 1, X\r
 <p><span class="theorem-title"><strong>Example 21 (A Richly Parameterized Logistic Model)</strong></span> Use the linear predictor <span class="math inline">\({\theta}^{\top} s(x) = \sum_{j=1}^p\theta_j s_j(x)\)</span>, where <span class="math inline">\(s(X)\)</span> is a vector of <span class="math inline">\(p\)</span> transformations of <span class="math inline">\(X\)</span>, with <span class="math inline">\(p\)</span> large, such as cubic splines of each variable and products of those splines across variables. With a logit link,</p>
 <p><span id="eq-rich-parametric-model"><span class="math display">\[
 \hat{b}(x) = {\operatorname{expit}\mathopen{}\left\{{\hat\theta}^{\top} s(x)\right\}\mathclose{}}, \qquad \hat{\pi}(x) = {\operatorname{expit}\mathopen{}\left\{{\hat\theta_\pi}^{\top} s(x)\right\}\mathclose{}}
-\tag{12}\]</span></span></p>
+\tag{15}\]</span></span></p>
 <p><span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 247</a>)</span>. With 50 variables, 5 spline terms each, and all products of two terms from different variables, <span class="math inline">\(s(X)\)</span> has <span class="math inline">\(p = 250 + {\binom{50}{2}} \times 25 = 30\,875\)</span> components.</p>
 </div>
 <aside class="notes"><p>Some variables in <span class="math inline">\(X\)</span> may not be <a href="../chapters/07-confounding.html#def-confounder-ch7">confounders</a>. Adjusting for such variables is unnecessary, but we cannot tell which they are <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 247</a>)</span>.</p>
@@ -971,7 +1053,7 @@ b(X) &amp;\stackrel{\text{def}}{=}{{\mathbb{E}\mathopen{}\left[Y \mid A = 1, X\r
 </ol>
 <p><span id="eq-split-sample-estimator"><span class="math display">\[
 \hat{\psi} = \frac{1}{q} \sum_{i=1}^{q} \mathopen{}\left\{\hat{b}(X_i) + \frac{A_i}{\hat{\pi}(X_i)} \mathopen{}\left[Y_i - \hat{b}(X_i)\right]\mathclose{}\right\}\mathclose{}
-\tag{13}\]</span></span></p>
+\tag{16}\]</span></span></p>
 <p><span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 248–49</a>)</span>.</p>
 </div>
 <aside class="notes"><p>Another name for the training sample is the <em>nuisance sample</em> <span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 248</a>)</span>. Neither sample splitting nor cross-fitting is new. What is recent is the emphasis on combining them with machine learning.</p>
@@ -989,7 +1071,7 @@ b(X) &amp;\stackrel{\text{def}}{=}{{\mathbb{E}\mathopen{}\left[Y \mid A = 1, X\r
 <p><span class="proof-title"><em>Remark 5</em> (Using the Whole Sample Twice Is Not Enough). </span>Consider the full-sample <a href="../chapters/13-standardization-parametric-g-formula.html#def-aipw">AIPW estimator</a>,</p>
 <p><span id="eq-why-split"><span class="math display">\[
 \frac{1}{n} \sum_{i=1}^n\mathopen{}\left\{\hat{b}(X_i) + \frac{A_i}{\hat{\pi}(X_i)} \mathopen{}\left[Y_i - \hat{b}(X_i)\right]\mathclose{}\right\}\mathclose{},
-\tag{14}\]</span></span></p>
+\tag{17}\]</span></span></p>
 <p>with <span class="math inline">\(\hat{b}\)</span> and <span class="math inline">\(\hat{\pi}\)</span> fit on <strong>all</strong> <span class="math inline">\(n\)</span> individuals.</p>
 <ul>
 <li>Each individual’s own data then help to determine the <span class="math inline">\(\hat{b}\)</span> and <span class="math inline">\(\hat{\pi}\)</span> applied to that individual. This dependence can change the <a href="../chapters/01-introduction.html#def-estimator-ch1">estimator</a>’s bias, variance, and asymptotic normality in ways we cannot predict or measure well.</li>
@@ -1042,8 +1124,19 @@ b(X) &amp;\stackrel{\text{def}}{=}{{\mathbb{E}\mathopen{}\left[Y \mid A = 1, X\r
           overflow: hidden!important;
           display:block!important;
       }</style></aside></section><section id="the-conditional-bias-is-a-product-of-errors" class="slide level2"><h2>The Conditional Bias Is a Product of Errors</h2>
-<div id="prp-conditional-bias" class="theorem proposition">
-<p><span class="theorem-title"><strong>Proposition 4 (The Conditional Bias of the Split-Sample AIPW Estimator Is a Mean Product of Errors <!-- check-exercise-before-result: allow (exercises are added in win#157) -->)</strong></span> Let <span class="math inline">\(A\)</span> be dichotomous, and let <span class="math inline">\(\psi\)</span> denote <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^{a=1}\right]\mathclose{}}\)</span>. Let <span class="math inline">\(Tr\)</span> be the training data, and let <span class="math inline">\(\hat{\psi}\)</span> be the split-sample <a href="../chapters/13-standardization-parametric-g-formula.html#def-aipw">AIPW estimator</a> (Algorithm <a href="#/alg-split-sample-estimator" class="quarto-xref">1</a>), computed in an estimation sample of <a href="../chapters/01-introduction.html#def-independence">independent</a> draws from the same population that is independent of <span class="math inline">\(Tr\)</span>. Suppose that</p>
+<div id="exr-conditional-bias-one-stratum" class="theorem exercise">
+<p><span class="theorem-title"><strong>Exercise 6 (The Bias When Both Nuisance Estimates Are Off)</strong></span> Suppose <span class="math inline">\(X\)</span> takes a single value, so that <span class="math inline">\(\pi(X)\)</span> and <span class="math inline">\(b(X)\)</span> are numbers. The true values are <span class="math inline">\(\pi = 0.5\)</span> and <span class="math inline">\(b = 10\)</span>. The training data give the <a href="../chapters/10-random-variability.html#def-estimate">estimates</a> <span class="math inline">\(\hat{\pi} = 0.4\)</span> and <span class="math inline">\(\hat{b} = 12\)</span>.</p>
+<p>What is the bias of the split-sample <a href="../chapters/13-standardization-parametric-g-formula.html#def-aipw">AIPW estimator</a> given the training data?</p>
+</div>
+</section><section class="slide level2"><div id="sol-conditional-bias-one-stratum" class="proof solution">
+<p><span class="proof-title"><em>Solution 6</em>. </span>In <a href="#/exr-conditional-bias-one-stratum" class="quarto-xref">Exercise&nbsp;6</a>, the error in the inverse treatment probability is <span class="math inline">\(1/0.5 - 1/0.4 = 2 - 2.5 = -0.5\)</span>, and the error in the <a href="https://morrison-lab.github.io/pds/loss-risk.html#def-outcome">outcome</a> mean is <span class="math inline">\(12 - 10 = 2\)</span>. <a href="#/prp-conditional-bias" class="quarto-xref">Proposition&nbsp;4</a> gives the bias as <span class="math inline">\(\pi\)</span> times their product:</p>
+<p><span id="eq-conditional-bias-one-stratum"><span class="math display">\[
+0.5 \times (-0.5) \times 2 = -0.5.
+\tag{18}\]</span></span></p>
+<p>If either <a href="../chapters/10-random-variability.html#def-estimate">estimate</a> were exact, the product, and so the bias, would be 0.</p>
+</div>
+</section><section class="slide level2"><div id="prp-conditional-bias" class="theorem proposition">
+<p><span class="theorem-title"><strong>Proposition 4 (The Conditional Bias of the Split-Sample AIPW Estimator Is a Mean Product of Errors)</strong></span> Let <span class="math inline">\(A\)</span> be dichotomous, and let <span class="math inline">\(\psi\)</span> denote <span class="math inline">\({\mathbb{E}\mathopen{}\left[Y^{a=1}\right]\mathclose{}}\)</span>. Let <span class="math inline">\(Tr\)</span> be the training data, and let <span class="math inline">\(\hat{\psi}\)</span> be the split-sample <a href="../chapters/13-standardization-parametric-g-formula.html#def-aipw">AIPW estimator</a> (Algorithm <a href="#/alg-split-sample-estimator" class="quarto-xref">1</a>), computed in an estimation sample of <a href="../chapters/01-introduction.html#def-independence">independent</a> draws from the same population that is independent of <span class="math inline">\(Tr\)</span>. Suppose that</p>
 <ul>
 <li>
 <a href="../chapters/02-randomized-experiments.html#def-conditional-exchangeability">conditional exchangeability</a> <span class="math inline">\(Y^{a=1} \perp\!\!\!\perp A \mid X\)</span> and <a href="../chapters/01-introduction.html#def-consistency-ch1">consistency</a> hold;</li>
@@ -1056,7 +1149,7 @@ b(X) &amp;\stackrel{\text{def}}{=}{{\mathbb{E}\mathopen{}\left[Y \mid A = 1, X\r
 <p>Then the bias given the training data is the mean of a product of the two nuisance estimation errors, weighted by <span class="math inline">\(\pi(X)\)</span>:</p>
 <p><span id="eq-conditional-bias"><span class="math display">\[
 {{\mathbb{E}\mathopen{}\left[\hat{\psi} - \psi \mid Tr\right]\mathclose{}}} = {{\mathbb{E}\mathopen{}\left[\pi(X) \mathopen{}\left(\frac{1}{\pi(X)} - \frac{1}{\hat{\pi}(X)}\right)\mathclose{} \mathopen{}\left(\hat{b}(X) - b(X)\right)\mathclose{} \mid Tr\right]\mathclose{}}}
-\tag{15}\]</span></span></p>
+\tag{19}\]</span></span></p>
 <p><span class="citation" data-cites="hernan2020causal">(<a href="#/references" role="doc-biblioref" onclick="">Hernán and Robins 2020, 250</a>)</span>.</p>
 </div>
 </section><section class="slide level2"><div class="proof">
@@ -1067,7 +1160,7 @@ b(X) &amp;\stackrel{\text{def}}{=}{{\mathbb{E}\mathopen{}\left[Y \mid A = 1, X\r
 &amp;= {\mathbb{E}\mathopen{}\left[{{\mathbb{E}\mathopen{}\left[Y^{a=1} \mid A = 1, X\right]\mathclose{}}}\right]\mathclose{}} &amp;&amp; \text{(conditional exchangeability; positivity)} \\
 &amp;= {\mathbb{E}\mathopen{}\left[b(X)\right]\mathclose{}}. &amp;&amp; \text{(consistency)}
 \end{aligned}
-\tag{16}\]</span></span></p>
+\tag{20}\]</span></span></p>
 <p><strong>Step 2: the correction term.</strong> Given <span class="math inline">\(Tr\)</span>, <span class="math inline">\(\hat{b}\)</span> and <span class="math inline">\(\hat{\pi}\)</span> are fixed functions and each term of <span class="math inline">\(\hat{\psi}\)</span> has the same mean, so <span class="math inline">\({{\mathbb{E}\mathopen{}\left[\hat{\psi} \mid Tr\right]\mathclose{}}}\)</span> is the mean of one term. Conditioning on <span class="math inline">\(X\)</span> first,</p>
 <p><span id="eq-conditional-bias-proof-2"><span class="math display">\[
 \begin{aligned}
@@ -1075,7 +1168,7 @@ b(X) &amp;\stackrel{\text{def}}{=}{{\mathbb{E}\mathopen{}\left[Y \mid A = 1, X\r
 &amp;= \frac{\Pr[A = 1 \mid X]}{\hat{\pi}(X)} {{\mathbb{E}\mathopen{}\left[Y - \hat{b}(X) \mid A = 1, X, Tr\right]\mathclose{}}} &amp;&amp; (A = 1 \text{ only)} \\
 &amp;= \frac{\pi(X)}{\hat{\pi}(X)} \mathopen{}\left(b(X) - \hat{b}(X)\right)\mathclose{}. &amp;&amp; \text{(independent of } Tr)
 \end{aligned}
-\tag{17}\]</span></span></p>
+\tag{21}\]</span></span></p>
 <p><strong>Step 3: combine.</strong> Since <span class="math inline">\(X\)</span> in the estimation sample is <a href="../chapters/01-introduction.html#def-independence">independent</a> of <span class="math inline">\(Tr\)</span>, <span class="math inline">\(\psi = {{\mathbb{E}\mathopen{}\left[b(X) \mid Tr\right]\mathclose{}}}\)</span>, and</p>
 <p><span id="eq-conditional-bias-proof-3"><span class="math display">\[
 \begin{aligned}
@@ -1084,10 +1177,10 @@ b(X) &amp;\stackrel{\text{def}}{=}{{\mathbb{E}\mathopen{}\left[Y \mid A = 1, X\r
 &amp;= {{\mathbb{E}\mathopen{}\left[\mathopen{}\left(\hat{b}(X) - b(X)\right)\mathclose{} \mathopen{}\left(1 - \frac{\pi(X)}{\hat{\pi}(X)}\right)\mathclose{} \mid Tr\right]\mathclose{}}} &amp;&amp; \text{(collect terms)} \\
 &amp;= {{\mathbb{E}\mathopen{}\left[\pi(X) \mathopen{}\left(\frac{1}{\pi(X)} - \frac{1}{\hat{\pi}(X)}\right)\mathclose{} \mathopen{}\left(\hat{b}(X) - b(X)\right)\mathclose{} \mid Tr\right]\mathclose{}}} . &amp;&amp; \text{(factor out } \pi(X))
 \end{aligned}
-\tag{18}\]</span></span></p>
+\tag{22}\]</span></span></p>
 </div>
 <aside class="notes"><p>Hernán and Robins write the same product with both factors negated:</p>
-<p><span id="eq-conditional-bias-negated"><span class="math display">\[{{\mathbb{E}\mathopen{}\left[\pi(X) \mathopen{}\left(\frac{1}{\hat{\pi}(X)} - \frac{1}{\pi(X)}\right)\mathclose{} \mathopen{}\left(b(X) - \hat{b}(X)\right)\mathclose{} \mid Tr\right]\mathclose{}}} \tag{19}\]</span></span></p>
+<p><span id="eq-conditional-bias-negated"><span class="math display">\[{{\mathbb{E}\mathopen{}\left[\pi(X) \mathopen{}\left(\frac{1}{\hat{\pi}(X)} - \frac{1}{\pi(X)}\right)\mathclose{} \mathopen{}\left(b(X) - \hat{b}(X)\right)\mathclose{} \mid Tr\right]\mathclose{}}} \tag{23}\]</span></span></p>
 <p>If either <span class="math inline">\(\hat{\pi} = \pi\)</span> or <span class="math inline">\(\hat{b} = b\)</span>, the bias is 0, which is the double robustness of Chapter 13.</p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
