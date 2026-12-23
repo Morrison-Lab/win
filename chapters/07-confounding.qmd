@@ -236,6 +236,33 @@ Exchangeability was defined in Chapter 2:
 and **conditional exchangeability** $Y^a \ind A \mid L$ ([Chapter 2](02-randomized-experiments.qmd#def-conditional-exchangeability)).
 The next three results show what each one identifies.
 
+::: {#exr-coin-vaccine-trial}
+## Flu Risk in a Randomized Vaccine Trial
+
+Suppose a coin flip decides who in a large randomized trial gets a flu vaccine.
+Both arms are large,
+and each person's observed [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) is the outcome under the vaccine status they received.
+Among the vaccinated, 12% catch the flu;
+among the unvaccinated, 20% do.
+
+What is the [average causal effect](01-introduction.qmd#def-average-causal-effect) of the vaccine on the [risk](01-introduction.qmd#def-conditional-risk) of flu, as a [risk difference](01-introduction.qmd#def-association-measures)?
+:::
+
+---
+
+::: {#sol-coin-vaccine-trial .solution}
+Here a coin flip causes vaccination and nothing else,
+so nothing causes both vaccination and flu,
+and [marginal exchangeability](02-randomized-experiments.qmd#def-exchangeability) holds by design.
+[Positivity](02-randomized-experiments.qmd#def-positivity-ch2) holds because both arms are nonempty,
+and [consistency](01-introduction.qmd#def-consistency-ch1) holds by assumption.
+Each [counterfactual risk](01-introduction.qmd#def-counterfactual-risk) therefore equals the observed [risk](01-introduction.qmd#def-conditional-risk) in its arm,
+and the [causal risk difference](01-introduction.qmd#def-causal-risk-difference) is $0.12 - 0.20 = -0.08$:
+the vaccine lowers the risk of flu by 8 percentage points.
+:::
+
+---
+
 ::: {#prp-marginal-identification-ch7}
 ## Identification Under Marginal Exchangeability
 
@@ -276,6 +303,31 @@ If, hypothetically, 30% of the treated and 40% of the untreated die,
 
 ---
 
+::: {#exr-older-patients-effect}
+## Causal Risk Difference Among Older Patients
+
+Suppose doctors prescribe a drug more often to older patients,
+and age is the only [common cause](#def-confounding) of taking the drug and dying.
+Every age group contains both treated and untreated patients,
+and each patient's observed [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) is the outcome under the treatment they received.
+Among older patients, 25% of the treated and 35% of the untreated die.
+
+What is the [causal risk difference](01-introduction.qmd#def-causal-risk-difference) of the drug among older patients?
+:::
+
+---
+
+::: {#sol-older-patients-effect .solution}
+Age is the only [common cause](#def-confounding),
+so within each age group the treated and untreated are [exchangeable](02-randomized-experiments.qmd#def-exchangeability).
+[Positivity](02-randomized-experiments.qmd#def-positivity-ch2) holds because older patients include both treated and untreated people,
+and [consistency](01-introduction.qmd#def-consistency-ch1) holds by assumption.
+Each [counterfactual risk](01-introduction.qmd#def-counterfactual-risk) among older patients therefore equals the observed [risk](01-introduction.qmd#def-conditional-risk) of older patients in that arm,
+and the [causal risk difference](01-introduction.qmd#def-causal-risk-difference) among older patients is $0.25 - 0.35 = -0.10$.
+:::
+
+---
+
 ::: {#prp-conditional-identification-ch7}
 ## Stratum-Specific Identification Under Conditional Exchangeability
 
@@ -302,6 +354,38 @@ the conditional effects $\E{Y^{a=1} \mid L = l} - \E{Y^{a=0} \mid L = l}$ are th
 && \text{(consistency)}
 \end{align}
 :::
+
+---
+
+::: {#exr-whole-population-risk}
+## Risk of Death If Everyone Took the Drug
+
+Suppose doctors prescribe a drug more often to older patients,
+and age is the only [common cause](#def-confounding) of taking the drug and dying.
+Every age group contains both treated and untreated patients,
+and each patient's observed [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) is the outcome under the treatment they received.
+Older patients make up 40% of the population.
+Among treated older patients, 25% die;
+among treated younger patients, 5% die.
+
+What would the [risk](01-introduction.qmd#def-counterfactual-risk) of death be if everyone in the population took the drug?
+:::
+
+---
+
+::: {#sol-whole-population-risk .solution}
+Within each age group,
+the [risk](01-introduction.qmd#def-counterfactual-risk) under the drug equals the observed risk among the treated in that group.
+Weighting each group's risk by its share of the population gives
+
+$$
+0.25 \times 0.40 + 0.05 \times 0.60 = 0.10 + 0.03 = 0.13
+$$ {#eq-whole-population-risk}
+
+so 13% would die if everyone took the drug.
+:::
+
+---
 
 ::: {#thm-standardization-ch7}
 ## Standardization Under Conditional Exchangeability
@@ -398,6 +482,59 @@ In @fig-dag-7-1 the only backdoor path is $A \leftarrow L \rightarrow Y$.
   $L$ is a non-collider on that path, so conditioning on it blocks the path, and $L$ is not a descendant of $A$.
 - The empty set does not:
   with nothing conditioned on, the backdoor path stays open.
+:::
+
+---
+
+::: {#exr-smoking-path-exchangeability}
+## Conditioning on Smoking
+
+Suppose the true [causal DAG](06-graphical-representation.qmd#def-causal-dag) is @fig-dag-7-3,
+with personality $U$ unmeasured,
+lack of exercise $A$,
+smoking $L$,
+and death $Y$.
+The arrows are $U \rightarrow A$, $U \rightarrow L$, $L \rightarrow Y$, and $A \rightarrow Y$.
+
+Does [conditional exchangeability](02-randomized-experiments.qmd#def-conditional-exchangeability) $Y^a \ind A \given L$ hold?
+:::
+
+---
+
+::: {#sol-smoking-path-exchangeability .solution}
+Yes: [conditional exchangeability](02-randomized-experiments.qmd#def-conditional-exchangeability) given smoking holds,
+even though personality is unmeasured.
+The only [backdoor path](#def-backdoor-path-ch7) is $A \leftarrow U \rightarrow L \rightarrow Y$.
+Smoking is a non-collider on that [path](06-graphical-representation.qmd#def-path),
+so conditioning on it blocks the path.
+Smoking is not a [descendant](06-graphical-representation.qmd#def-dag-relatives) of lack of exercise.
+So smoking satisfies the [backdoor criterion](#def-backdoor-criterion-ch7),
+which is enough for conditional exchangeability.
+:::
+
+---
+
+::: {#exr-unmeasured-common-cause-exchangeability}
+## Marginal Exchangeability With an Unmeasured Common Cause
+
+Suppose an unmeasured [common cause](#def-confounding) $U$ affects both treatment $A$ and [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) $Y$.
+The true [causal DAG](06-graphical-representation.qmd#def-causal-dag) has arrows $U \rightarrow A$, $U \rightarrow Y$, and $A \rightarrow Y$, with no others,
+and the joint distribution is [faithful](06-graphical-representation.qmd#def-faithfulness) to this [DAG](06-graphical-representation.qmd#def-dag).
+No covariate is conditioned on.
+
+Does [marginal exchangeability](02-randomized-experiments.qmd#def-exchangeability) $Y^a \ind A$ hold?
+:::
+
+---
+
+::: {#sol-unmeasured-common-cause-exchangeability .solution}
+No: [marginal exchangeability](02-randomized-experiments.qmd#def-exchangeability) fails.
+With nothing conditioned on,
+the [backdoor path](#def-backdoor-path-ch7) $A \leftarrow U \rightarrow Y$ stays open,
+so the empty set fails the [backdoor criterion](#def-backdoor-criterion-ch7).
+Under [faithfulness](06-graphical-representation.qmd#def-faithfulness),
+[conditional exchangeability](02-randomized-experiments.qmd#def-conditional-exchangeability) given a set holds only when that set satisfies the criterion,
+and marginal exchangeability is the case of the empty set.
 :::
 
 ---
