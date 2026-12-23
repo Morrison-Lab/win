@@ -12,6 +12,15 @@ format:
 
 {{< include ../latex-macros/macros.qmd >}}
 
+```{r}
+#| label: setup
+#| echo: false
+#| message: false
+#| warning: false
+# draw_dag() is the win package's shared helper (R/draw_dag.R).
+pkgload::load_all(rprojroot::find_package_root_file(), quiet = TRUE)
+```
+
 <!-- check-heading-siblings: allow -- the lone level-3 headings in Sections 21.5 and 21.6 moved unchanged from 21-g-methods-time-varying.qmd -->
 
 This page continues [Chapter 21](21-g-methods-time-varying.qmd).
@@ -564,7 +573,33 @@ or fit a pooled logistic hazards model in which each person-time receives the ti
 $W_k^{\bar{A}} \times W_k^{\bar{C}}$ (or its stabilized version);
 the latter estimates a marginal structural pooled logistic model (Robins 1998)
 [@hernan2020causal, p. 299].
+
+@fig-dag-21-4 shows this setting with two time points.
+It leaves out the arrows from each event indicator $D_k$ into later variables,
+and the censoring indicators.
 :::
+
+---
+
+```{r}
+#| label: fig-dag-21-4
+#| echo: false
+#| fig-width: 5
+#| fig-height: 3.4
+#| fig-cap: "Book Figure 21.4: two time points with a failure-time outcome recorded by the event indicators D1 and D2; U0 and U1 are unmeasured."
+#| fig-alt: "Causal diagram with nodes L0, A0, D1, L1, A1, D2, U0 and U1. Arrows run from L0 to A0, D1, L1, A1 and D2; from A0 to D1, L1, U1, A1 and D2; from U0 to L0, D1, L1, U1 and D2; from U1 to L1 and D2; from L1 to A1 and D2; and from A1 to D2. U0 and U1 are gray because they are unmeasured."
+draw_dag(
+  'dag {
+    L0 [pos="0,3.5"]; A0 [pos="1,4"]; D1 [pos="2,1"]; L1 [pos="3,3"]
+    A1 [pos="4,1"]; D2 [pos="5,3.5"]; U0 [pos="0,0.5"]; U1 [pos="3,0.5"]
+    L0 -> A0; L0 -> D1; L0 -> L1; L0 -> A1; L0 -> D2
+    A0 -> D1; A0 -> L1; A0 -> U1; A0 -> A1; A0 -> D2
+    U0 -> L0; U0 -> D1; U0 -> L1; U0 -> U1; U0 -> D2
+    U1 -> L1; U1 -> D2; L1 -> A1; L1 -> D2; A1 -> D2
+  }',
+  unmeasured = c("U0", "U1")
+)
+```
 
 ## 21.6 The Big G-Formula (pp. 300-303)
 
