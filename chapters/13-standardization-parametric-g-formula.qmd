@@ -104,21 +104,25 @@ When some components of $L$ are continuous, $\Pr[L = l]$ is replaced by the dens
 ::: {#exr-standardize-two-strata}
 ## Standardizing over Two Strata
 
-In a study with no censoring, 40% of people have $L = 1$ and 60% have $L = 0$.
+In a study with no censoring,
+40% of people have $L = 1$ and 60% have $L = 0$.
 Among the treated, the mean [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) is $10$ in [stratum](04-effect-modification.qmd#def-stratified-analysis) $L = 1$ and $4$ in stratum $L = 0$.
-Assume [conditional exchangeability](02-randomized-experiments.qmd#def-conditional-exchangeability), [positivity](02-randomized-experiments.qmd#def-positivity-ch2), and [consistency](01-introduction.qmd#def-consistency-ch1) given $L$.
+Assume [consistency](01-introduction.qmd#def-consistency-ch1),
+and [conditional exchangeability](02-randomized-experiments.qmd#def-conditional-exchangeability) and [positivity](02-randomized-experiments.qmd#def-positivity-ch2) given $L$.
 What is the mean outcome had everyone been treated?
 :::
 
 ---
 
 ::: {#sol-standardize-two-strata .solution}
+By [consistency](01-introduction.qmd#def-consistency-ch1), the treated people's observed [outcomes](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) are their outcomes under treatment.
 Within each [stratum](04-effect-modification.qmd#def-stratified-analysis) of $L$,
-the treated are [exchangeable](02-randomized-experiments.qmd#def-exchangeability) with everyone else in that stratum,
-so their mean [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) is the stratum's mean outcome under treatment.
+the treated are [conditionally exchangeable](02-randomized-experiments.qmd#def-conditional-exchangeability) with everyone else,
+so their mean outcome is the whole stratum's mean outcome under treatment.
 Averaging the two stratum means with the stratum shares as weights gives
 $$0.4 \times 10 + 0.6 \times 4 = 6.4.$$ {#eq-standardize-two-strata}
-This weighted average is the [standardized mean](#def-standardization-ch13),
+With no censoring, $C = 0$ for everyone,
+so this weighted average is the [standardized mean](#def-standardization-ch13),
 and @thm-standardized-mean-identifies shows in general that it equals the counterfactual mean.
 :::
 
@@ -278,7 +282,7 @@ We do **not** need to estimate $\Pr[L = l]$.
 Five people have $L$ values $0$, $0$, $1$, $1$, and $1$.
 A fitted [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) [model](11-why-model.qmd#def-model) predicts mean outcome $4$ under treatment for anyone with $L = 0$,
 and $10$ for anyone with $L = 1$.
-Does averaging the five [predictions](#def-g-formula-algorithm) give the same answer as weighting each [stratum](04-effect-modification.qmd#def-stratified-analysis)'s prediction by that stratum's share of the sample?
+Does averaging the five predictions give the same answer as weighting each [stratum](04-effect-modification.qmd#def-stratified-analysis)'s prediction by that stratum's share of the sample? <!-- check-term-links: allow: a model's predicted values, not the g-formula procedure defined later -->
 :::
 
 ---
@@ -286,10 +290,10 @@ Does averaging the five [predictions](#def-g-formula-algorithm) give the same an
 ::: {#sol-standardize-empirical .solution}
 Weighting by the [stratum](04-effect-modification.qmd#def-stratified-analysis) shares $2/5$ and $3/5$ gives
 $$\frac{2}{5} \times 4 + \frac{3}{5} \times 10 = 7.6.$$ {#eq-standardize-shares}
-Averaging the five [predictions](#def-g-formula-algorithm) gives
+Averaging the five predictions gives <!-- check-term-links: allow: a model's predicted values, not the g-formula procedure defined later -->
 $$\frac{4 + 4 + 10 + 10 + 10}{5} = \frac{38}{5} = 7.6.$$ {#eq-standardize-average}
 The two agree,
-because each stratum's prediction appears in the average once for each person in that stratum.
+because each stratum's prediction appears in the average once for each person in that stratum. <!-- check-term-links: allow: a model's predicted value, not the g-formula procedure defined later -->
 So the share of each stratum never has to be computed separately.
 :::
 
@@ -633,25 +637,22 @@ the second is the Horvitz-Thompson estimator plus an outcome-model correction ("
 
 In the [AIPW estimator](#def-aipw), suppose that the fitted [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) [model](11-why-model.qmd#def-model) converges to the true regression $b$,
 while the fitted treatment model converges to some function $\pi^*$ of $L$ bounded away from zero that may be wrong.
+Assume $\E{\abs{Y}} < \infty$.
 What is the expected value of the correction term $A \{Y - b(L)\} / \pi^*(L)$?
 :::
 
 ---
 
 ::: {#sol-aipw-correction .solution}
-Condition on $L$ first.
-Given $L$, the factor $1 / \pi^*(L)$ is a constant,
-and the term is nonzero only for the treated.
-$$
-\begin{aligned}
-\E{\frac{A \{Y - b(L)\}}{\pi^*(L)} \,\middle|\, L}
-&= \frac{\Pr[A = 1 \mid L] \, \E{Y - b(L) \mid A = 1, L}}{\pi^*(L)} && \text{(only } A = 1 \text{ contributes)} \\
-&= \frac{\pi(L) \, \{b(L) - b(L)\}}{\pi^*(L)} && \text{(definitions of } \pi \text{ and } b\text{)} \\
-&= 0.
-\end{aligned}
-$$ {#eq-aipw-correction-zero}
-Averaging over $L$ keeps it at zero.
-So the AIPW mean reduces to $\E{b(L)}$, which is $\E{Y^{a=1}}$ under the identifying conditions,
+Zero.
+Fix a [stratum](04-effect-modification.qmd#def-stratified-analysis) of $L$.
+The untreated contribute $0$, because their $A$ is $0$.
+Among the treated, $Y - b(L)$ averages to $0$,
+because $b(L)$ is exactly their mean [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome).
+Dividing by $\pi^*(L)$, a fixed positive number within the stratum, keeps that average at $0$,
+and so does averaging over the strata.
+So, if the identifying conditions also hold,
+the AIPW mean reduces to $\E{b(L)} = \E{Y^{a=1}}$,
 however wrong the treatment [model](11-why-model.qmd#def-model) is.
 @thm-aipw-doubly-robust covers this case and the mirror case of a correct treatment model.
 :::
