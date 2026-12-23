@@ -42,4 +42,8 @@ Each links to where it was decided.
 - **Relation to `cie`** (2026-12-18, [#142](https://github.com/Morrison-Lab/win/issues/142)).
   `win` stays a companion to this one book,
   and [Morrison-Lab/cie](https://github.com/Morrison-Lab/cie) links to `win` for the book's arguments.
-  A definition both need lives in one of them and is linked from the other.
+- **Shared causal definitions** (2026-12-22, Ezra, [cie#113](https://github.com/Morrison-Lab/cie/issues/113)).
+  `win`, `cie`, and [Morrison-Lab/rme](https://github.com/Morrison-Lab/rme) each keep their own copy
+  of a definition they share, and each copy links to its counterparts in a `.notes` div.
+  Where two copies differ in meaning, the note says how.
+  This replaces the earlier rule that a shared definition lives in one site and is linked from the other.
