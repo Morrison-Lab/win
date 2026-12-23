@@ -62,6 +62,36 @@ it only describes how the mean of $Y^{a=0,c=0}$ varies with $L$.
 
 ### Conditional Effects from the Structural Model
 
+::: {#exr-structural-model-stratum-effect}
+## A Stratum Effect from a Structural Model
+
+Suppose $L$ is a single number,
+and the [structural model with parameters for $L$](#def-structural-model-with-l) has these [parameters](11-why-model.qmd#def-parametric-conditional-mean-model):
+
+$$
+\begin{aligned}
+\coef{0} &= 2, \\
+\coef{1} &= 3, \\
+\coef{2} &= -1, \\
+\coef{3} &= 0.5.
+\end{aligned}
+$$ {#eq-exr-structural-betas}
+
+What is the [average causal effect](01-introduction.qmd#def-average-causal-effect) of treatment among people with $L = 2$?
+:::
+
+---
+
+::: {#sol-structural-model-stratum-effect .solution}
+In the structural [model](11-why-model.qmd#def-model) of @exr-structural-model-stratum-effect,
+people with $L = 2$ have mean [counterfactual outcome](01-introduction.qmd#def-counterfactual-outcome) $2 + 0.5 \times 2 = 3$ under no treatment,
+and $2 + 3 - 1 \times 2 + 0.5 \times 2 = 4$ under treatment.
+So the [average causal effect](01-introduction.qmd#def-average-causal-effect) among them is $4 - 3 = 1$.
+The terms in $\coef{0}$ and $\coef{3}$ cancel,
+leaving $\coef{1} + \coef{2} \times 2 = 3 - 2 = 1$.
+Among people with $L = 0$ the effect would be $\coef{1} = 3$.
+:::
+
 ::: {#prp-conditional-effect}
 ## Stratum-Specific Effect
 
@@ -87,6 +117,77 @@ the counterfactual means under no treatment depend on $(\beta_0, \beta_3)$.
 ---
 
 ### Estimating the Structural Model by Outcome Regression
+
+::: {#exr-outcome-regression-stratum-mean}
+## A Stratum Mean from Outcome Regression
+
+In a study, the uncensored treated people with $L = 1$ have mean [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) 6.
+Within levels of $L$,
+assume [conditional exchangeability](02-randomized-experiments.qmd#def-conditional-exchangeability) for treatment as well as censoring,
+[positivity](02-randomized-experiments.qmd#def-positivity-ch2) for each treatment level together with no censoring,
+and [consistency](01-introduction.qmd#def-consistency-ch1).
+
+What is the mean outcome among people with $L = 1$ had they all been treated and none been censored?
+:::
+
+---
+
+::: {#sol-outcome-regression-stratum-mean .solution}
+In the study of @exr-outcome-regression-stratum-mean,
+[conditional exchangeability](02-randomized-experiments.qmd#def-conditional-exchangeability) makes the uncensored treated people with $L = 1$ stand in for everyone with $L = 1$,
+[positivity](02-randomized-experiments.qmd#def-positivity-ch2) guarantees that such people exist,
+and [consistency](01-introduction.qmd#def-consistency-ch1) makes their observed [outcomes](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) their outcomes under treatment and no censoring.
+So the answer is their observed mean, 6.
+An outcome regression [model](11-why-model.qmd#def-model) fit to the uncensored people [estimates](10-random-variability.qmd#def-estimate) these [stratum](04-effect-modification.qmd#def-stratified-analysis) means
+if its form is correct.
+:::
+
+---
+
+::: {#exr-outcome-regression-coefficients}
+## Outcome Regression Coefficients as Structural Parameters
+
+In a study with a binary $L$,
+the uncensored people have mean [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome)
+5 at $(A, L) = (0, 0)$,
+8 at $(1, 0)$,
+6 at $(0, 1)$,
+and 11 at $(1, 1)$.
+
+Fit the outcome regression [model](11-why-model.qmd#def-model) with an intercept term and terms in $A$, $A L$, and $L$.
+Under the assumptions of @exr-outcome-regression-stratum-mean,
+what do its coefficients tell us about the [structural model with parameters for $L$](#def-structural-model-with-l)?
+:::
+
+---
+
+::: {#sol-outcome-regression-coefficients .solution}
+In @exr-outcome-regression-coefficients,
+the regression has four coefficients for four cell means,
+so it reproduces the means exactly.
+The intercept term is the mean in the cell $(0, 0)$,
+which is 5.
+The coefficient of $A$ is $8 - 5 = 3$,
+and the coefficient of $L$ is $6 - 5 = 1$.
+The coefficient of $A L$ is what the cell $(1, 1)$ adds beyond those three coefficients,
+$11 - 5 - 3 - 1 = 2$.
+Under the assumptions,
+each cell mean is a counterfactual mean given $L$.
+With a binary $L$, the structural [model](11-why-model.qmd#def-model) has four [parameters](11-why-model.qmd#def-parametric-conditional-mean-model) for four counterfactual means,
+so it holds automatically,
+and its parameters match the regression's coefficients term by term:
+
+$$
+\begin{aligned}
+\coef{0} &= 5, \\
+\coef{1} &= 3, \\
+\coef{2} &= 2, \\
+\coef{3} &= 1.
+\end{aligned}
+$$ {#eq-sol-regression-betas}
+
+The effect is 3 when $L = 0$ and 5 when $L = 1$.
+:::
 
 ::: {#prp-outcome-regression-identification}
 ## Outcome Regression Identifies the Structural Model
@@ -292,6 +393,36 @@ Quitters having a higher average estimated probability of quitting is exactly wh
 
 ---
 
+::: {#exr-propensity-balance-two-strata}
+## Balance Within a Level of the Propensity Score
+
+A covariate $L$ takes the values 1, 2, and 3.
+30% of the population have $L = 1$.
+Another 10% have $L = 2$.
+Each of these two groups has probability 0.25 of treatment.
+People with $L = 3$ have probability 0.6 of treatment.
+
+Among people whose [propensity score](#def-propensity-score) is 0.25,
+what share of the treated have $L = 1$,
+compared with the share of the untreated?
+:::
+
+---
+
+::: {#sol-propensity-balance-two-strata .solution}
+In @exr-propensity-balance-two-strata,
+a [propensity score](#def-propensity-score) of 0.25 picks out the people with $L = 1$ or $L = 2$.
+Among the treated at this level,
+the share with $L = 1$ is $0.3 \times 0.25 / (0.3 \times 0.25 + 0.1 \times 0.25) = 3/4$.
+Among the untreated,
+it is $0.3 \times 0.75 / (0.3 \times 0.75 + 0.1 \times 0.75) = 3/4$ too.
+The treatment probability cancels in both,
+so each share equals the share of $L = 1$ in the whole level, $0.3 / 0.4 = 3/4$.
+People with $L = 1$ may differ from people with $L = 2$ in other ways,
+but given the propensity score,
+treatment carries no information about which group a person is in.
+:::
+
 ::: {#prp-ps-balancing}
 ## The Propensity Score Balances $L$
 
@@ -370,6 +501,59 @@ see Hansen (2008) and Abadie et al. (2013), as cited in @hernan2020causal [p. 20
 
 ---
 
+::: {#exr-propensity-exchangeability}
+## Exchangeability Given the Propensity Score
+
+A covariate $L$ takes three values.
+The values $L = 1$ and $L = 2$ share the [propensity score](#def-propensity-score) 0.35,
+and $L = 3$ has propensity score 0.8.
+60% of the people with propensity score 0.35 have $L = 1$.
+The other 40% have $L = 2$.
+The mean [counterfactual outcome](01-introduction.qmd#def-counterfactual-outcome) under treatment is 10 for people with $L = 1$ and 20 for people with $L = 2$.
+Assume [conditional exchangeability](02-randomized-experiments.qmd#def-conditional-exchangeability) given $L$.
+
+Among people with propensity score 0.35, do the treated and the untreated have the same mean counterfactual outcome under treatment?
+:::
+
+---
+
+::: {#sol-propensity-exchangeability .solution}
+In @exr-propensity-exchangeability,
+$L = 1$ and $L = 2$ have the same treatment probability,
+so the treated and the untreated with [propensity score](#def-propensity-score) 0.35 each have the 60/40 mix of $L$,
+as @prp-ps-balancing shows.
+[Conditional exchangeability](02-randomized-experiments.qmd#def-conditional-exchangeability) given $L$ means equal mean [counterfactual outcomes](01-introduction.qmd#def-counterfactual-outcome) for the treated and the untreated within each value of $L$.
+So both groups have mean $0.6 \times 10 + 0.4 \times 20 = 14$.
+The answer is yes.
+[Conditional exchangeability](02-randomized-experiments.qmd#def-conditional-exchangeability) given $L$ carries over to [exchangeability](02-randomized-experiments.qmd#def-conditional-exchangeability) given the [propensity score](#def-propensity-score).
+:::
+
+---
+
+::: {#exr-propensity-positivity}
+## Positivity Given the Propensity Score
+
+A covariate $L$ takes three values, each with positive probability,
+whose [propensity scores](#def-propensity-score) are 0.3, 0.3, and 1.
+
+Does [positivity](02-randomized-experiments.qmd#def-positivity-ch2) hold within levels of the propensity score?
+:::
+
+---
+
+::: {#sol-propensity-positivity .solution}
+In @exr-propensity-positivity,
+only two [propensity scores](#def-propensity-score) occur:
+0.3 for two values of $L$, and 1 for the third.
+People with a propensity score of 1 are all treated,
+so that level has no untreated people,
+and [positivity](02-randomized-experiments.qmd#def-positivity-ch2) fails within levels of the propensity score.
+Positivity also fails within levels of $L$,
+for the value of $L$ whose propensity score is 1.
+The two conditions agree in this example,
+because each fails exactly when some value of $L$ has a propensity score of 0 or 1.
+:::
+
 ::: {#thm-ps-exchangeability}
 ## Exchangeability and Positivity Given the Propensity Score
 
@@ -439,6 +623,29 @@ Then causal effects can be estimated as follows.
 ## 15.3 Propensity Stratification and Standardization (pp. 202-204)
 
 ---
+
+::: {#exr-propensity-stratum-effect}
+## An Effect Within a Level of the Propensity Score
+
+Among uncensored people whose [propensity score](#def-propensity-score) is 0.4,
+the treated have mean [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) 5 and the untreated have mean outcome 3.
+Given the propensity score,
+assume [conditional exchangeability](02-randomized-experiments.qmd#def-conditional-exchangeability) for treatment as well as censoring,
+[positivity](02-randomized-experiments.qmd#def-positivity-ch2) for each treatment level together with no censoring,
+and [consistency](01-introduction.qmd#def-consistency-ch1).
+
+What is the [average causal effect](01-introduction.qmd#def-average-causal-effect) of treatment among people whose propensity score is 0.4?
+:::
+
+---
+
+::: {#sol-propensity-stratum-effect .solution}
+In @exr-propensity-stratum-effect,
+the assumptions let the uncensored treated and untreated people at this level
+stand in for everyone at this level under treatment and under no treatment,
+by the argument of part 1 of @prp-outcome-regression-identification with the [propensity score](#def-propensity-score) in place of $L$.
+So the [average causal effect](01-introduction.qmd#def-average-causal-effect) at this level is the observed difference, $5 - 3 = 2$.
+:::
 
 ::: {#prp-ps-stratum-effect}
 ## Effects Within Levels of the Propensity Score
