@@ -12,19 +12,19 @@ format:
 
 {{< include ../latex-macros/macros.qmd >}}
 
-The methods of the previous chapters work only if we have measured, without error, enough covariates to remove confounding and selection bias.
+The methods of the previous chapters work only if we have measured, without error, enough covariates to remove [confounding](07-confounding.qmd#def-confounding) and [selection bias](08-selection-bias.qmd#def-selection-bias).
 **Instrumental variable (IV) estimation** replaces that untestable assumption with a different set of (also untestable) assumptions,
-built around a variable $Z$, the **instrument** (@def-instrumental-conditions),
-that does not require measuring the confounders.
+built around a variable $Z$, the [**instrument**](#def-instrumental-conditions),
+that does not require measuring the [confounders](07-confounding.qmd#def-confounder-ch7).
 
 ::: {.notes}
 This chapter is based on @hernan2020causal [Chapter 16, pp. 209-225].
 
-**Key theme**: an instrument alone identifies only bounds on the average causal effect.
-A point estimate needs a fourth, untestable condition:
+**Key theme**: an instrument alone identifies only bounds on the [average causal effect](01-introduction.qmd#def-average-causal-effect).
+A [point estimate](10-random-variability.qmd#def-estimate) needs a fourth, untestable condition:
 either some form of **effect homogeneity** (giving the average causal effect in the population)
 or **monotonicity** (giving the effect in the "compliers" only).
-And because the IV estimator divides by the instrument-treatment association,
+And because the IV [estimator](01-introduction.qmd#def-estimator-ch1) divides by the instrument-treatment [association](01-introduction.qmd#def-association),
 small violations of any condition can produce large biases.
 :::
 
@@ -39,15 +39,15 @@ small violations of any condition can produce large biases.
 
 - $Z$: randomization assignment (1: treatment, 0: placebo)
 - $A$: treatment actually received (1: yes, 0: no); not everyone adheres
-- $Y$: outcome
+- $Y$: [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome)
 - $U$: factors, some unmeasured, that affect both adherence and the outcome
 
 Neither the participants nor their doctors know who was assigned to what.
-In the book's Figure 16.1, $Z \rightarrow A \rightarrow Y$, with $U$ a common cause of $A$ and $Y$.
+In the book's Figure 16.1, $Z \rightarrow A \rightarrow Y$, with $U$ a [common cause](07-confounding.qmd#def-confounding) of $A$ and $Y$.
 :::
 
-Adjustment methods (IP weighting, standardization, g-estimation, stratification, matching) need to block the backdoor path $A \leftarrow U \rightarrow Y$,
-so they are biased if part of $U$ is unmeasured or mismeasured.
+Adjustment methods ([IP weighting](02-randomized-experiments.qmd#def-ip-weights), [standardization](02-randomized-experiments.qmd#def-standardization), g-estimation, [stratification](02-randomized-experiments.qmd#def-stratification-ch2), [matching](04-effect-modification.qmd#def-matching)) need to block the [backdoor path](07-confounding.qmd#def-backdoor-path-ch7) $A \leftarrow U \rightarrow Y$,
+so they are [biased](10-random-variability.qmd#def-unbiased-estimator) if part of $U$ is unmeasured or mismeasured.
 IV methods may identify the effect of $A$ on $Y$ without measuring $U$.
 
 ---
@@ -57,7 +57,7 @@ IV methods may identify the effect of $A$ on $Y$ without measuring $U$.
 
 A variable $Z$ is an **instrument** for the effect of $A$ on $Y$ if it meets three **instrumental conditions** [@hernan2020causal, p. 209]:
 
-- **(i)** $Z$ is associated with $A$;
+- **(i)** $Z$ is [associated](01-introduction.qmd#def-association) with $A$;
 - **(ii)** any effect of $Z$ on $Y$ operates entirely through $A$;
 - **(iii)** $Z$ and $Y$ do not share causes.
 :::
@@ -65,7 +65,7 @@ A variable $Z$ is an **instrument** for the effect of $A$ on $Y$ if it meets thr
 ::: {#exm-assignment-is-an-instrument}
 ## Random Assignment Is an Instrument
 
-In the trial of @exm-double-blind-trial, assignment $Z$ is an instrument:
+In the trial of @exm-double-blind-trial, assignment $Z$ is an [instrument](#def-instrumental-conditions):
 
 - (i) holds because those assigned to treatment are more likely to take it;
 - (ii) is expected from blinding;
@@ -80,22 +80,24 @@ Condition (ii) could fail if, for example, side effects revealed to participants
 
 ::: {.callout-note title="Technical Point 16.1: The Instrumental Conditions, Formally"}
 
-- **(i) Relevance**: $Z$ and $A$ are associated, i.e., $Z \ind A$ does not hold.
+- **(i) Relevance**: $Z$ and $A$ are [associated](01-introduction.qmd#def-association), i.e., $Z \ind A$ does not hold.
 - **(ii) Exclusion restriction** ("no direct effect of $Z$ on $Y$"):
   for each individual $i$, $Y_i^{z,a} = Y_i^{z',a} = Y_i^{a}$ for all $z, z'$ and all $a$.
   Some results only need the population-level version $\E{Y^{z,a}} = \E{Y^{z',a}}$.
-- **(iii)** as **marginal exchangeability**, $Y^{z,a} \ind Z$ for all $a, z$.
+- **(iii)** as **marginal [exchangeability](02-randomized-experiments.qmd#def-exchangeability)**, $Y^{z,a} \ind Z$ for all $a, z$.
   A stronger version is **joint exchangeability**, $\{Y^{z,a};\ a \in \{0,1\},\ z \in \{0,1\}\} \ind Z$ (dichotomous $A$ and $Z$).
 
 All of these are expected to hold in a double-blind randomized trial [@hernan2020causal, p. 210].
 :::
 
 ::: {#prp-instrument-exchangeability}
-## Exchangeability for the Effect of Treatment
+## Every Counterfactual Outcome Is Independent of the Instrument <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
 
 Suppose the individual-level exclusion restriction holds, $Y_i^{z,a} = Y_i^a$ for all $z$, all $a$, and all individuals $i$,
-and marginal exchangeability holds, $Y^{z,a} \ind Z$ for all $a, z$.
-Then $Y^a \ind Z$ for every $a$ [@hernan2020causal, p. 210].
+and marginal [exchangeability](02-randomized-experiments.qmd#def-exchangeability) holds, $Y^{z,a} \ind Z$ for all $a, z$.
+Then the [counterfactual outcome](01-introduction.qmd#def-counterfactual-outcome) under each treatment level is [independent](01-introduction.qmd#def-independence) of the [instrument](#def-instrumental-conditions) [@hernan2020causal, p. 210]:
+
+$$Y^a \ind Z \quad \text{for every } a.$$ {#eq-instrument-exchangeability}
 :::
 
 ::: {.proof}
@@ -111,14 +113,14 @@ so $Y^{z,a} \ind Z$ is the statement $Y^a \ind Z$.
 ::: {#def-causal-instrument}
 ## Causal Instrument
 
-A **causal instrument** is an instrument that has a causal effect on $A$ (book Figure 16.1) [@hernan2020causal, p. 210].
+A **causal instrument** is an instrument that has a [causal effect](01-introduction.qmd#def-individual-causal-effect) on $A$ (book Figure 16.1) [@hernan2020causal, p. 210].
 :::
 
 ::: {#def-surrogate-instrument}
 ## Surrogate Instrument
 
 A **surrogate instrument** is a measured variable $Z$ that has no effect on $A$,
-is associated with an unmeasured causal instrument $U_Z$ (book Figure 16.2),
+is [associated](01-introduction.qmd#def-association) with an unmeasured causal instrument $U_Z$ (book Figure 16.2),
 and meets the instrumental conditions in this form [@hernan2020causal, p. 210]:
 
 - (i) $Z$ is associated with $A$, because of $U_Z$;
@@ -126,12 +128,12 @@ and meets the instrumental conditions in this form [@hernan2020causal, p. 210]:
 - (iii) $Z$ and $Y$ share no causes other than $U_Z$.
 :::
 
-In the book's Figure 16.2, $U_Z \rightarrow Z$ and $U_Z \rightarrow A \rightarrow Y$, with $U$ a common cause of $A$ and $Y$.
+In the book's Figure 16.2, $U_Z \rightarrow Z$ and $U_Z \rightarrow A \rightarrow Y$, with $U$ a [common cause](07-confounding.qmd#def-confounding) of $A$ and $Y$.
 
 ::: {.notes}
 Both kinds of instrument can be used for IV estimation, with caveats discussed in Section 16.4.
 The book's Figure 16.3 shows a more unusual surrogate instrument:
-$Z$ and $U_Z$ become associated because the analysis is restricted to a selected population,
+$Z$ and $U_Z$ become [associated](01-introduction.qmd#def-association) because the analysis is restricted to a selected population,
 i.e., it conditions on a common effect $S$ of $Z$ and $U_Z$ [@hernan2020causal, p. 210].
 :::
 
@@ -142,23 +144,23 @@ i.e., it conditions on a common effect $S$ of $Z$ and $U_Z$ [@hernan2020causal, 
 ::: {#exm-nhefs-candidate-instrument}
 ## Cigarette Price as a Candidate Instrument
 
-To estimate the effect of smoking cessation $A$ on weight gain $Y$, the book proposes
-$Z = 1$ if a pack of cigarettes cost more than \$1.50 on average in the individual's U.S. state of birth,
-and $Z = 0$ otherwise [@hernan2020causal, p. 210].
+To [estimate](10-random-variability.qmd#def-estimate) the effect of smoking cessation $A$ on weight gain $Y$,
+the book proposes a high cigarette price as the [instrument](#def-instrumental-conditions) [@hernan2020causal, p. 210].
+Its $Z$ indicates whether a pack of cigarettes cost more than \$1.50 on average in the individual's U.S. state of birth.
 
 - Condition (i) can be checked:
   $\Pr[A = 1 \given Z = 1] = 25.8\%$ and $\Pr[A = 1 \given Z = 0] = 19.5\%$,
-  a risk difference of about 6%.
-  The association is weak (Section 16.5).
-- $Z$ is a surrogate instrument (@def-surrogate-instrument):
-  price in the state of **birth** would be associated with quitting through $U_Z$, the unmeasured price in the place of **residence**.
+  a [risk difference](01-introduction.qmd#def-association-measures) of about 6%.
+  The [association](01-introduction.qmd#def-association) is weak (Section 16.5).
+- $Z$ is a [surrogate instrument](#def-surrogate-instrument):
+  price in the state of **birth** would be [associated](01-introduction.qmd#def-association) with quitting through $U_Z$, the unmeasured price in the place of **residence**.
 :::
 
 ::: {.callout-warning title="Two of the Three Conditions Cannot Be Verified"}
 Conditions (ii) and (iii) cannot be verified from data.
 Conditioning on $A$ does not help:
 $A$ is a [collider](06-graphical-representation.qmd#def-collider) on $Z \leftarrow U_Z \rightarrow A \leftarrow U \rightarrow Y$,
-so $Z$ and $Y$ would be associated given $A$ even if (ii) held [@hernan2020causal, p. 211].
+so $Z$ and $Y$ would be [associated](01-introduction.qmd#def-association) given $A$ even if (ii) held [@hernan2020causal, p. 211].
 :::
 
 ::: {.notes}
@@ -180,8 +182,8 @@ and they have no power against most violations, however large the sample [@herna
 ::: {.callout-note title="Fine Point 16.1: Candidate Instruments in Observational Studies"}
 Three common categories [@hernan2020causal, p. 211]:
 
-- **Genetic factors** (@def-mendelian-randomization):
-  a genetic variant associated with $A$ and assumed to be related to $Y$ only through $A$.
+- [**Genetic factors**](#def-mendelian-randomization):
+  a genetic variant [associated](01-introduction.qmd#def-association) with $A$ and assumed to be related to $Y$ only through $A$.
   E.g., for the effect of alcohol on coronary heart disease,
   a variant that changes how the body processes alcohol (such as ALDH2 in Asian populations).
 - **Preference**: a physician's preference for one treatment over another.
@@ -197,7 +199,7 @@ Three common categories [@hernan2020causal, p. 211]:
 ### What an Instrument Alone Buys: Bounds
 
 ::: {.callout-warning title="An Instrument Alone Does Not Identify the Average Causal Effect"}
-Under conditions (i)-(iii) alone, the average causal effect is **not** point identified.
+Under conditions (i)-(iii) alone, the [average causal effect](01-introduction.qmd#def-average-causal-effect) is **not** point [identified](01-introduction.qmd#def-identified-ch1).
 Only upper and lower bounds are,
 and they are typically wide and often include the null [@hernan2020causal, p. 212].
 In the smoking example, the bounds would only say that quitting can cause weight gain, weight loss, or no change.
@@ -215,33 +217,34 @@ The ends of the narrowed range are called **bounds**.
 ---
 
 ::: {#prp-bounds-from-data-alone}
-## Bounds from the Data Alone
+## The Data Alone Bound the Causal Risk Difference <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
 
 Let $A$ and $Y$ be dichotomous and suppose [consistency](01-introduction.qmd#def-consistency-ch1) holds.
-Then, with no further assumptions, $\Pr[Y^{a=1} = 1] - \Pr[Y^{a=0} = 1]$ is at least
+Then, with no further assumptions, the data bound the [causal risk difference](01-introduction.qmd#def-causal-risk-difference) on both sides:
+$\Pr[Y^{a=1} = 1] - \Pr[Y^{a=0} = 1]$ is at least
 
-$$\Pr[Y = 1, A = 1] - \Pr[Y = 1, A = 0] - \Pr[A = 1]$$
+$$\Pr[Y = 1, A = 1] - \Pr[Y = 1, A = 0] - \Pr[A = 1]$$ {#eq-bounds-from-data-alone}
 
 and at most
 
-$$\Pr[Y = 1, A = 1] - \Pr[Y = 1, A = 0] + \Pr[A = 0].$$
+$$\Pr[Y = 1, A = 1] - \Pr[Y = 1, A = 0] + \Pr[A = 0].$$ {#eq-bounds-from-data-alone-2}
 
 These bounds are a distance of 1 apart, half the distance between the a priori limits $-1$ and $1$,
 and they always include 0 [@hernan2020causal, p. 212].
 :::
 
 ::: {.proof}
-Split each counterfactual risk by the treatment received, and use consistency for the observed part:
+Split each [counterfactual risk](01-introduction.qmd#def-counterfactual-risk) by the treatment received, and use [consistency](01-introduction.qmd#def-consistency-ch1) for the observed part:
 
 $$
 \begin{aligned}
 \Pr[Y^{a=1} = 1] &= \Pr[Y = 1, A = 1] + \Pr[Y^{a=1} = 1, A = 0] \\
 \Pr[Y^{a=0} = 1] &= \Pr[Y = 1, A = 0] + \Pr[Y^{a=0} = 1, A = 1]
 \end{aligned}
-$$
+$$ {#eq-bounds-from-data-alone-proof}
 
-The last term of the first line is unknown but lies between 0 and $\Pr[A = 0]$;
-the last term of the second line is unknown but lies between 0 and $\Pr[A = 1]$.
+The last term of the first line is unknown but lies between 0 and $\Pr[A = 0]$.
+The last term of the second line is unknown but lies between 0 and $\Pr[A = 1]$.
 The difference is smallest when the first is 0 and the second is $\Pr[A = 1]$,
 and largest when the first is $\Pr[A = 0]$ and the second is 0.
 
@@ -253,25 +256,30 @@ and the upper bound is at least 0 because $\Pr[Y = 1, A = 0] \le \Pr[A = 0]$.
 ---
 
 ::: {#prp-natural-bounds}
-## Natural Bounds
+## Natural Bounds: An Instrument Bounds the Causal Risk Difference <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
 
 Let $Z$, $A$, and $Y$ be dichotomous, with both values of $Z$ possible.
-Suppose consistency holds,
-the population-level exclusion restriction holds, $\E{Y^{z=1,a}} = \E{Y^{z=0,a}}$ for $a = 0, 1$,
-and marginal exchangeability holds, $Y^{z,a} \ind Z$ for all $a, z$.
-Then $\Pr[Y^{a=1} = 1] - \Pr[Y^{a=0} = 1]$ is at least
+Suppose that
 
-$$\Pr[Y = 1, A = 1 \given Z = 1] - \Pr[Y = 1, A = 0 \given Z = 0] - \Pr[A = 1 \given Z = 0]$$
+- [consistency](01-introduction.qmd#def-consistency-ch1) holds;
+- the population-level exclusion restriction holds:
+  $\E{Y^{z=1,a}} = \E{Y^{z=0,a}}$ for $a = 0, 1$; and
+- marginal [exchangeability](02-randomized-experiments.qmd#def-exchangeability) holds: $Y^{z,a} \ind Z$ for all $a, z$.
+
+Then the data within levels of the [instrument](#def-instrumental-conditions) bound the [causal risk difference](01-introduction.qmd#def-causal-risk-difference) on both sides:
+$\Pr[Y^{a=1} = 1] - \Pr[Y^{a=0} = 1]$ is at least
+
+$$\Pr[Y = 1, A = 1 \given Z = 1] - \Pr[Y = 1, A = 0 \given Z = 0] - \Pr[A = 1 \given Z = 0]$$ {#eq-natural-bounds}
 
 and at most
 
-$$\Pr[Y = 1, A = 1 \given Z = 1] - \Pr[Y = 1, A = 0 \given Z = 0] + \Pr[A = 0 \given Z = 1].$$
+$$\Pr[Y = 1, A = 1 \given Z = 1] - \Pr[Y = 1, A = 0 \given Z = 0] + \Pr[A = 0 \given Z = 1].$$ {#eq-natural-bounds-2}
 
 The distance between these **natural bounds** is $\Pr[A = 1 \given Z = 0] + \Pr[A = 0 \given Z = 1]$ [@hernan2020causal, p. 212].
 :::
 
 ::: {.proof}
-By consistency, $Y^a = Y^{z,a}$ for an individual with $Z = z$, so for each $a$
+By [consistency](01-introduction.qmd#def-consistency-ch1), $Y^a = Y^{z,a}$ for an individual with $Z = z$, so for each $a$
 
 $$
 \begin{aligned}
@@ -280,17 +288,17 @@ $$
 &= \E{Y^{z',a}} && \text{(exclusion restriction, for either value } z'\text{)} \\
 &= \condE{Y^{z',a}}{Z = z'} && (Y^{z',a} \ind Z)
 \end{aligned}
-$$
+$$ {#eq-natural-bounds-proof}
 
 So $\Pr[Y^a = 1]$ can be computed within either level of $Z$.
-Use $z' = 1$ for $a = 1$ and $z' = 0$ for $a = 0$, and split by the treatment received as in @prp-bounds-from-data-alone:
+Use the level of $Z$ that equals $a$, and split by the treatment received as in @prp-bounds-from-data-alone:
 
 $$
 \begin{aligned}
 \Pr[Y^{a=1} = 1] &= \Pr[Y = 1, A = 1 \given Z = 1] + \Pr[Y^{z=1,a=1} = 1, A = 0 \given Z = 1] \\
 \Pr[Y^{a=0} = 1] &= \Pr[Y = 1, A = 0 \given Z = 0] + \Pr[Y^{z=0,a=0} = 1, A = 1 \given Z = 0]
 \end{aligned}
-$$
+$$ {#eq-natural-bounds-proof-2}
 
 The unknown term in the first line lies between 0 and $\Pr[A = 0 \given Z = 1]$,
 and the unknown term in the second line lies between 0 and $\Pr[A = 1 \given Z = 0]$.
@@ -301,9 +309,9 @@ and subtracting the lower from the upper gives the distance between them.
 ---
 
 ::: {#exm-natural-bounds-width}
-## How Little a Weak Instrument Narrows the Bounds
+## A Weak Instrument Barely Narrows the Bounds
 
-Suppose the outcome in the NHEFS example were dichotomous, such as "gained any weight".
+Suppose the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) in the NHEFS example were dichotomous, such as "gained any weight".
 With the proportions of @exm-nhefs-candidate-instrument, the natural bounds would be
 
 $$
@@ -312,28 +320,28 @@ $$
 &= 0.195 + (1 - 0.258) \\
 &= 0.937
 \end{aligned}
-$$
+$$ {#eq-natural-bounds-width}
 
 apart, barely narrower than the distance of 1 from the data alone.
 With perfect adherence in a trial, the distance would be $0 + 0 = 0$:
-the effect would be point identified.
+the effect would be point [identified](01-introduction.qmd#def-identified-ch1).
 :::
 
 ::: {.callout-note title="Technical Point 16.2: Partial Identification (Bounds)"}
-For a dichotomous $Y$, the average causal effect $\Pr[Y^{a=1} = 1] - \Pr[Y^{a=0} = 1]$ lies a priori between $-1$ and $1$.
+For a dichotomous $Y$, the [average causal effect](01-introduction.qmd#def-average-causal-effect) $\Pr[Y^{a=1} = 1] - \Pr[Y^{a=0} = 1]$ lies a priori between $-1$ and $1$.
 
-- The data alone halve that range (@prp-bounds-from-data-alone).
+- [The data alone](#prp-bounds-from-data-alone) halve that range.
 - With an instrument, coded so that $\Pr[A = 1 \given Z = 1] > \Pr[A = 1 \given Z = 0]$,
-  the natural bounds (@prp-natural-bounds) are less than 1 apart.
+  the [natural bounds](#prp-natural-bounds) are less than 1 apart.
   Both pairs of bounds hold, so the effect lies where the two ranges overlap.
-- **Sharp bounds**, sometimes narrower still, are available under joint exchangeability (Technical Point 16.1).
+- **Sharp bounds**, sometimes narrower still, are available under joint [exchangeability](02-randomized-experiments.qmd#def-exchangeability) (Technical Point 16.1).
 
 These bounds are often too wide to be informative.
 Sufficiently strong parametric assumptions about the effect of $A$ on $Y$ (Section 16.2 onward) collapse them to a single number [@hernan2020causal, p. 212].
 :::
 
 ::: {.notes}
-For a continuous $Y$, bounds require choosing a minimum and maximum possible outcome,
+For a continuous $Y$, bounds require choosing a minimum and maximum possible [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome),
 and their width depends on that choice [@hernan2020causal, p. 212].
 :::
 
@@ -348,27 +356,38 @@ For a dichotomous instrument $Z$, the **usual IV estimand** is
 
 $$
 \frac{\condE{Y}{Z = 1} - \condE{Y}{Z = 0}}{\condE{A}{Z = 1} - \condE{A}{Z = 0}}
-$$
+$$ {#eq-usual-iv-estimand}
 
 [@hernan2020causal, p. 213].
 :::
 
 For a dichotomous treatment, $\condE{A}{Z = z} = \Pr[A = 1 \given Z = z]$.
-The usual IV estimand equals the average causal effect $\E{Y^{a=1}} - \E{Y^{a=0}}$
+The [usual IV estimand](#def-usual-iv-estimand) equals the [average causal effect](01-introduction.qmd#def-average-causal-effect) $\E{Y^{a=1}} - \E{Y^{a=0}}$
 if $Z$ meets (i)-(iii) and a fourth condition (iv), described in Section 16.3, also holds.
 
 ::: {.notes}
 
 ::: {#prp-iv-estimand-covariance}
-## The Covariance Form
+## The Usual IV Estimand Is a Ratio of Covariances <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
 
-For a continuous instrument, the usual IV estimand is $\Cov{Y, Z} / \Cov{A, Z}$ [@hernan2020causal, p. 213, margin note].
-If $Z$ is dichotomous with $0 < \Pr[Z = 1] < 1$, $Y$ and $A$ have finite means, and $\condE{A}{Z = 1} \neq \condE{A}{Z = 0}$,
-this ratio equals the estimand of @def-usual-iv-estimand.
+Suppose that
+
+- $Z$ is dichotomous, with $\Pr[Z = 1] \in (0, 1)$;
+- $Y$ and $A$ have finite means; and
+- $Z$ is [associated](01-introduction.qmd#def-association) with $A$: $\condE{A}{Z = 1} \neq \condE{A}{Z = 0}$.
+
+Then the [usual IV estimand](#def-usual-iv-estimand) is the covariance of [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) and [instrument](#def-instrumental-conditions)
+divided by the covariance of treatment and instrument:
+
+$$
+\frac{\condE{Y}{Z = 1} - \condE{Y}{Z = 0}}{\condE{A}{Z = 1} - \condE{A}{Z = 0}} = \frac{\Cov{Y, Z}}{\Cov{A, Z}} .
+$$ {#eq-iv-estimand-covariance}
+
+For a continuous instrument, the ratio of covariances is the definition of the usual IV estimand [@hernan2020causal, p. 213, margin note].
 :::
 
 ::: {.proof}
-Let $p = \Pr[Z = 1]$.
+Let $p$ denote $\Pr[Z = 1]$.
 For $X = Y$ or $X = A$,
 
 $$
@@ -377,7 +396,7 @@ $$
 &= p \, \condE{X}{Z = 1} - \paren{p \, \condE{X}{Z = 1} + (1 - p) \, \condE{X}{Z = 0}} p \\
 &= p (1 - p) \paren{\condE{X}{Z = 1} - \condE{X}{Z = 0}}.
 \end{aligned}
-$$
+$$ {#eq-iv-estimand-covariance-proof}
 
 The factor $p (1 - p) > 0$ cancels in the ratio.
 :::
@@ -394,15 +413,15 @@ The factor $p (1 - p) > 0$ cancels in the ratio.
 - **Denominator**: the effect of $Z$ on $A$, a measure of **adherence**.
 
 Both can be estimated without adjustment because $Z$ is randomized.
-With perfect adherence the denominator is 1 and the IV estimand equals the intention-to-treat effect.
+With perfect adherence the denominator is 1 and the IV [estimand](10-random-variability.qmd#def-estimand) equals the intention-to-treat effect.
 As adherence worsens, the denominator approaches 0,
 and the IV estimand grows relative to the intention-to-treat effect.
 :::
 
 ::: {.notes}
-So the IV estimand avoids adjusting for confounders by **inflating** the effect of assignment.
-In observational studies the denominator is the effect of a causal instrument on $A$ (Figure 16.1),
-or the noncausal association between a surrogate instrument and $A$ (Figures 16.2 and 16.3) [@hernan2020causal, p. 213].
+So the IV [estimand](10-random-variability.qmd#def-estimand) avoids adjusting for [confounders](07-confounding.qmd#def-confounder-ch7) by **inflating** the effect of assignment.
+In [observational studies](03-observational-studies.qmd#def-observational-study) the denominator is the effect of a causal instrument on $A$ (Figure 16.1),
+or the [noncausal](06-graphical-representation.qmd#def-path) [association](01-introduction.qmd#def-association) between a surrogate instrument and $A$ (Figures 16.2 and 16.3) [@hernan2020causal, p. 213].
 :::
 
 ---
@@ -411,7 +430,7 @@ or the noncausal association between a surrogate instrument and $A$ (Figures 16.
 ## Standard IV Estimator
 
 The **standard IV estimator**, also called the **Wald estimator**,
-is the usual IV estimand (@def-usual-iv-estimand) with sample means in place of the four conditional means
+is the [usual IV estimand](#def-usual-iv-estimand) with sample means in place of the four conditional means
 [@hernan2020causal, p. 213].
 :::
 
@@ -426,16 +445,16 @@ $$
 \hE{A \given Z = 1} - \hE{A \given Z = 0} &= 0.2578 - 0.1951 = 0.0627 \\
 \text{IV estimate} &= \frac{0.1503}{0.0627} \approx 2.4 \text{ kg}.
 \end{aligned}
-$$
+$$ {#eq-nhefs-iv}
 
-Under (i)-(iv), this estimates the average causal effect of smoking cessation on weight gain.
+Under (i)-(iv), this [estimates](10-random-variability.qmd#def-estimate) the [average causal effect](01-introduction.qmd#def-average-causal-effect) of smoking cessation on weight gain.
 :::
 
 ::: {.notes}
 The numerator difference is reported to four decimals (0.1503), presumably computed from unrounded means;
 the rounded means shown give $2.686 - 2.536 = 0.150$.
-The book excludes individuals with a missing outcome or instrument for simplicity;
-in practice IP weighting could adjust for the resulting selection bias [@hernan2020causal, p. 213].
+The book excludes individuals with a missing [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) or instrument for simplicity;
+in practice [IP weighting](02-randomized-experiments.qmd#def-ip-weights) could adjust for the resulting [selection bias](08-selection-bias.qmd#def-selection-bias) [@hernan2020causal, p. 213].
 :::
 
 ---
@@ -445,18 +464,24 @@ in practice IP weighting could adjust for the resulting selection bias [@hernan2
 ::: {#alg-two-stage-least-squares}
 ## Two-Stage Least Squares
 
-1. Fit the first-stage treatment model $\condE{A}{Z} = \alpha_0 + \alpha_1 Z$ by least squares
-   and compute the predicted value $\hE{A \given Z}$ for each individual.
-2. Fit the second-stage outcome model $\condE{Y}{Z} = \beta_0 + \beta_1 \hE{A \given Z}$ by least squares.
-   The estimate is $\hb_1$.
+1. Fit the first-stage treatment [model](11-why-model.qmd#def-model) $\condE{A}{Z} = \alpha_0 + \alpha_1 Z$ by least squares
+   and compute the [predicted value](11-why-model.qmd#def-ols) $\hE{A \given Z}$ for each individual.
+2. Fit the second-stage [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) model $\condE{Y}{Z} = \beta_0 + \beta_1 \hE{A \given Z}$ by least squares.
+   The [estimate](10-random-variability.qmd#def-estimate) is $\hb_1$.
 :::
 
 ::: {#prp-tsls-equals-wald}
-## Two-Stage Least Squares Gives the Standard IV Estimate
+## Two-Stage Least Squares Gives the Standard IV Estimate <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
 
 Let $Z$ be dichotomous, with both values in the sample,
 and suppose the sample means of $A$ differ between $Z = 1$ and $Z = 0$.
-Then $\hb_1$ from Algorithm [-@alg-two-stage-least-squares] equals the standard IV estimate (@def-standard-iv-estimator).
+Then $\hb_1$ from Algorithm [-@alg-two-stage-least-squares] equals the [standard IV estimate](#def-standard-iv-estimator):
+
+$$
+\hb_1 = \frac{\hE{Y \given Z = 1} - \hE{Y \given Z = 0}}{\hE{A \given Z = 1} - \hE{A \given Z = 0}},
+$$ {#eq-tsls-equals-wald}
+
+where $\hE{\cdot \given Z = z}$ denotes the sample mean among individuals with $Z = z$.
 :::
 
 ::: {.proof}
@@ -471,14 +496,16 @@ $$
 &= \hb_1 \paren{\hE{A \given Z = 1} - \hE{A \given Z = 0}} \\
 \hb_1 &= \frac{\hE{Y \given Z = 1} - \hE{Y \given Z = 0}}{\hE{A \given Z = 1} - \hE{A \given Z = 0}}.
 \end{aligned}
-$$
+$$ {#eq-tsls-equals-wald-proof}
 :::
 
 In NHEFS, two-stage least squares therefore gives 2.4 kg again [@hernan2020causal, p. 213].
 
 ::: {.notes}
-The numerator and the denominator can also be estimated separately with two saturated linear models,
-$\condE{Y}{Z} = \beta_0 + \beta_1 Z$ and $\condE{A}{Z} = \alpha_0 + \alpha_1 Z$.
+Two saturated [linear models](11-why-model.qmd#def-linear-model) can also [estimate](10-random-variability.qmd#def-estimate) the numerator and the denominator separately:
+
+- $\condE{Y}{Z} = \beta_0 + \beta_1 Z$ for the numerator, and
+- $\condE{A}{Z} = \alpha_0 + \alpha_1 Z$ for the denominator.
 :::
 
 ---
@@ -491,23 +518,23 @@ $\condE{Y}{Z} = \beta_0 + \beta_1 Z$ and $\condE{A}{Z} = \alpha_0 + \alpha_1 Z$.
 In NHEFS [@hernan2020causal, pp. 213-214]:
 
 - the 95% confidence interval around 2.4 kg is $-36.5$ to $41.3$ kg;
-- the first-stage F-statistic is 0.8, far below the rule-of-thumb value of 10 that marks an instrument as weak (@def-statistically-weak-instrument).
+- the first-stage F-statistic is 0.8, far below the conventional cutoff of 10 that marks an [instrument](#def-instrumental-conditions) as [statistically weak](#def-statistically-weak-instrument).
 :::
 
 ::: {.notes}
-The assumptions implicit in two-stage least squares can be made explicit with additive or multiplicative **structural mean models** (@def-additive-smm and @def-multiplicative-smm),
-whose parameters can be estimated by g-estimation.
-When the analysis must adjust for measured common causes of $Z$ and $Y$,
-choosing between two-stage least squares and structural mean models involves trade-offs similar to those between outcome regression and structural nested models (Chapters 14 and 15) [@hernan2020causal, p. 214].
+The assumptions implicit in two-stage least squares can be made explicit with additive or multiplicative **structural mean [models](11-why-model.qmd#def-model)** (@def-additive-smm and @def-multiplicative-smm),
+whose [parameters](11-why-model.qmd#def-parametric-conditional-mean-model) can be estimated by g-estimation.
+When the analysis must adjust for measured [common causes](07-confounding.qmd#def-confounding) of $Z$ and $Y$,
+choosing between two-stage least squares and structural mean models involves trade-offs similar to those between [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) regression and structural nested models (Chapters 14 and 15) [@hernan2020causal, p. 214].
 
-All of these estimators estimate the average causal effect only if a fourth identifying condition holds.
+All of these [estimators](01-introduction.qmd#def-estimator-ch1) [estimate](10-random-variability.qmd#def-estimate) the [average causal effect](01-introduction.qmd#def-average-causal-effect) only if a fourth identifying condition holds.
 :::
 
 ## 16.3 A Fourth Identifying Condition: Homogeneity (pp. 214-217)
 
 ---
 
-Conditions (i)-(iii) do not make the usual IV estimand equal the average causal effect.
+Conditions (i)-(iii) do not make the [usual IV estimand](#def-usual-iv-estimand) equal the [average causal effect](01-introduction.qmd#def-average-causal-effect).
 Closing the gap takes a fourth condition, **effect homogeneity (iv)**.
 The book describes four versions, in order of historical appearance,
 and then a more general one [@hernan2020causal, pp. 214-216].
@@ -515,24 +542,24 @@ and then a more general one [@hernan2020causal, pp. 214-216].
 ::: {#def-homogeneity-constant-effect}
 ## Homogeneity as a Constant Effect
 
-The effect of $A$ on $Y$ is the same for every individual:
+Under this version, the effect of $A$ on $Y$ is the same for every individual:
 $Y_i^{a=1} - Y_i^{a=0}$ does not depend on $i$.
 :::
 
 E.g., quitting makes everyone gain exactly 2.4 kg.
-This is additive [rank preservation](14-g-estimation-structural-nested-models.qmd#def-rank-preservation) (Section 14.4):
+A [constant effect](#def-homogeneity-constant-effect) is [additive rank preservation](14-g-estimation-structural-nested-models.qmd#def-additive-rank-preservation) (Section 14.4):
 implausible for most treatments,
-and impossible for dichotomous outcomes except when treatment affects no one, harms everyone, or helps everyone.
+and impossible for dichotomous [outcomes](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) except when treatment affects no one, harms everyone, or helps everyone.
 
 ---
 
 ::: {#def-homogeneity-across-instrument}
 ## Homogeneity Across Levels of the Instrument
 
-For dichotomous $Z$ and $A$, the average causal effect of $A$ on $Y$ is the same at both levels of $Z$,
+For dichotomous $Z$ and $A$, the [average causal effect](01-introduction.qmd#def-average-causal-effect) of $A$ on $Y$ is the same at both levels of $Z$,
 among the treated and among the untreated:
 
-$$\condE{Y^{a=1} - Y^{a=0}}{Z = 1, A = a} = \condE{Y^{a=1} - Y^{a=0}}{Z = 0, A = a} \quad \text{for } a = 0, 1.$$
+$$\condE{Y^{a=1} - Y^{a=0}}{Z = 1, A = a} = \condE{Y^{a=1} - Y^{a=0}}{Z = 0, A = a} \quad \text{for } a = 0, 1.$$ {#eq-homogeneity-across-instrument}
 :::
 
 E.g., among quitters, the average effect of quitting is the same for people born in high-price and in low-price states,
@@ -543,7 +570,7 @@ Condition (iii) does not imply this version:
 even when $Y^a \ind Z$ holds, $Y^a \ind Z \given A$ generally does not,
 so the treatment effect may vary with $Z$ among the treated or the untreated [@hernan2020causal, p. 214].
 It is also hard for subject-matter experts to argue for,
-which motivates versions stated in terms of the confounders $U$.
+which motivates versions stated in terms of the [confounders](07-confounding.qmd#def-confounder-ch7) $U$.
 :::
 
 ---
@@ -551,21 +578,21 @@ which motivates versions stated in terms of the confounders $U$.
 ::: {#def-homogeneity-across-confounder}
 ## Homogeneity Across Levels of the Confounder
 
-The unmeasured confounder $U$ does not modify the effect of $A$ on $Y$ on the additive scale:
+Under this version, the unmeasured [confounder](07-confounding.qmd#def-confounder-ch7) $U$ does not modify the effect of $A$ on $Y$ on the additive scale:
 
-$$\condE{Y^{a=1}}{U} - \condE{Y^{a=0}}{U} = \E{Y^{a=1}} - \E{Y^{a=0}}.$$
+$$\condE{Y^{a=1}}{U} - \condE{Y^{a=0}}{U} = \E{Y^{a=1}} - \E{Y^{a=0}}.$$ {#eq-homogeneity-across-confounder}
 :::
 
-E.g., if prior smoking intensity is an unmeasured confounder,
+E.g., if prior smoking intensity is an unmeasured [confounder](07-confounding.qmd#def-confounder-ch7),
 the average effect of quitting is the same for light and heavy smokers.
-This is often implausible, because an unmeasured confounder may well be an effect modifier too.
+This sameness is often implausible, because an unmeasured confounder may well be an [effect modifier](04-effect-modification.qmd#def-effect-modification) too.
 
 ::: {#def-homogeneity-instrument-association}
 ## Homogeneity of the Instrument-Treatment Association
 
-The association between $Z$ and $A$ is the same, on the additive scale, at every level of the unmeasured confounder $U$:
+Under this version, the [association](01-introduction.qmd#def-association) between $Z$ and $A$ is the same, on the additive scale, at every level of the unmeasured [confounder](07-confounding.qmd#def-confounder-ch7) $U$:
 
-$$\condE{A}{Z = 1, U} - \condE{A}{Z = 0, U} = \condE{A}{Z = 1} - \condE{A}{Z = 0}.$$
+$$\condE{A}{Z = 1, U} - \condE{A}{Z = 0, U} = \condE{A}{Z = 1} - \condE{A}{Z = 0}.$$ {#eq-homogeneity-instrument-association}
 :::
 
 E.g., a high price raises the probability of quitting by 6 percentage points among light smokers and among heavy smokers alike.
@@ -573,58 +600,60 @@ E.g., a high price raises the probability of quitting by 6 percentage points amo
 ::: {.notes}
 A constant effect was implicitly assumed in many early IV analyses that used two-stage least squares.
 
-Hernán and Robins showed that if $U$ is an additive effect modifier,
-homogeneity across levels of the instrument (@def-homogeneity-across-instrument) would not be a reasonable belief either [@hernan2020causal, p. 215].
+Hernán and Robins showed that if $U$ is an additive [effect modifier](04-effect-modification.qmd#def-effect-modification),
+[homogeneity across levels of the instrument](#def-homogeneity-across-instrument) would not be a reasonable belief either [@hernan2020causal, p. 215].
 :::
 
 ---
 
 ### The General Homogeneity Condition
 
-Write $e(U)$ for how the average effect of $A$ on $Y$ varies with $U$,
-and $t(U)$ for how the $Z$-$A$ association varies with $U$:
+Let $e(U)$ denote the average effect of $A$ on $Y$ at each level of $U$,
+and let $t(U)$ denote the $Z$-$A$ [association](01-introduction.qmd#def-association) at each level of $U$:
 
 $$
 \begin{aligned}
 e(U) &\eqdef \condE{Y^{a=1} - Y^{a=0}}{U} \\
 t(U) &\eqdef \condE{A}{Z = 1, U} - \condE{A}{Z = 0, U}
 \end{aligned}
-$$
+$$ {#eq-general-homogeneity-condition}
 
 ::: {#def-general-homogeneity}
 ## Uncorrelated Effect and Association
 
-The **general homogeneity condition** holds when the effect of $A$ on $Y$ and the $Z$-$A$ association are uncorrelated across levels of $U$:
+The **general homogeneity condition** holds when the effect of $A$ on $Y$ and the $Z$-$A$ [association](01-introduction.qmd#def-association) are uncorrelated across levels of $U$:
 
 $$
-\Cov{e(U), t(U)} = \Cov{\condE{Y^{a=1} - Y^{a=0}}{U},\ \condE{A}{Z = 1, U} - \condE{A}{Z = 0, U}} = 0
-$$
+\Cov{e(U), t(U)} = 0
+$$ {#eq-general-homogeneity}
 
 [@hernan2020causal, pp. 215-216].
 :::
 
 ::: {#thm-general-homogeneity}
-## The Usual IV Estimand Under General Homogeneity
+## Under General Homogeneity, the Usual IV Estimand Is the Average Causal Effect <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
 
-Let $Z$ and $A$ be dichotomous, with $0 < \Pr[Z = 1] < 1$ and $\E{\abs{Y^a}} < \infty$ for $a = 0, 1$.
+Let $Z$ and $A$ be dichotomous, with $\Pr[Z = 1] \in (0, 1)$ and $\E{\abs{Y^a}} < \infty$ for $a = 0, 1$.
 Suppose that
 
-- $Z$ is associated with $A$: $\condE{A}{Z = 1} \neq \condE{A}{Z = 0}$;
-- the independences of the book's Figure 16.1 hold: $U \ind Z$, and $Y^a \ind (A, Z) \given U$ for $a = 0, 1$;
-- consistency holds, $Y = Y^A$; and
-- the general homogeneity condition holds, $\Cov{e(U), t(U)} = 0$ (@def-general-homogeneity).
+- the [instrument](#def-instrumental-conditions) is [associated](01-introduction.qmd#def-association) with treatment: $\condE{A}{Z = 1} \neq \condE{A}{Z = 0}$;
+- the [independences](01-introduction.qmd#def-independence) of the book's Figure 16.1 hold: $U \ind Z$, and $Y^a \ind (A, Z) \given U$ for $a = 0, 1$;
+- [consistency](01-introduction.qmd#def-consistency-ch1) holds: $Y = Y^A$; and
+- the [general homogeneity condition](#def-general-homogeneity) holds: $\Cov{e(U), t(U)} = 0$.
 
-Then the average causal effect equals the usual IV estimand:
+Then the [average causal effect](01-introduction.qmd#def-average-causal-effect) equals the [usual IV estimand](#def-usual-iv-estimand):
 
 $$
 \E{Y^{a=1} - Y^{a=0}} = \frac{\condE{Y}{Z = 1} - \condE{Y}{Z = 0}}{\condE{A}{Z = 1} - \condE{A}{Z = 0}} .
-$$
+$$ {#eq-general-homogeneity-2}
 :::
 
 ---
 
 ::: {.proof}
-Write $p_z(U) = \Pr[A = 1 \given Z = z, U]$, so $t(U) = p_1(U) - p_0(U)$.
+Let $p_z(U)$ denote $\Pr[A = 1 \given Z = z, U]$, so that
+
+$$t(U) = p_1(U) - p_0(U).$$ {#eq-general-homogeneity-proof-t}
 
 **Step 1: the denominator is $\E{t(U)}$.**
 For each $z$,
@@ -634,12 +663,17 @@ $$
 \condE{A}{Z = z} &= \condE{p_z(U)}{Z = z} && \text{(iterated expectations)} \\
 &= \E{p_z(U)} && (U \ind Z)
 \end{aligned}
-$$
+$$ {#eq-general-homogeneity-proof}
 
-and subtracting the $z = 0$ line from the $z = 1$ line gives $\condE{A}{Z = 1} - \condE{A}{Z = 0} = \E{t(U)}$.
+and subtracting the $z = 0$ line from the $z = 1$ line gives
+
+$$\condE{A}{Z = 1} - \condE{A}{Z = 0} = \E{t(U)}.$$ {#eq-general-homogeneity-proof-denominator}
 
 **Step 2: the numerator is $\E{e(U)\,t(U)}$.**
-By consistency, $Y = A \, Y^{a=1} + (1 - A) \, Y^{a=0}$.
+By [consistency](01-introduction.qmd#def-consistency-ch1),
+
+$$Y = A \, Y^{a=1} + (1 - A) \, Y^{a=0}.$$ {#eq-general-homogeneity-proof-consistency}
+
 So
 
 $$
@@ -649,12 +683,12 @@ $$
 &= p_z(U) \, \condE{Y^{a=1}}{U} + (1 - p_z(U)) \, \condE{Y^{a=0}}{U} \\
 &= p_z(U) \, e(U) + \condE{Y^{a=0}}{U}.
 \end{aligned}
-$$
+$$ {#eq-general-homogeneity-proof-2}
 
 The second line uses $Y^a \ind (A, Z) \given U$, and the third collects the terms with $p_z(U)$.
 Averaging over $U$, whose distribution does not depend on $Z$,
 
-$$\condE{Y}{Z = z} = \E{p_z(U) \, e(U)} + \E{Y^{a=0}}.$$
+$$\condE{Y}{Z = z} = \E{p_z(U) \, e(U)} + \E{Y^{a=0}}.$$ {#eq-general-homogeneity-proof-5}
 
 The last term cancels in the difference:
 
@@ -664,7 +698,7 @@ $$
 &= \E{p_1(U) \, e(U)} - \E{p_0(U) \, e(U)} \\
 &= \E{e(U) \, t(U)}.
 \end{aligned}
-$$
+$$ {#eq-general-homogeneity-proof-3}
 
 **Step 3: use the zero covariance.**
 
@@ -674,7 +708,7 @@ $$
 &= \E{e(U)}\, \E{t(U)} && (\Cov{e(U), t(U)} = 0) \\
 &= \E{Y^{a=1} - Y^{a=0}} \paren{\condE{A}{Z = 1} - \condE{A}{Z = 0}}. && \text{(iterated expectations; Step 1)}
 \end{aligned}
-$$
+$$ {#eq-general-homogeneity-proof-4}
 
 Dividing both sides by the denominator, which is not 0, gives the result.
 :::
@@ -682,29 +716,34 @@ Dividing both sides by the denominator, which is not 0, gives the result.
 ---
 
 ::: {#cor-homogeneity-special-cases}
-## Special Cases of the General Condition
+## Each of Three Simpler Conditions Makes the Usual IV Estimand Causal <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
 
-The general homogeneity condition holds under any one of
+Suppose the conditions of @thm-general-homogeneity hold,
+except that the [general homogeneity condition](#def-general-homogeneity) is replaced by any one of
 
-- a constant effect (@def-homogeneity-constant-effect, a case we add to the book's),
-- homogeneity across levels of the confounder (@def-homogeneity-across-confounder), or
-- homogeneity of the instrument-treatment association (@def-homogeneity-instrument-association).
+- a [constant effect](#def-homogeneity-constant-effect), a case we add to the book's;
+- [homogeneity across levels of the confounder](#def-homogeneity-across-confounder); or
+- [homogeneity of the instrument-treatment association](#def-homogeneity-instrument-association).
 
-So, under the other conditions of @thm-general-homogeneity,
-each of them makes the usual IV estimand equal the average causal effect [@hernan2020causal, p. 216].
+Then the [usual IV estimand](#def-usual-iv-estimand) equals the [average causal effect](01-introduction.qmd#def-average-causal-effect) [@hernan2020causal, p. 216]:
+
+$$
+\frac{\condE{Y}{Z = 1} - \condE{Y}{Z = 0}}{\condE{A}{Z = 1} - \condE{A}{Z = 0}} = \E{Y^{a=1} - Y^{a=0}} .
+$$ {#eq-homogeneity-special-cases}
 :::
 
 ::: {.proof}
-The first two make $e(U)$ a constant, and the third makes $t(U)$ a constant.
-The covariance of any variable with a constant is 0.
+Conditions one and two make $e(U)$ a constant, and condition three makes $t(U)$ a constant.
+The covariance of any variable with a constant is 0,
+so the [general homogeneity condition](#def-general-homogeneity) holds, and @thm-general-homogeneity applies.
 :::
 
 ::: {.callout-note title="Technical Point 16.5: Proof of the General Homogeneity Condition"}
 The proof of @thm-general-homogeneity above follows the book's [@hernan2020causal, p. 217], with each step filled in.
-It rewrites the denominator and the numerator of the usual IV estimand as averages over the unmeasured confounders $U$:
+It rewrites the denominator and the numerator of the usual IV estimand as averages over the unmeasured [confounders](07-confounding.qmd#def-confounder-ch7) $U$:
 $\E{t(U)}$ and $\E{e(U)\, t(U)}$.
 Zero covariance then lets the numerator factor as $\E{e(U)}\, \E{t(U)}$,
-and $\E{e(U)}$ is the average causal effect.
+and $\E{e(U)}$ is the [average causal effect](01-introduction.qmd#def-average-causal-effect).
 :::
 
 ---
@@ -718,17 +757,23 @@ For dichotomous $A$ and $Z$, the saturated **additive structural mean model** is
 
 $$
 \condE{Y^{a=1} - Y^{a=0}}{A = 1, Z} = \beta_0 + \beta_1 Z,
-$$
+$$ {#eq-additive-smm}
 
-or equivalently, under consistency, $\condE{Y - Y^{a=0}}{A, Z} = A (\beta_0 + \beta_1 Z)$ [@hernan2020causal, p. 215].
+[@hernan2020causal, p. 215].
 :::
+
+Under [consistency](01-introduction.qmd#def-consistency-ch1), the same [model](11-why-model.qmd#def-model) can be written for the observed [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome):
+
+$$
+\condE{Y - Y^{a=0}}{A, Z} = A (\beta_0 + \beta_1 Z).
+$$ {#eq-additive-smm-observed}
 
 Here $\beta_0$ is the average effect in the treated with $Z = 0$,
 and $\beta_0 + \beta_1$ the average effect in the treated with $Z = 1$.
-So $\beta_1$ measures additive effect modification by $Z$ among the treated.
+So $\beta_1$ measures additive [effect modification](04-effect-modification.qmd#def-effect-modification) by $Z$ among the treated.
 
 ::: {#prp-additive-smm-iv}
-## The Usual IV Estimand as an Effect in the Treated
+## With No Effect Modification by the Instrument, the Usual IV Estimand Is the Effect in the Treated <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
 
 Let $Z$ and $A$ be dichotomous,
 with finite $\E{\abs{Y^a}}$ for $a = 0, 1$,
@@ -736,20 +781,24 @@ and with $\Pr[Z = z, A = 1] > 0$ for $z = 0, 1$.
 Suppose that
 
 - $\condE{A}{Z = 1} \neq \condE{A}{Z = 0}$;
-- $\condE{Y^{a=0}}{Z = 1} = \condE{Y^{a=0}}{Z = 0}$, as conditions (ii) and (iii) imply (@prp-instrument-exchangeability);
-- consistency holds; and
-- $\beta_1 = 0$ in the additive structural mean model (@def-additive-smm).
+- $\condE{Y^{a=0}}{Z = 1} = \condE{Y^{a=0}}{Z = 0}$, as [conditions (ii) and (iii) imply](#prp-instrument-exchangeability);
+- [consistency](01-introduction.qmd#def-consistency-ch1) holds; and
+- $\beta_1 = 0$ in the [additive structural mean model](#def-additive-smm).
 
-Then $\beta_0$, the average causal effect in the treated, equals the usual IV estimand [@hernan2020causal, p. 215].
+Then $\beta_0$ is the [average causal effect](01-introduction.qmd#def-average-causal-effect) in the treated, and it equals the [usual IV estimand](#def-usual-iv-estimand) [@hernan2020causal, p. 215]:
+
+$$
+\beta_0 = \condE{Y^{a=1} - Y^{a=0}}{A = 1} = \frac{\condE{Y}{Z = 1} - \condE{Y}{Z = 0}}{\condE{A}{Z = 1} - \condE{A}{Z = 0}} .
+$$ {#eq-additive-smm-iv}
 :::
 
 ::: {.proof}
-From the model, $\condE{Y^{a=0}}{A, Z} = \condE{Y}{A, Z} - A(\beta_0 + \beta_1 Z)$.
+From the [model](11-why-model.qmd#def-model), $\condE{Y^{a=0}}{A, Z} = \condE{Y}{A, Z} - A(\beta_0 + \beta_1 Z)$.
 Averaging over $A$ given $Z$,
 
 $$
 \condE{Y^{a=0}}{Z} = \condE{Y}{Z} - (\beta_0 + \beta_1 Z)\, \condE{A}{Z}.
-$$
+$$ {#eq-additive-smm-iv-proof}
 
 Setting $\beta_1 = 0$ and equating the $Z = 1$ and $Z = 0$ values:
 
@@ -759,7 +808,7 @@ $$
 \condE{Y}{Z = 1} - \condE{Y}{Z = 0} &= \beta_0 \paren{\condE{A}{Z = 1} - \condE{A}{Z = 0}} \\
 \beta_0 &= \frac{\condE{Y}{Z = 1} - \condE{Y}{Z = 0}}{\condE{A}{Z = 1} - \condE{A}{Z = 0}} .
 \end{aligned}
-$$
+$$ {#eq-additive-smm-iv-proof-2}
 
 When $\beta_1 = 0$, the average effect among the treated is $\beta_0$ at both levels of $Z$,
 so it is $\beta_0$ among all the treated.
@@ -768,24 +817,28 @@ so it is $\beta_0$ among all the treated.
 ---
 
 ::: {#prp-homogeneity-across-instrument-iv}
-## From the Treated to the Whole Population
+## With Homogeneity in the Untreated Too, the Usual IV Estimand Is the Average Causal Effect <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
 
 Suppose the first three conditions of @prp-additive-smm-iv hold,
 that $\condE{Y^{a=1}}{Z = 1} = \condE{Y^{a=1}}{Z = 0}$ too,
 that all four combinations of $Z$ and $A$ have positive probability,
-and that the average effect is the same at both levels of $Z$ among the treated and among the untreated (@def-homogeneity-across-instrument).
-Then the effect in the treated, the effect in the untreated,
-and the average causal effect in the population all equal the usual IV estimand.
+and that [the average effect is the same at both levels of $Z$](#def-homogeneity-across-instrument) among the treated and among the untreated.
+Then the effect in the treated, the effect [in the untreated](04-effect-modification.qmd#def-effect-in-treated),
+and the [average causal effect](01-introduction.qmd#def-average-causal-effect) in the population all equal the [usual IV estimand](#def-usual-iv-estimand):
+
+$$
+\condE{Y^{a=1} - Y^{a=0}}{A = 1} = \condE{Y^{a=1} - Y^{a=0}}{A = 0} = \E{Y^{a=1} - Y^{a=0}} = \frac{\condE{Y}{Z = 1} - \condE{Y}{Z = 0}}{\condE{A}{Z = 1} - \condE{A}{Z = 0}} .
+$$ {#eq-homogeneity-across-instrument-iv}
 :::
 
 ::: {.proof}
 @prp-additive-smm-iv covers the treated.
 For the untreated, let $\delta$ be the average effect among them, the same at both levels of $Z$.
-Then $\condE{Y^{a=1}}{A = 0, Z} = \condE{Y}{A = 0, Z} + \delta$ by consistency,
+Then $\condE{Y^{a=1}}{A = 0, Z} = \condE{Y}{A = 0, Z} + \delta$ by [consistency](01-introduction.qmd#def-consistency-ch1),
 and $\condE{Y^{a=1}}{A = 1, Z} = \condE{Y}{A = 1, Z}$.
 Averaging over $A$ given $Z$,
 
-$$\condE{Y^{a=1}}{Z} = \condE{Y}{Z} + \delta \paren{1 - \condE{A}{Z}}.$$
+$$\condE{Y^{a=1}}{Z} = \condE{Y}{Z} + \delta \paren{1 - \condE{A}{Z}}.$$ {#eq-homogeneity-across-instrument-iv-proof-2}
 
 Equating the $Z = 1$ and $Z = 0$ values,
 
@@ -794,7 +847,7 @@ $$
 \condE{Y}{Z = 1} - \delta \, \condE{A}{Z = 1} &= \condE{Y}{Z = 0} - \delta \, \condE{A}{Z = 0} \\
 \delta &= \frac{\condE{Y}{Z = 1} - \condE{Y}{Z = 0}}{\condE{A}{Z = 1} - \condE{A}{Z = 0}}.
 \end{aligned}
-$$
+$$ {#eq-homogeneity-across-instrument-iv-proof}
 
 The population effect is a weighted average of the effects in the treated and the untreated,
 which are equal.
@@ -803,9 +856,9 @@ which are equal.
 ---
 
 ::: {.callout-note title="Technical Point 16.3: Additive Structural Mean Models and IV Estimation"}
-Assuming $\beta_1 = 0$ in the additive structural mean model (@def-additive-smm) makes $\beta_0$ the usual IV estimand (@prp-additive-smm-iv).
+Assuming $\beta_1 = 0$ in the [additive structural mean model](#def-additive-smm) [makes $\beta_0$ the usual IV estimand](#prp-additive-smm-iv).
 **Why set $\beta_1 = 0$?**
-Mean independence of $Y^{a=0}$ and $Z$ supplies a single equation,
+Mean [independence](01-introduction.qmd#def-independence) of $Y^{a=0}$ and $Z$ supplies a single equation,
 which cannot pin down both $\beta_0$ and $\beta_1$.
 Any fixed value of $\beta_1$ (0, or 2, or another) would give a solution for $\beta_0$,
 and the data cannot favor one value over another.
@@ -813,7 +866,7 @@ So setting $\beta_1 = 0$ is an extra, untestable assumption.
 
 Even with $\beta_1 = 0$, $\beta_0$ is the effect **in the treated**.
 Interpreting it as the effect in the population needs a further untestable assumption:
-$Z$ does not modify the effect in the untreated either (@prp-homogeneity-across-instrument-iv) [@hernan2020causal, p. 215].
+[$Z$ does not modify the effect in the untreated either](#prp-homogeneity-across-instrument-iv) [@hernan2020causal, p. 215].
 :::
 
 ---
@@ -823,34 +876,43 @@ $Z$ does not modify the effect in the untreated either (@prp-homogeneity-across-
 ::: {#def-multiplicative-smm}
 ## Multiplicative Structural Mean Model for IV Estimation
 
-For dichotomous $A$ and $Z$ and an outcome with positive conditional means,
+For dichotomous $A$ and $Z$ and an [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) with positive conditional means,
 the saturated **multiplicative structural mean model** is
 
 $$
 \frac{\condE{Y^{a=1}}{A = 1, Z}}{\condE{Y^{a=0}}{A = 1, Z}} = \exp{\beta_0 + \beta_1 Z},
-$$
+$$ {#eq-multiplicative-smm}
 
-or equivalently, under consistency,
-$\condE{Y}{A, Z} = \condE{Y^{a=0}}{A, Z} \exp{A (\beta_0 + \beta_1 Z)}$ [@hernan2020causal, p. 216].
+[@hernan2020causal, p. 216].
 :::
 
+Under [consistency](01-introduction.qmd#def-consistency-ch1), the same [model](11-why-model.qmd#def-model) can be written for the observed [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome):
+
+$$
+\condE{Y}{A, Z} = \condE{Y^{a=0}}{A, Z} \exp{A (\beta_0 + \beta_1 Z)}.
+$$ {#eq-multiplicative-smm-observed}
+
 ::: {#prp-multiplicative-smm-iv}
-## The Average Causal Effect Under Multiplicative Homogeneity
+## Under Multiplicative Homogeneity, an Instrument Identifies the Average Causal Effect <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
 
 Let $Z$ and $A$ be dichotomous, let all four combinations of $Z$ and $A$ have positive probability,
 and let all conditional means of $Y^{a=0}$ and $Y^{a=1}$ given $(A, Z)$ be positive and finite.
 Suppose that
 
-- $\condE{Y^a}{Z = 1} = \condE{Y^a}{Z = 0}$ for $a = 0, 1$, and consistency holds;
+- $\condE{Y^a}{Z = 1} = \condE{Y^a}{Z = 0}$ for $a = 0, 1$, and [consistency](01-introduction.qmd#def-consistency-ch1) holds;
 - $\condE{Y (1 - A)}{Z = 1} \neq \condE{Y (1 - A)}{Z = 0}$;
-- $\beta_1 = 0$ in the multiplicative structural mean model (@def-multiplicative-smm); and
-- the ratio $\condE{Y^{a=1}}{A = 0, Z} / \condE{Y^{a=0}}{A = 0, Z}$ in the untreated does not depend on $Z$ either.
+- $\beta_1 = 0$ in the [multiplicative structural mean model](#def-multiplicative-smm); and
+- the ratio $\condE{Y^{a=1}}{A = 0, Z} / \condE{Y^{a=0}}{A = 0, Z}$ [in the untreated](04-effect-modification.qmd#def-effect-in-treated) does not depend on $Z$ either.
 
-Then the causal ratio $\E{Y^{a=1}} / \E{Y^{a=0}}$ is $\exp{\beta_0}$, and
+Then the [average causal effect](01-introduction.qmd#def-average-causal-effect) is [identified](01-introduction.qmd#def-identified-ch1) on both the ratio and the difference scales:
+
+$$
+\E{Y^{a=1}} / \E{Y^{a=0}} = \exp{\beta_0}
+$$ {#eq-multiplicative-smm-iv-ratio}
 
 $$
 \E{Y^{a=1}} - \E{Y^{a=0}} = \condE{Y}{A = 0}(1 - \E{A})\sb{\exp{\beta_0} - 1} + \condE{Y}{A = 1}\, \E{A} \sb{1 - \exp{-\beta_0}}
-$$
+$$ {#eq-multiplicative-smm-iv}
 
 [@hernan2020causal, p. 216].
 :::
@@ -858,13 +920,13 @@ $$
 ---
 
 ::: {.proof}
-The book refers to Robins (1989) and Hernán and Robins (2006b) for the proof;
-this one is ours.
-Write $r = \exp{\beta_0}$ for the ratio in the treated and $r'$ for the ratio in the untreated,
-and let $m_a(z) = \condE{Y \, \indicp{A = a}}{Z = z}$.
+This proof is ours.
+Hernán and Robins refer to Robins (1989) and Hernán and Robins (2006b) for theirs.
+Let $r$ denote the ratio in the treated, which is $\exp{\beta_0}$, and let $r'$ denote the ratio [in the untreated](04-effect-modification.qmd#def-effect-in-treated).
+Let $m_a(z)$ denote $\condE{Y \, \indicp{A = a}}{Z = z}$.
 
 **Step 1: the two ratios are equal.**
-By consistency, $\condE{Y^{a=0}}{Z = z} = m_0(z) + m_1(z) / r$ and $\condE{Y^{a=1}}{Z = z} = m_1(z) + r' m_0(z)$.
+By [consistency](01-introduction.qmd#def-consistency-ch1), $\condE{Y^{a=0}}{Z = z} = m_0(z) + m_1(z) / r$ and $\condE{Y^{a=1}}{Z = z} = m_1(z) + r' m_0(z)$.
 Neither depends on $z$, so with $\Delta_a = m_a(1) - m_a(0)$,
 
 $$
@@ -872,15 +934,17 @@ $$
 \Delta_0 + \Delta_1 / r = 0 &\implies r = -\Delta_1 / \Delta_0, \\
 \Delta_1 + r' \Delta_0 = 0 &\implies r' = -\Delta_1 / \Delta_0,
 \end{aligned}
-$$
+$$ {#eq-multiplicative-smm-iv-proof}
 
 where $\Delta_0 \neq 0$ by assumption.
-So $r' = r$, and both are identified.
+So the two ratios are equal, and both are [identified](01-introduction.qmd#def-identified-ch1).
 
 **Step 2: the causal ratio.**
 The ratio of means is $r$ among the treated and among the untreated,
 so $\condE{Y^{a=1}}{A = a} = r \, \condE{Y^{a=0}}{A = a}$ for $a = 0, 1$,
-and averaging over $A$ gives $\E{Y^{a=1}} = r \, \E{Y^{a=0}}$.
+and averaging over $A$ gives
+
+$$\E{Y^{a=1}} = r \, \E{Y^{a=0}}.$$ {#eq-multiplicative-smm-iv-proof-ratio}
 
 **Step 3: the causal difference.**
 In the untreated, $\condE{Y^{a=0}}{A = 0} = \condE{Y}{A = 0}$, so the average effect is $\condE{Y}{A = 0} (r - 1)$.
@@ -890,10 +954,10 @@ Weighting them by $1 - \E{A}$ and $\E{A}$ gives the formula.
 :::
 
 ::: {.callout-note title="Technical Point 16.4: Multiplicative Structural Mean Models and IV Estimation"}
-The expression in @prp-multiplicative-smm-iv is identified but is **not** the usual IV estimand.
-So the estimate of the average causal effect depends on whether one assumes no additive or no multiplicative effect modification by $Z$.
+The expression in @prp-multiplicative-smm-iv is [identified](01-introduction.qmd#def-identified-ch1) but is **not** the usual IV estimand.
+So the [estimate](10-random-variability.qmd#def-estimate) of the [average causal effect](01-introduction.qmd#def-average-causal-effect) depends on whether one assumes no additive or no multiplicative [effect modification](04-effect-modification.qmd#def-effect-modification) by $Z$.
 No amount of data can tell which assumption (if either) is true,
-because the saturated models have more unknown parameters than equations [@hernan2020causal, p. 216].
+because the [saturated models](11-why-model.qmd#def-saturated-model) have more unknown [parameters](11-why-model.qmd#def-parametric-conditional-mean-model) than equations [@hernan2020causal, p. 216].
 :::
 
 ---
@@ -905,30 +969,31 @@ because the saturated models have more unknown parameters than equations [@herna
 
 Because the homogeneity conditions are often implausible, the book describes two ways around them [@hernan2020causal, p. 216]:
 
-1. **Add baseline covariates** to the IV models,
+1. **Add baseline covariates** to the IV [models](11-why-model.qmd#def-model),
    preferably with structural mean models, whose parametric assumptions are weaker than those of two-stage least squares.
    The effect in the treated may then vary with $Z$, subject to constraints on how it varies within levels of the covariates.
-2. **Replace homogeneity by a different condition (iv)**, monotonicity (Section 16.4),
-   which gives the usual IV estimand a causal interpretation without identifying the population effect.
+2. **Replace homogeneity by a different condition (iv)**, [monotonicity](#def-monotonicity) (Section 16.4),
+   which gives the [usual IV estimand](#def-usual-iv-estimand) a causal interpretation without identifying the population effect.
 :::
 
 ::: {.callout-note title="Technical Point 16.6: More General Structural Mean Models"}
-With possibly continuous or multivariate $A$ and $Z$ and pre-instrument covariates $V$, an additive structural mean model is
+Now let $A$ and $Z$ be possibly continuous or multivariate, and let $V$ be pre-instrument covariates.
+An additive structural mean model is then
 
 $$
 \condE{Y - Y^{a=0}}{Z, A, V} = \gamma(Z, A, V; \beta),
-$$
+$$ {#eq-bypassing-homogeneity}
 
-with $\gamma$ a known function, $\beta$ an unknown parameter, and $\gamma(Z, A = 0, V; \beta) = 0$.
-It models the effect of the observed treatment level versus level 0 among those with that $Z$, $V$, and observed $A$.
-G-estimation can identify its parameters under $\condE{Y^{a=0}}{Z = 1, V} = \condE{Y^{a=0}}{Z = 0, V}$ (written here for a dichotomous $Z$).
+with $\beta$ an unknown parameter and $\gamma$ a known function that equals 0 for the untreated.
+It [models](11-why-model.qmd#def-model) the effect of the observed treatment level versus level 0 among those with that $Z$, $V$, and observed $A$.
+G-estimation can identify its [parameters](11-why-model.qmd#def-parametric-conditional-mean-model) under $\condE{Y^{a=0}}{Z = 1, V} = \condE{Y^{a=0}}{Z = 0, V}$ (written here for a dichotomous $Z$).
 The multiplicative analog is $\condE{Y}{Z, A, V} = \condE{Y^{a=0}}{Z, A, V} \exp{\gamma(Z, A, V; \beta)}$ [@hernan2020causal, p. 218].
 :::
 
 ::: {.notes}
-Models also allow several proposed instruments at once, continuous treatments,
-and causal risk ratios for dichotomous outcomes [@hernan2020causal, p. 216].
-Nested versions of these structural mean models extend IV methods to time-varying treatments and confounders [@hernan2020causal, p. 218].
+[Models](11-why-model.qmd#def-model) also allow several proposed instruments at once, continuous treatments,
+and [causal risk ratios](01-introduction.qmd#def-causal-risk-ratio) for dichotomous [outcomes](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) [@hernan2020causal, p. 216].
+Nested versions of these structural mean models extend IV methods to time-varying treatments and [confounders](07-confounding.qmd#def-confounder-ch7) [@hernan2020causal, p. 218].
 :::
 
 ## 16.4 An Alternative Fourth Condition: Monotonicity (pp. 217-220)
@@ -943,8 +1008,9 @@ Nested versions of these structural mean models extend IV methods to time-varyin
 The **counterfactual treatment** $A^z$ is the treatment an individual would take if their instrument were set to $z$.
 :::
 
-For example, in the double-blind trial (@exm-double-blind-trial),
-$A^{z=1}$ and $A^{z=0}$ are the treatments a participant would take if assigned to treatment and to no treatment.
+In the [double-blind trial](#exm-double-blind-trial), for example,
+$A^{z=1}$ is the treatment a participant would take if assigned to treatment.
+$A^{z=0}$ is the treatment they would take if assigned to no treatment.
 
 ::: {#def-always-taker}
 ## Always-Taker
@@ -977,15 +1043,15 @@ A **defier** (or contrarian) is an individual whose treatment would be the oppos
 
 For dichotomous $Z$ and $A$, the **compliance types**, or **principal strata**,
 are the four groups into which the pair $(A^{z=1}, A^{z=0})$ divides the population:
-@def-always-taker, @def-never-taker, @def-complier, and @def-defier [@hernan2020causal, p. 217].
+@def-always-taker, @def-never-taker, @def-complier, and @def-defier (see [@hernan2020causal, p. 217]).
 :::
 
 ::: {#exm-nhefs-compliance-types}
 ## Compliers and Defiers in NHEFS
 
-An observational study has no assignment, but the names still refer to the pair $(A^{z=1}, A^{z=0})$.
-In NHEFS, with $Z$ as the cigarette price, compliers would quit smoking in a high-price state and would not in a low-price state.
-Defiers would quit in a low-price state and would not in a high-price state [@hernan2020causal, pp. 218-219].
+An [observational study](03-observational-studies.qmd#def-observational-study) has no assignment, but the names still refer to the pair $(A^{z=1}, A^{z=0})$.
+In NHEFS, with $Z$ as the cigarette price, [compliers](#def-complier) would quit smoking in a high-price state and would not in a low-price state.
+[Defiers](#def-defier) would quit in a low-price state and would not in a high-price state [@hernan2020causal, pp. 218-219].
 :::
 
 ---
@@ -996,8 +1062,8 @@ Defiers would quit in a low-price state and would not in a high-price state [@he
 We see each person's treatment under one value of $Z$ only.
 So what we observe is always compatible with two types:
 
-- $Z = 1$, $A = 1$: complier or always-taker;
-- $Z = 1$, $A = 0$: defier or never-taker;
+- $Z = 1$, $A = 1$: [complier](#def-complier) or [always-taker](#def-always-taker);
+- $Z = 1$, $A = 0$: [defier](#def-defier) or [never-taker](#def-never-taker);
 - $Z = 0$, $A = 1$: defier or always-taker;
 - $Z = 0$, $A = 0$: complier or never-taker.
 :::
@@ -1005,7 +1071,7 @@ So what we observe is always compatible with two types:
 ::: {#def-monotonicity}
 ## Monotonicity
 
-**Monotonicity** holds when there are no defiers (@def-defier), i.e., $A^{z=1} \ge A^{z=0}$ for all individuals
+**Monotonicity** holds when there are no [defiers](#def-defier), i.e., $A^{z=1} \ge A^{z=0}$ for all individuals
 [@hernan2020causal, pp. 217-218].
 :::
 
@@ -1021,9 +1087,9 @@ $(Z = 1, A = 0)$ to never-takers and $(Z = 0, A = 1)$ to always-takers.
 ::: {#def-cace}
 ## Complier Average Causal Effect
 
-The **complier average causal effect** (CACE) is the average causal effect of $A$ on $Y$ among the compliers (@def-complier),
+The **complier average causal effect** (CACE) is the [average causal effect](01-introduction.qmd#def-average-causal-effect) of $A$ on $Y$ among the [compliers](#def-complier),
 
-$$\condE{Y^{a=1} - Y^{a=0}}{A^{z=1} = 1, A^{z=0} = 0}.$$
+$$\condE{Y^{a=1} - Y^{a=0}}{A^{z=1} = 1, A^{z=0} = 0}.$$ {#eq-cace}
 
 [@hernan2020causal, p. 219].
 :::
@@ -1032,53 +1098,56 @@ Because it is an effect in a subpopulation, not in the whole population,
 it is an example of a **local average treatment effect** (LATE).
 
 ::: {#thm-late}
-## The Usual IV Estimand Under Monotonicity
+## Under Monotonicity, the Usual IV Estimand Is the Effect in the Compliers <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
 
-Let $Z$ be a dichotomous causal instrument and $A$ a dichotomous treatment, with $0 < \Pr[Z = 1] < 1$ and finite $\E{\abs{Y^{z,a}}}$ for all $z, a$.
+Let $Z$ be a dichotomous [causal instrument](#def-causal-instrument), with $\Pr[Z = 1] \in (0, 1)$.
+Let $A$ be a dichotomous treatment, with finite $\E{\abs{Y^{z,a}}}$ for all $z, a$.
 Suppose that
 
 - (i) $\condE{A}{Z = 1} \neq \condE{A}{Z = 0}$;
 - (ii) the individual-level exclusion restriction holds, $Y_i^{z,a} = Y_i^a$ for all $z$, $a$, and $i$;
 - (iii) $Z$ is as good as randomly assigned: $Z \ind \{Y^{z,a}, A^z;\ z = 0, 1;\ a = 0, 1\}$;
-- (iv) monotonicity holds (@def-monotonicity); and
-- consistency holds: $A = A^Z$ and $Y = Y^{Z, A}$.
+- (iv) [monotonicity](#def-monotonicity) holds; and
+- [consistency](01-introduction.qmd#def-consistency-ch1) holds: $A = A^Z$ and $Y = Y^{Z, A}$.
 
-Then the usual IV estimand equals the complier average causal effect (@def-cace),
+Then the [usual IV estimand](#def-usual-iv-estimand) equals the [complier average causal effect](#def-cace),
 
 $$
 \frac{\condE{Y}{Z = 1} - \condE{Y}{Z = 0}}{\condE{A}{Z = 1} - \condE{A}{Z = 0}}
 = \condE{Y^{a=1} - Y^{a=0}}{A^{z=1} = 1, A^{z=0} = 0},
-$$
+$$ {#eq-late}
 
-which in general is not the average causal effect in the population [@hernan2020causal, p. 218].
+which in general is not the [average causal effect](01-introduction.qmd#def-average-causal-effect) in the population [@hernan2020causal, p. 218].
 :::
 
 ---
 
-Sketch: the intention-to-treat effect is a weighted average over the four types.
-It is 0 in always-takers and never-takers, whose $A$ does not change with $Z$,
+Sketch: the [intention-to-treat effect](22-target-trial-emulation.qmd#def-itt) is a weighted average over the four types.
+It is 0 in [always-takers](#def-always-taker) and [never-takers](#def-never-taker), whose $A$ does not change with $Z$,
 because $Z$ acts only through $A$,
-and there are no defiers.
-So the numerator is the effect in the compliers times the proportion of compliers, which is the denominator.
+and there are no [defiers](#def-defier).
+So the numerator is the effect in the [compliers](#def-complier) times the proportion of compliers, which is the denominator.
 
 ::: {.proof}
-Write $Y^z = Y^{z, A^z}$ for the outcome when $Z$ is set to $z$,
-and AT, NT, C, and D for the always-takers, never-takers, compliers, and defiers.
+Let $Y^z$ denote $Y^{z, A^z}$, the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) when $Z$ is set to $z$.
+Let AT, NT, C, and D denote the [always-takers](#def-always-taker), [never-takers](#def-never-taker), [compliers](#def-complier), and [defiers](#def-defier).
 
 **Step 1: the numerator.**
-By (iii) and consistency, $\condE{Y}{Z = 1} - \condE{Y}{Z = 0} = \E{Y^{z=1} - Y^{z=0}}$,
+By (iii) and [consistency](01-introduction.qmd#def-consistency-ch1), $\condE{Y}{Z = 1} - \condE{Y}{Z = 0} = \E{Y^{z=1} - Y^{z=0}}$,
 which is a weighted average over the types (those with probability 0 contribute nothing):
 
 $$
 \E{Y^{z=1} - Y^{z=0}} = \sum_{s \in \{AT, NT, C, D\}} \condE{Y^{z=1} - Y^{z=0}}{s}\, \Pr[s].
-$$
+$$ {#eq-late-proof}
 
-- In always-takers and never-takers, $A^{z=1} = A^{z=0}$,
-  so by (ii) $Y^{z=1} = Y^{z=0}$ and the effect of $Z$ is 0.
+- In always-takers and never-takers, $Z$ does not change the treatment,
+  so by (ii) the effect of $Z$ on the outcome is 0.
 - By (iv), $\Pr[D] = 0$.
 - In compliers, $A^z = z$, so by (ii) $Y^{z=1} - Y^{z=0} = Y^{a=1} - Y^{a=0}$.
 
-Hence $\condE{Y}{Z = 1} - \condE{Y}{Z = 0} = \condE{Y^{a=1} - Y^{a=0}}{C}\, \Pr[C]$.
+Hence
+
+$$\condE{Y}{Z = 1} - \condE{Y}{Z = 0} = \condE{Y^{a=1} - Y^{a=0}}{C}\, \Pr[C].$$ {#eq-late-proof-numerator}
 
 **Step 2: the denominator.**
 By (iii) and consistency, $\condE{A}{Z = z} = \E{A^z} = \Pr[A^z = 1]$.
@@ -1091,7 +1160,7 @@ $$
 &= \paren{\Pr[AT] + \Pr[C]} - \Pr[AT] \\
 &= \Pr[C].
 \end{aligned}
-$$
+$$ {#eq-late-proof-2}
 
 By (i), $\Pr[C] \neq 0$.
 Dividing Step 1 by Step 2 gives the result.
@@ -1109,39 +1178,42 @@ Greenland calls compliers "cooperative" and defiers "non-cooperative" to avoid c
 ::: {#exm-nhefs-complier-effect}
 ## The Complier Effect in NHEFS
 
-If there are no defiers and the causal instrument is dichotomous,
-the estimate of 2.4 kg (@exm-nhefs-iv) is for the compliers only,
+If there are no [defiers](#def-defier) and the [causal instrument](#def-causal-instrument) is dichotomous,
+the [estimate of 2.4 kg](#exm-nhefs-iv) is for the [compliers](#def-complier) only,
 who make up an estimated 6% of the population [@hernan2020causal, p. 219].
 :::
 
 ::: {.callout-note title="Technical Point 16.7: Monotonicity and the Effect in the Compliers"}
-Imbens and Angrist (1994) proved @thm-late;
-a closely related argument for binary outcomes is due to Baker and Lindeman (1994)
+Imbens and Angrist (1994) proved @thm-late.
+A closely related argument for binary [outcomes](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) is due to Baker and Lindeman (1994)
 [@hernan2020causal, p. 224].
 The theorem is for a causal instrument (book Figure 16.1).
 
-For a surrogate instrument $Z$, Hernán and Robins (2006b) showed that the usual IV estimator still identifies the effect in the compliers (defined by $U_Z$).
-Their proof relies on two assumptions: $Z$ is independent of $(A, Y)$ given $U_Z$, and $U_Z$ is binary.
+For a surrogate instrument $Z$, Hernán and Robins (2006b) showed that the usual IV [estimator](01-introduction.qmd#def-estimator-ch1) still identifies the effect in the compliers (defined by $U_Z$).
+Their proof relies on two assumptions: $Z$ is [independent](01-introduction.qmd#def-independence) of $(A, Y)$ given $U_Z$, and $U_Z$ is binary.
 The first is hard to believe when the second holds,
-so reading the IV estimand as a complier effect is often doubtful when an observational study has only a surrogate for $U_Z$ [@hernan2020causal, p. 224].
+so reading the IV [estimand](10-random-variability.qmd#def-estimand) as a complier effect is often doubtful when an [observational study](03-observational-studies.qmd#def-observational-study) has only a surrogate for $U_Z$ [@hernan2020causal, p. 224].
 :::
 
 ---
 
 ::: {#prp-no-access-in-control-arm}
-## When the Control Arm Cannot Get Treatment
+## If the Control Arm Cannot Get Treatment, the Complier Effect Is the Effect in the Treated <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
 
-Suppose conditions (i)-(iii) and consistency hold as in @thm-late,
+Suppose conditions (i)-(iii) and [consistency](01-introduction.qmd#def-consistency-ch1) hold as in @thm-late,
 and that nobody with $Z = 0$ could get the treatment: $A^{z=0} = 0$ for all individuals.
-Then monotonicity holds,
-and the complier average causal effect equals the average causal effect in the treated, $\condE{Y^{a=1} - Y^{a=0}}{A = 1}$
-[@hernan2020causal, p. 219].
+Then [monotonicity](#def-monotonicity) holds,
+and the [complier average causal effect](#def-cace) equals the [average causal effect](01-introduction.qmd#def-average-causal-effect) in the treated
+[@hernan2020causal, p. 219]:
+
+$$
+\condE{Y^{a=1} - Y^{a=0}}{A^{z=1} = 1, A^{z=0} = 0} = \condE{Y^{a=1} - Y^{a=0}}{A = 1}.
+$$ {#eq-no-access-in-control-arm}
 :::
 
 ::: {.proof}
-Since $A^{z=1} \ge 0 = A^{z=0}$, there are no defiers (and no always-takers).
-By consistency, someone has $A = 1$ exactly when $Z = 1$ and $A^{z=1} = 1$,
-that is, when they are a complier with $Z = 1$.
+Since $A^{z=1} \ge 0 = A^{z=0}$, there are no [defiers](#def-defier) (and no [always-takers](#def-always-taker)).
+By [consistency](01-introduction.qmd#def-consistency-ch1), the treated are exactly the [compliers](#def-complier) assigned to treatment.
 So
 
 $$
@@ -1150,7 +1222,7 @@ $$
 &= \condE{Y^{a=1} - Y^{a=0}}{A^{z=1} = 1, A^{z=0} = 0, Z = 1} \\
 &= \condE{Y^{a=1} - Y^{a=0}}{A^{z=1} = 1, A^{z=0} = 0},
 \end{aligned}
-$$
+$$ {#eq-no-access-in-control-arm-proof}
 
 where the second line uses (ii) and (iii).
 :::
@@ -1159,29 +1231,28 @@ where the second line uses (ii) and (iii).
 
 ### Criticisms of the Complier Effect
 
-Monotonicity once looked like the way to save IV methods from homogeneity,
+[Monotonicity](#def-monotonicity) once looked like the way to save IV methods from homogeneity,
 but the book raises four problems [@hernan2020causal, pp. 219-220].
 
 ::: {.callout-warning title="The Complier Effect May Not Be Relevant"}
-Compliers cannot be identified,
+Compliers cannot be [identified](01-introduction.qmd#def-identified-ch1),
 and their proportion (the denominator, about 6% in NHEFS) varies across instruments and studies.
 So the effect is hard to use for decisions.
 :::
 
 ::: {.callout-warning title="Monotonicity May Fail in Observational Studies"}
-Defiers are likely when treatment decisions weigh several criteria,
-some for and some against treatment (@exm-defiers-in-a-clinic).
+[Defiers are likely](#exm-defiers-in-a-clinic) when treatment decisions weigh several criteria that point in different directions.
 :::
 
 ::: {.callout-warning title="Surrogate Instruments Need Not Give a Complier Effect"}
 If the causal instrument $U_Z$ is continuous,
-the IV estimand of a dichotomous surrogate is a weighted average of effects over everyone,
+the IV [estimand](10-random-variability.qmd#def-estimand) of a dichotomous surrogate is a weighted average of effects over everyone,
 not the effect in a subpopulation of compliers.
 :::
 
 ::: {.callout-warning title="The Compliance Types May Be Ill-Defined"}
 A stable partition into types requires, e.g., that all physicians with the same preference who could have seen a patient would treat that patient identically.
-It also requires deterministic counterfactuals, no interference,
+It also requires [deterministic counterfactuals](01-introduction.qmd#def-deterministic-counterfactuals), [no interference](01-introduction.qmd#def-no-interference),
 and stability across settings and instruments.
 :::
 
@@ -1190,14 +1261,14 @@ and stability across settings and instruments.
 ::: {#exm-defiers-in-a-clinic}
 ## Defiers in a Clinic
 
-A clinic has two physicians, and the proposed instrument is the physician's preference [@hernan2020causal, p. 219].
+A clinic has two physicians, and the proposed [instrument](#def-instrumental-conditions) is the physician's preference [@hernan2020causal, p. 219].
 
 - The first usually prescribes the treatment, but not to patients with diabetes.
 - The second usually does not, except to physically active patients.
 
 A physically active patient with diabetes would be treated by the second physician and not by the first:
 the opposite of both preferences.
-That patient is a defier.
+That patient is a [defier](#def-defier).
 :::
 
 ::: {.notes}
@@ -1207,7 +1278,7 @@ More on each criticism [@hernan2020causal, pp. 219-220]:
    Deaton (2010) objected that studying the complier effect means letting the instrument choose the question, then calling the answer the one we wanted.
 2. On monotonicity: it is safer in trials,
    where few people would consent in order to do the opposite of what they are asked,
-   and it holds by design when the control arm has no access to treatment (@prp-no-access-in-control-arm).
+   and it holds by design [when the control arm has no access to treatment](#prp-no-access-in-control-arm).
    The clinic example is from Swanson and Hernán (2014).
 3. On surrogates: for a continuous $U_Z$, monotonicity means that $A^{u_z}$ is non-decreasing in $u_z$.
 
@@ -1220,29 +1291,29 @@ The further a study is from that, the weaker the case for monotonicity [@hernan2
 
 ---
 
-A proposed instrument may violate (ii) or (iii), or barely meet (i).
-Then IV estimation may be badly biased even if condition (iv) holds perfectly.
+A proposed [instrument](#def-instrumental-conditions) may violate (ii) or (iii), or barely meet (i).
+Then IV estimation may be badly [biased](10-random-variability.qmd#def-unbiased-estimator) even if condition (iv) holds perfectly.
 
 ### Condition (i): Weak Instruments
 
 ::: {#def-substantively-weak-instrument}
 ## Substantively Weak Instrument
 
-An instrument is **substantively weak** if the true $Z$-$A$ association,
+An instrument is **substantively weak** if the true $Z$-$A$ [association](01-introduction.qmd#def-association),
 the denominator of the usual IV estimand, is small [@hernan2020causal, p. 221].
 :::
 
 ::: {#def-statistically-weak-instrument}
 ## Statistically Weak Instrument
 
-An instrument is **statistically weak** if the F-statistic for the observed $Z$-$A$ association is small,
+An instrument is **statistically weak** if the F-statistic for the observed $Z$-$A$ [association](01-introduction.qmd#def-association) is small,
 typically below 10 [@hernan2020causal, p. 221].
 :::
 
 ::: {#exm-nhefs-weak-instrument}
 ## The NHEFS Instrument Is Weak in Both Senses
 
-The risk difference is about 6%, and the F-statistic is 0.8 [@hernan2020causal, p. 221].
+For the cigarette price [instrument](#def-instrumental-conditions), the [risk difference](01-introduction.qmd#def-association-measures) is about 6%, and the F-statistic is 0.8 [@hernan2020causal, p. 221].
 :::
 
 ---
@@ -1250,43 +1321,47 @@ The risk difference is about 6%, and the F-statistic is 0.8 [@hernan2020causal, 
 ::: {.callout-warning title="Three Problems with Weak Instruments"}
 
 1. **Wide confidence intervals** (NHEFS: $-36.5$ to $41.3$ kg).
-2. **Bias amplification**: the small denominator inflates any bias in the numerator (@prp-iv-bias-amplification).
-3. **Finite-sample bias**, which a large sample need not remove and a valid instrument does not prevent (@exm-random-instrument) [@hernan2020causal, pp. 220-221].
+2. [**Bias amplification**](#prp-iv-bias-amplification): the small denominator inflates any bias in the numerator.
+3. [**Finite-sample bias**](#exm-random-instrument), which a large sample need not remove and a valid instrument does not prevent [@hernan2020causal, pp. 220-221].
 :::
 
 ::: {#prp-iv-bias-amplification}
-## The Denominator Amplifies Bias
+## The Denominator Amplifies Bias <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
 
-Let $d = \condE{A}{Z = 1} - \condE{A}{Z = 0} \neq 0$,
-and suppose the average causal effect equals $n / d$,
-where $n$ is the numerator there would be with no violation of (ii) or (iii).
-If a violation makes the numerator $n + b$ and leaves $d$ unchanged,
-then the usual IV estimand differs from the average causal effect by $b / d$.
+Let $d$ denote the denominator of the [usual IV estimand](#def-usual-iv-estimand), and suppose it is not 0.
+Let $n$ denote the numerator there would be with no violation of (ii) or (iii),
+and suppose the [average causal effect](01-introduction.qmd#def-average-causal-effect) equals $n / d$.
+If a violation adds a bias $b$ to the numerator and leaves the denominator unchanged,
+then the usual IV estimand differs from the average causal effect by the bias divided by the denominator:
+
+$$
+\frac{n + b}{d} - \E{Y^{a=1} - Y^{a=0}} = \frac{b}{d} .
+$$ {#eq-iv-bias-amplification}
 :::
 
 ::: {.proof}
 $$
 \frac{n + b}{d} - \frac{n}{d} = \frac{b}{d}
-$$
+$$ {#eq-iv-bias-amplification-proof}
 :::
 
 ::: {#exm-nhefs-bias-amplification}
 ## Amplification in NHEFS
 
 With $d = 0.0627$, any bias in the numerator is multiplied by about $1/0.0627 \approx 15.9$ [@hernan2020causal, p. 221].
-A bias of just 0.1 kg in the numerator would become a bias of about 1.6 kg in the IV estimand.
+A bias of only 0.1 kg in the numerator would become a bias of about 1.6 kg in the IV [estimand](10-random-variability.qmd#def-estimand).
 :::
 
 ::: {.callout-note title="Fine Point 16.2: Defining Weak Instruments"}
-The two definitions of a weak instrument point to different problems [@hernan2020causal, p. 221]:
+Two definitions of a weak instrument point to different problems [@hernan2020causal, p. 221]:
 
-- A substantively weak instrument (@def-substantively-weak-instrument) amplifies bias even in an infinite sample.
-- A statistically weak instrument (@def-statistically-weak-instrument) gives finite-sample bias even if it is a perfect instrument.
+- A [substantively weak instrument](#def-substantively-weak-instrument) amplifies bias even in an infinite sample.
+- A [statistically weak instrument](#def-statistically-weak-instrument) gives finite-sample bias even if it is a perfect instrument.
 :::
 
 ::: {.notes}
-In linear models, strong confounding guarantees a weak instrument:
-a strong $A$-$U$ association leaves little room for a strong $A$-$Z$ association (Martens et al. 2006) [@hernan2020causal, p. 220].
+In [linear models](11-why-model.qmd#def-linear-model), strong [confounding](07-confounding.qmd#def-confounding) guarantees a weak instrument:
+a strong $A$-$U$ [association](01-introduction.qmd#def-association) leaves little room for a strong $A$-$Z$ association (Martens et al. 2006) [@hernan2020causal, p. 220].
 :::
 
 ---
@@ -1298,16 +1373,16 @@ a strong $A$-$U$ association leaves little room for a strong $A$-$Z$ association
 
 Let $Z$ be generated at random, with no connection to anything else.
 
-- In an infinite population, $Z$ has no association with $A$:
-  the denominator is 0, and the IV estimand is undefined.
+- In an infinite population, $Z$ has no [association](01-introduction.qmd#def-association) with $A$:
+  the denominator is 0, and the IV [estimand](10-random-variability.qmd#def-estimand) is undefined.
 - In a finite sample, chance creates a small association between $Z$ and $U$, and hence between $Z$ and $A$.
-  The denominator is then small but not 0, and the estimate can be wildly inflated [@hernan2020causal, p. 221].
+  The denominator is then small but not 0, and the [estimate](10-random-variability.qmd#def-estimate) can be wildly inflated [@hernan2020causal, p. 221].
 :::
 
 ::: {#exm-nhefs-thresholds}
 ## The NHEFS Instrument Behaves Like Noise
 
-Redefining $Z$ as price above \$1.60, \$1.70, \$1.80, or \$1.90 gives IV estimates of 41.3, $-40.9$, $-21.1$, and $-12.8$ kg,
+Redefining $Z$ as price above \$1.60, \$1.70, \$1.80, or \$1.90 gives IV [estimates](10-random-variability.qmd#def-estimate) of 41.3, $-40.9$, $-21.1$, and $-12.8$ kg,
 each with a huge confidence interval [@hernan2020causal, p. 221].
 :::
 
@@ -1343,27 +1418,27 @@ The methods of earlier chapters do not necessarily share this problem [@hernan20
 ### Condition (iii): Confounding and Selection Bias
 
 ::: {.callout-warning title="Confounding of the Instrument Is Inflated Too"}
-Common causes of $Z$ and $Y$, whether or not they also cause $A$ (book Figure 16.10), bias the numerator,
+[Common causes](07-confounding.qmd#def-confounding) of $Z$ and $Y$, whether or not they also cause $A$ (book Figure 16.10), bias the numerator,
 and the denominator inflates the bias.
-In observational studies this possibility always exists [@hernan2020causal, p. 222].
+In [observational studies](03-observational-studies.qmd#def-observational-study) this possibility always exists [@hernan2020causal, p. 222].
 :::
 
 ::: {#rem-adjusting-instrument-confounding}
 ## Adjusting for Measured Pre-Instrument Covariates
 
-Assume that measured pre-instrument covariates $V$ are enough to adjust for the confounding between $Z$ and $Y$.
+Assume that measured pre-instrument covariates $V$ are enough to adjust for the [confounding](07-confounding.qmd#def-confounding) between $Z$ and $Y$.
 Then either
 
-- do IV estimation within strata of $V$ and pool, assuming the effect is constant across $V$, or
-- include $V$ in the two-stage models.
+- do IV estimation within [strata](04-effect-modification.qmd#def-stratified-analysis) of $V$ and pool, assuming the effect is constant across $V$, or
+- include $V$ in the two-stage [models](11-why-model.qmd#def-model).
 
-In NHEFS, including $V$ reduced the effect estimate and widened its 95% confidence interval [@hernan2020causal, p. 222].
+In NHEFS, including $V$ reduced the effect [estimate](10-random-variability.qmd#def-estimate) and widened its 95% confidence interval [@hernan2020causal, p. 222].
 :::
 
 ---
 
 ::: {.callout-warning title="Balance Checks Can Give False Security"}
-Finding measured confounders nearly balanced across levels of $Z$ is not enough:
+Finding measured [confounders](07-confounding.qmd#def-confounder-ch7) nearly balanced across levels of $Z$ is not enough:
 small imbalances can cause large biases through amplification [@hernan2020causal, p. 222].
 :::
 
@@ -1372,7 +1447,7 @@ small imbalances can cause large biases through amplification [@hernan2020causal
 
 Treatment takes the values $A \in \{0, 1, 2\}$,
 and the analysis keeps only individuals with $A = 1$ or $A = 2$.
-The IV estimate can then be non-null even if treatment has no effect,
+The IV [estimate](10-random-variability.qmd#def-estimate) can then be non-null even if treatment has no effect,
 because $A$ is a common effect of $Z$ and $U$:
 restricting on $A$ associates $Z$ with $U$, and hence with $Y$.
 The same restriction does not bias a non-IV comparison of $A = 1$ versus $A = 2$ [@hernan2020causal, p. 222].
@@ -1387,39 +1462,41 @@ each added instrument is another chance for a condition to fail [@hernan2020caus
 
 ---
 
+### Comparing IV Estimation with the Earlier Methods
+
 ::: {#rem-iv-versus-other-methods}
 ## Three Differences from the Earlier Methods
 
-1. **Different assumptions**: IV estimation replaces conditional exchangeability of the treated and the untreated with conditions (i)-(iv).
+1. **Different assumptions**: IV estimation replaces [conditional exchangeability](02-randomized-experiments.qmd#def-conditional-exchangeability) of the treated and the untreated with conditions (i)-(iv).
    The choice depends on which is easier:
-   to measure the confounders,
-   or to find an instrument and defend homogeneity or monotonicity.
+   to measure the [confounders](07-confounding.qmd#def-confounder-ch7),
+   or to find an [instrument](#def-instrumental-conditions) and defend homogeneity or [monotonicity](#def-monotonicity).
 2. **Sensitivity to violations**: because the denominator inflates the numerator,
    small violations or a weak instrument can cause large bias in either direction,
-   possibly larger than that of an unadjusted estimate.
-   Slight violations of the conditions for IP weighting or standardization tend to give only slight bias.
-3. **Narrower applicability**: see @rem-when-iv-fits [@hernan2020causal, p. 223].
+   possibly larger than that of an unadjusted [estimate](10-random-variability.qmd#def-estimate).
+   Slight violations of the conditions for [IP weighting](02-randomized-experiments.qmd#def-ip-weights) or [standardization](02-randomized-experiments.qmd#def-standardization) tend to give only slight bias.
+3. **Narrower applicability**: @rem-when-iv-fits lists the settings it suits [@hernan2020causal, p. 223].
 :::
 
 ::: {#rem-when-iv-fits}
-## Where Standard IV Estimation Fits Best
+## Standard IV Estimation Fits a Narrow Set of Problems
 
 Standard IV estimation has the most to offer when [@hernan2020causal, p. 223]
 
-- confounders are mostly unmeasured, so that other methods would do badly;
-- the instrument is causal and strongly related to treatment;
+- [confounders](07-confounding.qmd#def-confounder-ch7) are mostly unmeasured, so that other methods would do badly;
+- the [instrument](#def-instrumental-conditions) is causal and strongly related to treatment;
 - treatment is given once and really has only two levels; and
-- we can defend homogeneity, or we want the complier effect and can defend monotonicity.
+- we can defend homogeneity, or we want the [complier](#def-complier) effect and can defend [monotonicity](#def-monotonicity).
 
 So it is mostly used for point interventions and plays a small role in Part III (time-varying treatments).
 :::
 
 ::: {.notes}
 Because it rests on different assumptions, IV estimation is useful for **triangulation**,
-but the wide confidence intervals typical of IV estimates often limit its added value,
+but the wide confidence intervals typical of IV [estimates](10-random-variability.qmd#def-estimate) often limit its added value,
 and the counterintuitive direction and size of its biases need special attention.
 Sensitivity analyses and transparent reporting are important [@hernan2020causal, p. 223].
-Regression discontinuity (Fine Point 16.3) and difference-in-differences (Technical Point 7.3) also identify effects without conditional exchangeability.
+Regression discontinuity (Fine Point 16.3) and difference-in-differences (Technical Point 7.3) also identify effects without [conditional exchangeability](02-randomized-experiments.qmd#def-conditional-exchangeability).
 :::
 
 ---
@@ -1431,14 +1508,14 @@ Regression discontinuity (Fine Point 16.3) and difference-in-differences (Techni
 
 In a **sharp regression discontinuity design**, a single measured covariate $L$ determines treatment through a threshold $c$:
 everyone with $L \ge c$ is treated, and no one with $L < c$ is.
-The design compares outcomes just above and just below $c$ [@hernan2020causal, p. 225].
+The design compares [outcomes](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) slightly above and slightly below $c$ [@hernan2020causal, p. 225].
 :::
 
 ::: {#exm-antiviral-threshold}
 ## An Antiviral with an Age Cutoff
 
-An antiviral $A$ in short supply is given to every COVID-19 patient aged 65 or older and to no one younger;
-$Y$ is the oxygen level one week later.
+An antiviral $A$ in short supply is given to every COVID-19 patient aged 65 or older and to no one younger.
+The [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) $Y$ is the oxygen level one week later.
 So $\Pr[A = 1 \given L < 65] = 0$ and $\Pr[A = 1 \given L \ge 65] = 1$.
 There is no [positivity](02-randomized-experiments.qmd#def-positivity-ch2):
 no age has both treated and untreated patients [@hernan2020causal, p. 225].
@@ -1447,26 +1524,34 @@ no age has both treated and untreated patients [@hernan2020causal, p. 225].
 ---
 
 ::: {#prp-regression-discontinuity}
-## A Jump at the Threshold Is an Effect at the Threshold
+## A Jump at the Threshold Is an Effect at the Threshold <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
 
-In a sharp regression discontinuity design with threshold $c$ (@def-sharp-regression-discontinuity),
+In a [sharp regression discontinuity design](#def-sharp-regression-discontinuity) with threshold $c$,
 let $L$ be continuous, with positive density on both sides of $c$ near $c$.
-Suppose consistency holds,
+Suppose [consistency](01-introduction.qmd#def-consistency-ch1) holds,
 and $\condE{Y^{a=1}}{L = l}$ and $\condE{Y^{a=0}}{L = l}$ are finite near $c$ and continuous in $l$ at $c$.
-Then the average causal effect among individuals at the threshold is the jump in the mean of the observed outcome:
+Then the [average causal effect](01-introduction.qmd#def-average-causal-effect) among individuals at the threshold is the jump in the mean of the observed [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome):
 
 $$
 \condE{Y^{a=1} - Y^{a=0}}{L = c}
 = \lim_{l \downarrow c} \condE{Y}{L = l} - \lim_{l \uparrow c} \condE{Y}{L = l}.
-$$
+$$ {#eq-regression-discontinuity}
 :::
 
 ::: {.proof}
-Above the threshold everyone is treated, so by consistency $\condE{Y}{L = l} = \condE{Y^{a=1}}{L = l}$ for $l > c$,
-and by continuity this tends to $\condE{Y^{a=1}}{L = c}$ as $l \downarrow c$.
-Below the threshold no one is treated, so $\condE{Y}{L = l} = \condE{Y^{a=0}}{L = l}$ for $l < c$,
-which tends to $\condE{Y^{a=0}}{L = c}$ as $l \uparrow c$.
-Subtracting gives the result.
+Above the threshold everyone is treated, and below it no one is.
+[Consistency](01-introduction.qmd#def-consistency-ch1) replaces each observed mean by a counterfactual mean, and continuity gives its limit:
+
+$$
+\begin{aligned}
+\lim_{l \downarrow c} \condE{Y}{L = l} &= \lim_{l \downarrow c} \condE{Y^{a=1}}{L = l} && \text{(consistency)} \\
+&= \condE{Y^{a=1}}{L = c} && \text{(continuity)} \\
+\lim_{l \uparrow c} \condE{Y}{L = l} &= \lim_{l \uparrow c} \condE{Y^{a=0}}{L = l} && \text{(consistency)} \\
+&= \condE{Y^{a=0}}{L = c} && \text{(continuity)}
+\end{aligned}
+$$ {#eq-regression-discontinuity-proof}
+
+Subtracting the second limit from the first gives the result.
 :::
 
 ---
@@ -1484,17 +1569,17 @@ if a few patients under 65 got the antiviral and a few older patients declined i
 ::: {.callout-note title="Fine Point 16.3: Regression Discontinuity Design"}
 
 - **Assumption**: the counterfactual means are continuous in $L$, at least around the threshold,
-  so individuals just on either side of it are comparable.
-  This replaces positivity.
-- **Estimation**: compare mean outcomes within a chosen **bandwidth** around the threshold,
-  typically with a regression model fit on each side.
-  A wide bandwidth may compare individuals who are not exchangeable;
-  a narrow one leaves few individuals.
+  so individuals close to it on either side are comparable.
+  This replaces [positivity](02-randomized-experiments.qmd#def-positivity-ch2).
+- **Estimation**: compare mean [outcomes](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) within a chosen **[bandwidth](11-why-model.qmd#def-kernel-regression)** around the threshold,
+  typically with a regression [model](11-why-model.qmd#def-model) fit on each side.
+  A wide bandwidth may compare individuals who are not [exchangeable](02-randomized-experiments.qmd#def-exchangeability).
+  A narrow one leaves few individuals.
   Data-adaptive procedures such as cross-validation can help choose it.
-- **Estimand**: the effect **among those with $L$ near the threshold**,
-  which can differ from the population effect if $L$ is an effect modifier.
-- A **fuzzy** design (@def-fuzzy-regression-discontinuity) relies on monotonicity
-  and estimates the effect in the compliers near the threshold [@hernan2020causal, p. 225].
+- **[Estimand](10-random-variability.qmd#def-estimand)**: the effect **among those with $L$ near the threshold**,
+  which can differ from the population effect if $L$ is an [effect modifier](04-effect-modification.qmd#def-effect-modification).
+- A [**fuzzy** design](#def-fuzzy-regression-discontinuity) relies on monotonicity
+  and [estimates](10-random-variability.qmd#def-estimate) the effect in the compliers near the threshold [@hernan2020causal, p. 225].
 :::
 
 ::: {.callout-warning title="Two Ways a Regression Discontinuity Design Fails"}
@@ -1507,13 +1592,13 @@ if a few patients under 65 got the antiviral and a few older patients declined i
 
 ---
 
-- An **instrument** (@def-instrumental-conditions) meets (i) association with $A$, (ii) no effect on $Y$ except through $A$, (iii) no shared causes with $Y$;
-  only (i) can be verified.
-- Alone, an instrument identifies only (usually wide) **bounds** (@prp-natural-bounds).
-- The **usual IV estimand** (@def-usual-iv-estimand) divides the $Z$-$Y$ mean difference by the $Z$-$A$ mean difference.
+- An [**instrument**](#def-instrumental-conditions) meets (i) [association](01-introduction.qmd#def-association) with $A$, (ii) no effect on $Y$ except through $A$, (iii) no shared causes with $Y$.
+  Only (i) can be verified.
+- Alone, an instrument identifies only [**bounds**](#prp-natural-bounds), which are usually wide.
+- The [**usual IV estimand**](#def-usual-iv-estimand) divides the $Z$-$Y$ mean difference by the $Z$-$A$ mean difference.
   It can be estimated directly or by two-stage least squares.
-- Adding **homogeneity** (iv) makes it the population average causal effect (@thm-general-homogeneity).
-  Adding **monotonicity** (iv) instead makes it the effect in the **compliers** (@thm-late).
-- **NHEFS**: estimate 2.4 kg (95% CI $-36.5$ to $41.3$) from a weak instrument (risk difference 6%, F = 0.8).
-- Weak instruments widen intervals, amplify bias, and are biased in finite samples;
+- Adding **homogeneity** (iv) [makes it the population average causal effect](#thm-general-homogeneity).
+  Adding **[monotonicity](#def-monotonicity)** (iv) instead [makes it the effect in the **compliers**](#thm-late).
+- **NHEFS**: [estimate](10-random-variability.qmd#def-estimate) 2.4 kg (95% CI $-36.5$ to $41.3$) from a weak instrument ([risk difference](01-introduction.qmd#def-association-measures) 6%, F = 0.8).
+- Weak instruments widen intervals, amplify bias, and are [biased](10-random-variability.qmd#def-unbiased-estimator) in finite samples;
   violations of (ii) and (iii) are inflated by the small denominator.
