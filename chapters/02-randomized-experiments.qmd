@@ -174,7 +174,7 @@ In a population, 40% of people are treated.
 Had everyone been treated,
 30% of the treated would die,
 as would 30% of the untreated.
-What would the [risk](01-introduction.qmd#def-conditional-risk) of death be in the whole population had everyone been treated?
+What would the [counterfactual risk](01-introduction.qmd#def-counterfactual-risk) of death be in the whole population had everyone been treated?
 :::
 
 ---
@@ -387,10 +387,8 @@ yet $Y^a$ is not independent of $A$, because its spread depends on $A$.
 ## Counterfactual Mean Blood Pressure
 
 Had everyone been treated,
-the mean systolic blood pressure would be 125 in the treated group,
-and it would also be 125 in the untreated group. <!-- check-term-links: allow: "in the untreated group" names a group of people, not the effect in the untreated -->
-
-The treated group's observed mean is 125.
+the mean systolic blood pressure would be the same in the treated group as [in the untreated](04-effect-modification.qmd#def-effect-in-treated) group.
+The treated group's observed mean systolic blood pressure is 128 millimeters of mercury.
 Assume [consistency](01-introduction.qmd#def-consistency-ch1).
 What would the mean be in the whole population had everyone been treated?
 :::
@@ -399,12 +397,11 @@ What would the mean be in the whole population had everyone been treated?
 
 ::: {#sol-mean-exchangeability-bp .solution}
 In @exr-mean-exchangeability-bp,
-the counterfactual mean is the same in both groups,
-so it is also the counterfactual mean in the whole population,
-whatever the share treated.
-So the answer is 125,
-which is the treated group's observed mean,
-as [consistency](01-introduction.qmd#def-consistency-ch1) says it must be.
+[consistency](01-introduction.qmd#def-consistency-ch1) makes the treated group's observed mean its mean had everyone been treated,
+so that counterfactual mean is 128 in the treated group.
+[Mean exchangeability](#def-mean-exchangeability) says the untreated group has the same counterfactual mean, 128.
+A mean that is the same in both groups is also the mean in the whole population,
+so the answer is 128 millimeters of mercury.
 Only the means need to agree across the groups,
 not the spread.
 :::
@@ -560,7 +557,9 @@ a person is untreated in the first period and has [outcome](https://morrison-lab
 then treated in the second period and has outcome 5.
 Assume no carryover of treatment between periods,
 an [individual causal effect](01-introduction.qmd#def-individual-causal-effect) that does not change over time,
-and an outcome under no treatment that does not change over time.
+an outcome under no treatment that does not change over time,
+deterministic [counterfactual outcomes](01-introduction.qmd#def-counterfactual-outcome),
+and [consistency](01-introduction.qmd#def-consistency-ch1).
 What is this person's individual causal effect?
 :::
 
@@ -573,7 +572,8 @@ so in the second period the person's outcome under no treatment would also have 
 The observed second-period outcome, 5, is the outcome under treatment.
 So the [individual causal effect](01-introduction.qmd#def-individual-causal-effect) is $5 - 3 = 2$.
 Without the three assumptions,
-the change from 3 to 5 could come from time or from the first period's treatment.
+the change from 3 to 5 could come from time,
+or from something carried over from the first period.
 :::
 
 ::: {#prp-crossover-identification}
@@ -748,7 +748,8 @@ Had the investigators transplanted everyone in critical condition, $\Pr[A = 0 \m
 ::: {#exr-critical-condition-coins}
 ## Exchangeability from Two Coins
 
-Investigators assign treatment with a coin that lands heads with probability 0.7 for people in critical condition
+Investigators assign treatment with a coin that lands heads with probability 0.7
+for people in critical condition
 and with a coin that lands heads with probability 0.4 for everyone else,
 and nothing else affects the assignment.
 Being in critical condition affects the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome).
@@ -767,9 +768,29 @@ Across the whole population,
 the treated include a larger share of people in critical condition,
 who have a different [risk](01-introduction.qmd#def-conditional-risk),
 so the design does not guarantee [marginal exchangeability](#def-exchangeability).
-Had both groups used the same coin,
-it would.
 :::
+
+---
+
+::: {#exr-one-coin-design}
+## Exchangeability from One Coin
+
+Investigators now assign everyone's treatment with one coin that lands heads with probability 0.4,
+and nothing else affects the assignment.
+Which [exchangeability](#def-exchangeability) does this design guarantee?
+:::
+
+---
+
+::: {#sol-one-coin-design .solution}
+In the design of @exr-one-coin-design,
+the coin is the same for everyone,
+so treatment is [independent](09-measurement-bias.qmd#def-error-structure-graphical) of everything about a person,
+including their condition and their [counterfactual outcomes](01-introduction.qmd#def-counterfactual-outcome).
+So the design guarantees [marginal exchangeability](#def-exchangeability),
+and [conditional exchangeability](#def-conditional-exchangeability) given condition as well.
+:::
+
 
 ::: {#prp-randomization-exchangeability}
 ## What each design guarantees
@@ -842,9 +863,37 @@ and the probability of treatment depends on $L$ alone,
 not on the counterfactual outcomes.
 So the missingness depends only on the recorded variable $L$,
 and the counterfactual outcomes are [missing at random](#def-mcar-mar).
-A [conditionally randomized](#def-marginal-conditional-randomization) design makes them missing at random,
-and missing at random means the design is conditionally randomized.
+So a [conditionally randomized](#def-marginal-conditional-randomization) design makes them missing at random.
 :::
+
+---
+
+::: {#exr-mar-converse}
+## A Design Whose Missingness Depends on Outcomes
+
+In another design,
+people with $L = 1$ are treated with probability 0.6 if they would die under treatment
+and with probability 0.4 if they would survive under treatment,
+and people with $L = 0$ are treated with probability 0.3 whatever their [counterfactual outcomes](01-introduction.qmd#def-counterfactual-outcome).
+Within each level of $L$,
+every combination of the two counterfactual outcomes occurs with positive probability.
+Are the counterfactual outcomes [missing at random](#def-mcar-mar)?
+:::
+
+---
+
+::: {#sol-mar-converse .solution}
+In the design of @exr-mar-converse,
+among people with $L = 1$,
+treatment depends on the [counterfactual outcome](01-introduction.qmd#def-counterfactual-outcome) under treatment,
+so whether that [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) is missing depends on its own value,
+even after conditioning on $L$.
+So the counterfactual outcomes are not [missing at random](#def-mcar-mar).
+Because every combination of counterfactual outcomes occurs,
+this dependence shows up in the missingness,
+and a design that is missing at random must have treatment depend on $L$ alone.
+:::
+
 
 ::: {#prp-mar-conditional-randomization}
 ## MAR is conditional randomization
@@ -928,7 +977,7 @@ What is the [causal risk ratio](01-introduction.qmd#def-causal-risk-ratio) among
 
 ::: {#sol-stratum-risk-ratio-ch2 .solution}
 In @exr-stratum-risk-ratio-ch2,
-within the [stratum](04-effect-modification.qmd#def-stratified-analysis),
+within the [stratum](#def-stratification-ch2),
 the two treatment groups stand in for each other,
 and both treatment values occur.
 With [consistency](01-introduction.qmd#def-consistency-ch1),
@@ -1093,15 +1142,16 @@ and among treated people with $L = 0$, 20% die.
 Assume [consistency](01-introduction.qmd#def-consistency-ch1),
 [conditional exchangeability](#def-conditional-exchangeability) given $L$,
 and [positivity](#def-positivity-ch2).
-What would the [risk](01-introduction.qmd#def-conditional-risk) of death be had everyone been treated?
+What would the [counterfactual risk](01-introduction.qmd#def-counterfactual-risk) of death be had everyone been treated?
 :::
 
 ---
 
 ::: {#sol-standardize-risk-ch2 .solution}
 In @exr-standardize-risk-ch2,
-within each [stratum](04-effect-modification.qmd#def-stratified-analysis),
-the treated people's [risk](01-introduction.qmd#def-conditional-risk) is the stratum's risk had everyone been treated.
+within each [stratum](#def-stratification-ch2),
+the treated people's observed [risk](01-introduction.qmd#def-conditional-risk) is the stratum's [counterfactual risk](01-introduction.qmd#def-counterfactual-risk) had everyone been treated.
+[Positivity](#def-positivity-ch2) guarantees that each stratum has treated people whose risk we can observe.
 Weighting each stratum's risk by its share of the population gives
 $0.3 \times 0.5 + 0.7 \times 0.2 = 0.29$.
 So the risk had everyone been treated is 0.29.
@@ -1285,16 +1335,16 @@ These are the risks found in @exm-everybody-untreated and @exm-everybody-treated
 ::: {#exr-pseudo-population-stratum}
 ## Weighted Counts in One Stratum
 
-A [stratum](04-effect-modification.qmd#def-stratified-analysis) has 9 people:
+A [stratum](#def-stratification-ch2) has 9 people:
 6 are treated and 3 are untreated.
-Each person gets an IP weight of 1 divided by the probability of the treatment they received, given the stratum.
+Each person gets an [IP weight](#def-ip-weights) of 1 divided by the probability of the treatment they received, given the stratum.
 What are the weighted numbers of treated and untreated people in the stratum?
 :::
 
 ---
 
 ::: {#sol-pseudo-population-stratum .solution}
-In the [stratum](04-effect-modification.qmd#def-stratified-analysis) of @exr-pseudo-population-stratum,
+In the [stratum](#def-stratification-ch2) of @exr-pseudo-population-stratum,
 six of the nine people are treated,
 so each treated person gets weight 1.5, which is 9 divided by 6,
 and together they count as 9.
@@ -1302,9 +1352,9 @@ Three of the nine are untreated,
 so each untreated person gets weight 3,
 and together they also count as 9.
 In the weighted stratum,
-half the people are treated,
-whatever the stratum,
-so the stratum no longer predicts treatment.
+half the people are treated.
+The same holds in every stratum,
+so in the weighted population the stratum no longer predicts treatment.
 :::
 
 ::: {#prp-pseudo-population-ch2}
@@ -1374,7 +1424,7 @@ People with $L = 1$ are treated with probability 0.6,
 and treated people with $L = 1$ have mean [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) 4.
 People with $L = 0$ are treated with probability 0.2,
 and treated people with $L = 0$ have mean outcome 2.
-Do the [IP weighted mean](#def-ip-weighted-mean) and the [standardized mean](#def-standardization) of the outcome under treatment agree?
+Do the [IP weighted mean](#def-ip-weighted-mean) and the [standardized mean](#def-standardization) for the treatment value $A = 1$ agree?
 :::
 
 ---
@@ -1391,7 +1441,7 @@ with weight $1 / 0.2$,
 so they contribute $0.14 \times 2 / 0.2 = 1.4$.
 The IP weighted mean is $1.2 + 1.4 = 2.6$,
 the same,
-because the probability of treatment cancels in each [stratum](04-effect-modification.qmd#def-stratified-analysis).
+because the probability of treatment cancels in each [stratum](#def-stratification-ch2).
 :::
 
 ::: {#prp-ipw-equals-standardization}
@@ -1434,7 +1484,7 @@ What would the mean [outcome](https://morrison-lab.github.io/pds/loss-risk.html#
 
 ::: {#sol-ipw-counterfactual-mean .solution}
 In @exr-ipw-counterfactual-mean,
-the assumptions make each [stratum](04-effect-modification.qmd#def-stratified-analysis)'s treated mean its mean had everyone been treated,
+the assumptions make each [stratum](#def-stratification-ch2)'s treated mean its mean had everyone been treated,
 so the [standardized mean](#def-standardization), 2.6, is the counterfactual mean.
 The [IP weighted mean](#def-ip-weighted-mean) equals the standardized mean,
 so it is 2.6 as well.
