@@ -12,34 +12,31 @@ format:
 
 {{< include ../latex-macros/macros.qmd >}}
 
-Part III asked how outcomes would change under sustained treatment strategies;
-it did not ask *how* treatment produces its effect.
-**Causal mediation** studies the causal pathways
-through which a treatment $A$ affects an outcome $Y$,
-in particular the pathways that run through an intermediate variable,
-the **mediator** $M$.
+Part III asked how [outcomes](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) would change under sustained [treatment strategies](19-time-varying-treatments.qmd#def-treatment-strategy).
+It did not ask *how* treatment produces its effect.
+[**Causal mediation**](#def-causal-mediation-analysis) asks which causal pathways carry the effect of a treatment $A$ on an outcome $Y$,
+in particular whether they run through an intermediate variable, the *mediator* $M$.
 
-Mediation can be viewed as a special case of causal inference with time-varying treatments:
-instead of one treatment taking values at several times,
-we have two different variables, the treatment and the mediator, at different times.
-This chapter develops a framework for mediation
-based on hypothetical interventions that can be mapped into a target trial.
-Unlike approaches built on pure direct and total indirect effects,
-this **interventionist** framework allows the causal estimates
-to be checked empirically, at least in principle.
+Mediation is a special case of causal inference with time-varying treatments, so the methods of Part III apply to it.
+There, one treatment takes values at several times.
+Here, two variables, first the treatment and then the mediator, each take one value.
+
+The framework of this chapter starts from interventions that a [target trial](03-observational-studies.qmd#def-target-trial) could carry out.
+Unlike approaches built on pure direct and [total indirect effects](#def-total-indirect-effect),
+this [**interventionist**](#def-interventionist-mediation) framework lets a future experiment check the causal [estimates](10-random-variability.qmd#def-estimate), at least in principle.
 
 ::: {.notes}
 This chapter is based on @hernan2020causal [Chapter 23, pp. 323-331].
 
 **Key message**: the standard decomposition of a total effect
 into a pure direct effect and a total indirect effect
-relies on cross-world counterfactuals
-whose identifying assumptions no experiment can check.
+relies on [cross-world counterfactuals](#def-cross-world-counterfactual)
+whose identifying assumptions no experiment on $A$ and $M$ can check.
 The interventionist alternative reframes the mediation question
 as a question about separately intervenable components of treatment.
 When the identifying assumptions hold,
-the resulting g-formula is the same mediation formula,
-but now it estimates the effect of an intervention that could be carried out,
+the resulting [g-formula](21-g-methods-time-varying.qmd#def-g-formula-tv) is the same mediation formula,
+but now it identifies the effect of an intervention that could be carried out,
 and its assumptions can be refuted by a future randomized trial.
 :::
 
@@ -47,691 +44,1024 @@ and its assumptions can be refuted by a future randomized trial.
 
 ---
 
+::: {#def-causal-mediation-analysis}
+## Causal Mediation Analysis
+
+A **causal mediation analysis** decomposes the total effect of $A$ on $Y$
+into a part that operates through $M$, a variable that $A$ affects and that affects $Y$,
+and a part that does not [@hernan2020causal, p. 323].
+:::
+
 ::: {#exm-smoking-mediation}
-## The smoking cessation trial
+## The Smoking Cessation Trial
 
 Smokers are randomized to quit smoking ($A = 0$) or to keep smoking ($A = 1$),
 with perfect adherence.
-The trial finds that cessation lowers the 1-year risk of myocardial infarction $Y$,
-i.e., $\E{Y \mid A = 1} > \E{Y \mid A = 0}$.
+The trial finds that cessation lowers the 1-year [risk](17-causal-survival-analysis.qmd#def-survival-risk-hazard) of myocardial infarction $Y$,
+i.e., $\condE{Y}{A = 1} > \condE{Y}{A = 0}$.
 
 The investigators then ask whether the benefit operates
 through reduced hypertension $M$, measured at 6 months
-(assume no one has the outcome during the first 6 months).
+(assume no one has the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) during the first 6 months).
 The book's Figure 23.1 is the causal diagram $A \to M \to Y$ with an additional arrow $A \to Y$,
-assuming interventions on $M$ are sufficiently well defined.
+assuming interventions on $M$ are [sufficiently well defined](03-observational-studies.qmd#def-sufficiently-well-defined) [@hernan2020causal, p. 323].
 :::
 
-Decomposing the total effect of $A$ on $Y$
-into a part through $M$ (indirect) and a part not through $M$ (direct)
-is a **causal mediation analysis**.
-Chapter 22 formalized direct effects (Technical Points 22.1 and 22.2)
-but not indirect effects.
+Chapter 22 formalized direct effects (Technical Points 22.1 and 22.2) but not indirect effects.
 
-::: {.notes}
-@hernan2020causal [p. 323] attributes the pure direct effect
-and the total indirect effect to Robins and Greenland (1992).
-Pearl (2001) called the same quantities
-the natural direct effect and the natural indirect effect.
+---
+
+### Pure Direct and Total Indirect Effects
+
+::: {#def-cross-world-counterfactual}
+## Cross-World Counterfactual
+
+A **cross-world counterfactual** is a counterfactual variable indexed by two different values of the same treatment,
+such as $Y^{a=1, M^{a=0}}$:
+the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) if treatment were set to 1 and the mediator to the value it would have had if treatment were 0.
+No single world has both treatment values,
+so in general no experiment that intervenes only on $A$ and $M$ can observe it [@hernan2020causal, p. 324].
+:::
+
+::: {#exm-cross-world-smoking}
+## No One's Cross-World Outcome Can Be Observed
+
+In @exm-smoking-mediation, take a person who keeps smoking.
+We see their hypertension status as a smoker, $M^{a=1}$, but not the status $M^{a=0}$ they would have had after quitting.
+So we cannot give them that value of $M$ while they smoke,
+and $Y^{a=1, M^{a=0}}$ stays unknown.
+A person who quits shows us $M^{a=0}$, but then we do not see what happens if they smoke.
 :::
 
 ---
 
 ::: {#def-pure-direct-effect}
-## Pure direct effect
+## Pure Direct Effect
 
-The **pure direct effect** of $A$ on $Y$ not through $M$
-is the average causal effect of $A$ on $Y$
-if each individual's mediator had been set to the value $M^{a=0}$
-it would have taken under $a = 0$:
+The **pure direct effect** of $A$ on $Y$ not through $M$ is the average effect of switching treatment from 0 to 1
+while every individual's mediator stays at $M^{a=0}$, their own value without treatment
+[@hernan2020causal, pp. 323-324]:
 
-$$\E{Y^{a=1, M^{a=0}}} - \E{Y^{a=0, M^{a=0}}}.$$
+$$\E{Y^{a=1, M^{a=0}}} - \E{Y^{a=0, M^{a=0}}}.$$ {#eq-pure-direct-effect}
 :::
 
 ::: {#def-total-indirect-effect}
-## Total indirect effect
+## Total Indirect Effect
 
-The **total indirect effect** of $A$ on $Y$ through $M$ is
+The **total indirect effect** of $A$ on $Y$ through $M$ is the average effect of changing the mediator from $M^{a=0}$ to $M^{a=1}$
+while treatment is held at $a = 1$ [@hernan2020causal, p. 324]:
 
-$$\E{Y^{a=1, M^{a=1}}} - \E{Y^{a=1, M^{a=0}}}.$$
+$$\E{Y^{a=1, M^{a=1}}} - \E{Y^{a=1, M^{a=0}}}.$$ {#eq-total-indirect-effect}
 :::
 
-In the smoking example,
-$M^{a=0}$ is known for those who actually quit
-but unknown for those who kept smoking.
-$Y^{a=1, M^{a=0}}$ is a **cross-world** quantity:
-it is indexed by two treatment values, $a = 1$ and $a = 0$,
-that cannot occur simultaneously for the same individual in the same world.
-Both the pure direct effect and the total indirect effect are cross-world quantities.
+In the smoking example, the [pure direct effect](#def-pure-direct-effect) is the effect of continuing to smoke versus quitting
+if everyone's hypertension status were the one they would have after quitting.
+The [total indirect effect](#def-total-indirect-effect) is the effect, if everyone kept smoking,
+of having a smoker's hypertension status and not a quitter's.
+
+::: {.notes}
+Both effects are due to Robins and Greenland (1992) [@hernan2020causal, pp. 323-324].
+Pearl (2001) called the same quantities the natural direct effect and the natural indirect effect.
+:::
 
 ---
 
 ::: {#thm-pde-tie-decomposition}
-## The decomposition of the total effect
+## The Total Effect Is the Sum of the Pure Direct and Total Indirect Effects <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
 
-The pure direct effect and the total indirect effect sum to the total effect:
+Suppose the means below are finite.
+Suppose also that setting $M$ to the value it would take anyway changes nothing:
+$Y^{a, M^{a}} = Y^{a}$ for $a = 0, 1$.
+Then the [pure direct effect](#def-pure-direct-effect) and the [total indirect effect](#def-total-indirect-effect) sum to the total effect:
 
-$$\E{Y^{a=1, M^{a=0}}} - \E{Y^{a=0, M^{a=0}}}
-+ \E{Y^{a=1, M^{a=1}}} - \E{Y^{a=1, M^{a=0}}}
-= \E{Y^{a=1}} - \E{Y^{a=0}}.$$
+$$
+\paren{\E{Y^{a=1, M^{a=0}}} - \E{Y^{a=0, M^{a=0}}}}
++ \paren{\E{Y^{a=1, M^{a=1}}} - \E{Y^{a=1, M^{a=0}}}}
+= \E{Y^{a=1}} - \E{Y^{a=0}}.
+$$ {#eq-pde-tie-decomposition}
 :::
 
 ::: {.proof}
-Adding the two contrasts, the cross-world term cancels:
-
 $$
 \begin{aligned}
-&\E{Y^{a=1, M^{a=0}}} - \E{Y^{a=0, M^{a=0}}}
-+ \E{Y^{a=1, M^{a=1}}} - \E{Y^{a=1, M^{a=0}}} \\
+&\paren{\E{Y^{a=1, M^{a=0}}} - \E{Y^{a=0, M^{a=0}}}}
++ \paren{\E{Y^{a=1, M^{a=1}}} - \E{Y^{a=1, M^{a=0}}}} \\
 &\quad = \E{Y^{a=1, M^{a=1}}} - \E{Y^{a=0, M^{a=0}}}
-&& \text{(the } \E{Y^{a=1, M^{a=0}}} \text{ terms cancel)} \\
+&& \text{(cancel)} \\
 &\quad = \E{Y^{a=1}} - \E{Y^{a=0}}
-&& \text{(consistency: } Y^{a, M^{a}} = Y^{a} \text{)}.
+&& (Y^{a, M^{a}} = Y^{a})
 \end{aligned}
-$$
+$$ {#eq-pde-tie-decomposition-proof}
 :::
 
 ---
 
-### Identification: the mediation formula
+### Identification: The Mediation Formula
 
-Figure 23.1 has no unmeasured common causes of $M$ and $Y$.
-If such common causes existed,
-no direct effect could be identified:
-neither controlled direct effects
-nor the pure direct and total indirect effects.
-Identifying the mediation effects requires identifying
-the cross-world mean $\E{Y^{a=1, M^{a=0}}}$,
-which the **mediation formula** does:
+::: {#def-mediation-formula}
+## Mediation Formula
 
-$$\E{Y^{a=1, M^{a=0}}} = \sum_m \E{Y \mid A = 1, M = m} \Pr[M = m \mid A = 0].$$
+For a discrete mediator $M$, the **mediation formula** is the following function of the distribution of $(A, M, Y)$ [@hernan2020causal, p. 324]:
+
+$$\sum_m \condE{Y}{A = 1, M = m} \Pr[M = m \given A = 0].$$ {#eq-mediation-formula}
+:::
+
+::: {#exm-mediation-formula-numbers}
+## The Mediation Formula with Numbers
+
+Suppose a trial like that of @exm-smoking-mediation gave these results (made up for this example):
+
+| | [Risk](17-causal-survival-analysis.qmd#def-survival-risk-hazard) of hypertension, $\Pr[M = 1 \given A]$ | Risk of $Y$ if $M = 0$ | Risk of $Y$ if $M = 1$ |
+|---|---|---|---|
+| Keep smoking, $A = 1$ | 0.6 | 0.04 | 0.10 |
+| Quit, $A = 0$ | 0.3 | 0.02 | 0.06 |
+
+: Made-up trial results: risk of hypertension $M$ in each arm, and risk of $Y$ within each arm by hypertension {#tbl-mediation-formula-numbers}
+
+The [mediation formula](#def-mediation-formula) combines the smokers' risks of $Y$ with the quitters' distribution of $M$:
+
+$$0.04 \times 0.7 + 0.10 \times 0.3 = 0.058.$$ {#eq-mediation-formula-numbers}
+
+The two arms have risks $0.04 \times 0.4 + 0.10 \times 0.6 = 0.076$ and $0.02 \times 0.7 + 0.06 \times 0.3 = 0.032$.
+If [the formula identifies](#thm-mediation-formula) $\E{Y^{a=1, M^{a=0}}}$,
+the [pure direct effect](#def-pure-direct-effect) is $0.058 - 0.032 = 0.026$ and the [total indirect effect](#def-total-indirect-effect) is $0.076 - 0.058 = 0.018$,
+which add to the total effect, $0.044$.
+:::
+
+---
 
 ::: {#thm-mediation-formula}
-## The mediation formula (Technical Point 23.1)
+## Under Cross-World Independence, the Cross-World Mean Is Given by the Mediation Formula <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
 
-Under the causal diagram in Figure 23.1,
-assuming exchangeability and consistency for $A$ and $M$
-and the cross-world independence $Y^{a=1, m} \ind M^{a=0}$,
+Let $A$ be dichotomous with $\Pr[A = 1] \in (0, 1)$, let $M$ be discrete, and let the means below be finite.
+Suppose that
 
-$$\E{Y^{a=1, M^{a=0}}} = \sum_m \E{Y \mid A = 1, M = m} \Pr[M = m \mid A = 0].$$
-:::
+- the book's Figure 23.1 represents an [FFRCISTG](06-graphical-representation.qmd#def-ffrcistg),
+  so that $A$, $M^{a}$, and $Y^{a, m}$ are mutually [independent](01-introduction.qmd#def-independence) for each pair $(a, m)$;
+- for every $m$, the cross-world [independence](01-introduction.qmd#def-independence) $Y^{a=1, m} \ind M^{a=0}$ holds;
+- [consistency](01-introduction.qmd#def-consistency-ch1) holds: $M = M^{A}$ and $Y = Y^{A, M}$; and
+- every mediator value that occurs among the untreated also occurs among the treated:
+  $\Pr[M = m \given A = 1]$ is positive wherever $\Pr[M = m \given A = 0]$ is. <!-- hybrid-ok: a list of hypotheses, each named in words beside its formula -->
 
-::: {.proof}
-$$
-\begin{aligned}
-\E{Y^{a=1, M^{a=0}}}
-&= \sum_m \E{Y^{a=1, M^{a=0}} \mid M^{a=0} = m} \Pr[M^{a=0} = m]
-&& \text{(law of total expectation)} \\
-&= \sum_m \E{Y^{a=1, m} \mid M^{a=0} = m} \Pr[M^{a=0} = m]
-&& \text{(on } \{M^{a=0} = m\}, \ Y^{a=1, M^{a=0}} = Y^{a=1, m} \text{)} \\
-&= \sum_m \E{Y^{a=1, m}} \Pr[M^{a=0} = m]
-&& \text{(cross-world independence } Y^{a=1, m} \ind M^{a=0} \text{)} \\
-&= \sum_m \E{Y^{a=1, m} \mid A = 1, M = m} \Pr[M^{a=0} = m \mid A = 0]
-&& \text{(exchangeability for } A \text{ and for } M \text{)} \\
-&= \sum_m \E{Y \mid A = 1, M = m} \Pr[M = m \mid A = 0]
-&& \text{(consistency)}.
-\end{aligned}
-$$
+Then the [mediation formula](#def-mediation-formula) identifies the cross-world mean:
 
-The fourth line uses randomization of $A$
-(so $Y^{a=1, m}$ and $M^{a=0}$ are independent of $A$)
-and the absence of unmeasured common causes of $M$ and $Y$
-(so $Y^{a=1, m}$ is independent of $M$ given $A = 1$).
-The book compresses the last two lines into one step
-"by exchangeability and consistency" [@hernan2020causal, p. 324].
-:::
+$$\E{Y^{a=1, M^{a=0}}} = \sum_m \condE{Y}{A = 1, M = m} \Pr[M = m \given A = 0]$$ {#eq-mediation-formula-2}
 
----
-
-::: {.callout-note title="Technical Point 23.1: Proof of the mediation formula"}
-The proof of @thm-mediation-formula makes three moves.
-It averages over the value the mediator would take without treatment;
-it drops the conditioning on that value by cross-world independence;
-and it swaps the remaining counterfactual quantities for observed ones
-by exchangeability and consistency.
-Only the middle move is controversial:
-the cross-world independence $Y^{a=1, m} \ind M^{a=0}$ holds if Figure 23.1 is read as an NPSEM-IE,
-but not if it is read as an FFRCISTG model
 [@hernan2020causal, p. 324].
 :::
 
 ---
 
-### Why the mediation formula is under attack
+::: {.proof}
+Sum over the values $m$ with $\Pr[M^{a=0} = m] > 0$:
 
-- The mediation formula identifies a cross-world quantity
-  whose value cannot be confirmed by any experiment that intervenes on $A$ and $M$,
-  not even in principle.
-- Its proof needs the cross-world independence $Y^{a=1, m} \ind M^{a=0}$.
-  $Y^{a=1, m}$ and $M^{a=0}$ can never be observed together for the same individual,
-  so no trial randomizing $A$ and $M$, singly or jointly,
-  can check their independence.
-- That independence holds under an **NPSEM-IE**
-  but not under an **FFRCISTG** model,
-  the counterfactual model used throughout the book (Technical Point 6.2).
-  This is one reason the book prefers the FFRCISTG:
-  it wants methods whose results are, in principle, verifiable.
-- Skeptical policy makers may regard the pure direct effect
-  as having no policy relevance, because it corresponds to no intervention.
+$$
+\begin{aligned}
+\E{Y^{a=1, M^{a=0}}}
+&= \sum_m \condE{Y^{a=1, M^{a=0}}}{M^{a=0} = m} \Pr[M^{a=0} = m]
+&& \text{(iterated expectations)} \\
+&= \sum_m \condE{Y^{a=1, m}}{M^{a=0} = m} \Pr[M^{a=0} = m]
+&& \text{(given } M^{a=0} = m) \\
+&= \sum_m \E{Y^{a=1, m}} \Pr[M^{a=0} = m]
+&& \text{(cross-world independence)}
+\end{aligned}
+$$ {#eq-mediation-formula-proof}
+
+Each factor is now a single-world quantity.
+Take the first factor:
+
+<!-- hybrid-ok: the display is a derivation whose notes name each step -->
+$$
+\begin{aligned}
+\E{Y^{a=1, m}}
+&= \condE{Y^{a=1, m}}{A = 1, M^{a=1} = m}
+&& \text{(mutual independence of } A, M^{a=1}, Y^{a=1, m}) \\
+&= \condE{Y}{A = 1, M = m},
+&& \text{(consistency)}
+\end{aligned}
+$$ {#eq-mediation-formula-proof-2}
+
+and for the second,
+
+$$
+\begin{aligned}
+\Pr[M^{a=0} = m]
+&= \Pr[M^{a=0} = m \given A = 0]
+&& (M^{a=0} \ind A) \\
+&= \Pr[M = m \given A = 0].
+&& \text{(consistency)}
+\end{aligned}
+$$ {#eq-mediation-formula-proof-3}
+
+Substituting both gives the formula.
+:::
+
+::: {.callout-note title="Technical Point 23.1: Proof of the Mediation Formula"}
+The proof of @thm-mediation-formula makes three moves.
+
+1. It averages over the value the mediator would take without treatment.
+2. It drops the conditioning on that value by cross-world [independence](01-introduction.qmd#def-independence).
+3. It swaps the remaining counterfactual quantities for observed ones
+   by [exchangeability](02-randomized-experiments.qmd#def-exchangeability) and [consistency](01-introduction.qmd#def-consistency-ch1).
+
+Only the second move is controversial [@hernan2020causal, p. 324].
+:::
+
+---
+
+::: {.callout-warning title="Unmeasured Common Causes of the Mediator and the Outcome"}
+Figure 23.1 has no unmeasured [common causes](07-confounding.qmd#def-confounding) of $M$ and $Y$.
+With such common causes, the data would identify neither controlled direct effects
+nor the pure direct and total indirect effects,
+even in a trial that randomizes $A$ [@hernan2020causal, p. 324].
+:::
+
+---
+
+### Objections to the Mediation Formula
+
+::: {#prp-npsem-ie-cross-world}
+## Independent Errors Imply Cross-World Independence <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
+
+Suppose the book's Figure 23.1 represents an [NPSEM-IE](06-graphical-representation.qmd#def-npsem-ie),
+with $M^{a} = f_M(a, \varepsilon_M)$, $Y^{a, m} = f_Y(a, m, \varepsilon_Y)$, and $\varepsilon_M \ind \varepsilon_Y$.
+Then the cross-world [independence](01-introduction.qmd#def-independence) holds:
+
+$$Y^{a=1, m} \ind M^{a=0} \quad \text{for every } m.$$ {#eq-npsem-ie-cross-world}
+:::
+
+::: {.proof}
+$M^{a=0} = f_M(0, \varepsilon_M)$ is a function of $\varepsilon_M$ only,
+and $Y^{a=1, m} = f_Y(1, m, \varepsilon_Y)$ is a function of $\varepsilon_Y$ only.
+Functions of [independent](01-introduction.qmd#def-independence) variables are independent.
+:::
+
+---
+
+::: {#exm-mediation-formula-fails}
+## An FFRCISTG Where the Mediation Formula Is Wrong
+
+Let $A$, $U$, $V$, and $W$ be [independent](01-introduction.qmd#def-independence) indicators, each 1 with probability 0.5.
+Let
+
+- $M^{a=0} = U$ and $M^{a=1} = V$;
+- $Y^{a=0, m} = W$, and $Y^{a=1, m} = 1$ if $U = m$ and 0 otherwise.
+
+In each single world the [independences](01-introduction.qmd#def-independence) of an [FFRCISTG](06-graphical-representation.qmd#def-ffrcistg) hold:
+$A$, $U$, and $W$ are independent under $a = 0$,
+and $A$, $V$, and $Y^{a=1, m}$, a function of $U$, are independent under $a = 1$.
+But across worlds, $U$ determines both $M^{a=0}$ and $Y^{a=1, m}$.
+
+- **The truth**: $Y^{a=1, M^{a=0}} = 1$ for everyone, because $m = M^{a=0} = U$.
+  So the cross-world mean is 1.
+- **The [mediation formula](#def-mediation-formula)**: $\condE{Y}{A = 1, M = m} = \Pr[U = m] = 0.5$ for both $m$.
+  So the formula gives 0.5.
+
+No trial that randomizes $A$ and $M$ would reveal the problem.
+:::
+
+---
+
+::: {.callout-warning title="No Experiment Can Check the Cross-World Independence"}
+
+- $Y^{a=1, m}$ and $M^{a=0}$ can never be observed together for the same individual,
+  so no trial that randomizes $A$, $M$, or both can check whether they are [independent](01-introduction.qmd#def-independence).
+- For the same reason, no experiment that intervenes on $A$ and $M$ can confirm the value the mediation formula gives to $\E{Y^{a=1, M^{a=0}}}$,
+  not even in principle [@hernan2020causal, pp. 324-325].
+:::
+
+::: {#rem-ffrcistg-preferred}
+## The Book Prefers the FFRCISTG
+
+The cross-world [independence](01-introduction.qmd#def-independence) [holds under an NPSEM-IE](#prp-npsem-ie-cross-world)
+but [need not hold under an FFRCISTG](#exm-mediation-formula-fails),
+the reading of a causal diagram used throughout the book (Technical Point 6.2).
+This difference is one reason the book prefers the FFRCISTG:
+it wants methods whose results an experiment could, in principle, verify [@hernan2020causal, p. 325].
+:::
 
 ::: {.notes}
-Under an FFRCISTG model, the pure direct and total indirect effects are not point identified,
+Under an [FFRCISTG](06-graphical-representation.qmd#def-ffrcistg), the pure direct and total indirect effects are not point [identified](01-introduction.qmd#def-identified-ch1),
 but sharp bounds exist (Robins and Richardson 2010, cited in @hernan2020causal [p. 325]).
 
 In very unusual settings, a crossover trial could identify the cross-world quantity
 (Fine Points 2.1 and 3.2) [@hernan2020causal, p. 324].
+
+Skeptical policy makers may also object that the pure direct effect corresponds to no intervention,
+and so has no policy relevance [@hernan2020causal, p. 325].
+Section 23.2 answers them.
 :::
 
 ## 23.2 A Defense of Mediation Analysis (pp. 325-327)
 
 ---
 
-The trial investigators, as advocates of the NPSEM-IE,
-defend the pure direct effect with a policy story
-(Pearl 2001 gave a similar argument):
+::: {#exm-nicotine-free-cigarettes}
+## A Policy Story for the Pure Direct Effect
+
+Suppose the trial investigators, as advocates of the [NPSEM-IE](06-graphical-representation.qmd#def-npsem-ie), defend the [pure direct effect](#def-pure-direct-effect) with a story
+[@hernan2020causal, p. 325].
 
 - Nicotine-free cigarettes will become available in a year,
   and policy makers want to learn their benefits as soon as possible.
-- Suppose strong experimental evidence shows
-  (i) nicotine affects heart disease $Y$ only through hypertension $M$, and
-  (ii) the non-nicotine components of cigarettes have no effect on hypertension $M$.
-- Then a smoker of nicotine-free cigarettes would have the hypertension status
-  she would have had without cigarettes,
-  so $\E{Y^{a=1, M^{a=0}}}$ is the risk of heart disease
-  if all smokers switched to nicotine-free cigarettes,
-  which the mediation formula computes from the existing trial.
+- Strong experimental evidence shows that
+
+  - (i) nicotine affects heart disease $Y$ only through hypertension $M$, and
+  - (ii) the other components of cigarettes have no effect on hypertension $M$.
+
+- Then a smoker of nicotine-free cigarettes would have the hypertension status they would have had after quitting.
+  So $\E{Y^{a=1, M^{a=0}}}$ is the [risk](17-causal-survival-analysis.qmd#def-survival-risk-hazard) of heart disease if all smokers switched to nicotine-free cigarettes,
+  and the [mediation formula](#def-mediation-formula) computes it from the trial already completed.
+:::
 
 ::: {.notes}
+Pearl (2001) gave a similar argument.
 The book observes two oddities in this defense [@hernan2020causal, p. 325]:
-the story is about an intervention on the nicotine content of cigarettes,
-which makes no reference to the mediator $M$ at all;
-and assumptions (i) and (ii) concern direct effects of variables
-that do not even appear in Figure 23.1.
+
+- The intervention in the story changes what cigarettes contain, and never mentions the mediator $M$.
+- Assumptions (i) and (ii) concern direct effects of variables that are missing from Figure 23.1.
 :::
 
 ---
 
-### Separable components of treatment
+### Separable Components of Treatment
 
-The story decomposes treatment $A$ into two **separable components**:
+::: {#def-separable-components}
+## Separable Components of Treatment
 
-- $N$: nicotine exposure, which affects $M$ but not $Y$ directly;
-- $O$: exposure to the other, non-nicotine components, which affects $Y$ but not $M$.
+**Separable components** of a treatment $A$ are variables, here $N$ and $O$, such that
 
-Each component can, in principle, be intervened on separately.
-For example, $Y^{n=0, o=1}$ is the outcome under an intervention
-that removes only the nicotine from cigarettes.
+- each could, in principle, be intervened on separately from the other; and
+- $A$ affects $M$ and $Y$ only through them,
+  so setting $A$ to $a$ has the same consequences as setting both $N$ and $O$ to $a$
+  [@hernan2020causal, pp. 325-326].
+:::
 
-The book's Figure 23.2 is the FFRCISTG causal DAG for this story:
-bold (deterministic) arrows $A \to N$ and $A \to O$,
-and arrows $N \to M$, $M \to Y$, and $O \to Y$.
-The arrows from $A$ are deterministic because in the trial
-either $A = N = O = 1$ (kept smoking regular cigarettes)
-or $A = N = O = 0$ (quit).
+::: {#exm-nicotine-components}
+## Nicotine and Everything Else
 
-- No arrow $N \to Y$ encodes assumption (i).
-- No arrow $O \to M$ encodes assumption (ii).
+In the story of @exm-nicotine-free-cigarettes,
 
-Figure 23.3 is the corresponding SWIG.
-If $O$ causes $M$ for no individual, we may write $M^{n, o}$ as $M^{n}$.
+- $N$ is exposure to nicotine, which affects $M$ and does not affect $Y$ directly;
+- $O$ is exposure to the other components of cigarettes, which affects $Y$ directly and does not affect $M$.
+
+For example, $Y^{n=0, o=1}$ is the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) under an intervention that removes only the nicotine from cigarettes.
+In the trial, everyone has $A = N = O = 1$ (kept smoking regular cigarettes) or $A = N = O = 0$ (quit).
+:::
+
+---
+
+::: {#rem-expanded-diagram}
+## The Expanded Causal Diagram
+
+Figure 23.2 of the book is the [FFRCISTG](06-graphical-representation.qmd#def-ffrcistg) causal diagram for this story [@hernan2020causal, p. 326]:
+
+- deterministic arrows $A \to N$ and $A \to O$, drawn in bold;
+- arrows $N \to M$, $M \to Y$, and $O \to Y$;
+- no arrow $N \to Y$, which encodes assumption (i): $Y^{n, o, m} = Y^{o, m}$;
+- no arrow $O \to M$, which encodes assumption (ii): $M^{n, o} = M^{n}$.
+
+Figure 23.3 is the corresponding [SWIG](07-confounding.qmd#def-swig).
+:::
 
 ::: {.notes}
 Assumptions (i) and (ii) are "no controlled direct effect" assumptions.
-For example, (i) says that $N$ has no direct effect on $Y$
-when the value of $M$ is set [@hernan2020causal, p. 326].
+For example, (i) says that $N$ has no direct effect on $Y$ when the value of $M$ is set [@hernan2020causal, p. 326].
+The equalities for every individual hold if we read an absent arrow as an absent direct effect for every individual.
 :::
 
 ---
 
 ::: {#thm-mediation-g-formula}
-## When the mediation formula is the g-formula (Technical Point 23.2)
+## The Mean Outcome Under an Intervention on the Components Is Given by the Mediation Formula <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
 
-Under the FFRCISTG represented by Figure 23.2,
-with assumptions (i) and (ii),
+Let $N$ and $O$ be [separable components](#def-separable-components) of a dichotomous $A$ with $\Pr[A = 1] \in (0, 1)$,
+let $M$ be discrete, and let the means below be finite.
+Suppose the book's Figure 23.2 represents an [FFRCISTG](06-graphical-representation.qmd#def-ffrcistg), so that
 
-$$\E{Y^{n=0, o=1}} = \sum_m \E{Y \mid A = 1, M = m} \Pr(M = m \mid A = 0),$$
+- (i) and (ii) hold: $Y^{n, o, m} = Y^{o, m}$ and $M^{n, o} = M^{n}$; and
+- $A$, $M^{n}$, and $Y^{o, m}$ are mutually [independent](01-introduction.qmd#def-independence) for each triple $(n, o, m)$.
 
-which is the mediation formula.
+Suppose also that
+
+- [consistency](01-introduction.qmd#def-consistency-ch1) holds: $M = M^{n}$ if $N = n$, and $Y = Y^{o, m}$ if $O = o$ and $M = m$, with $N = O = A$ in the data; and
+- every mediator value that occurs among the untreated also occurs among the treated:
+  $\Pr[M = m \given A = 1]$ is positive wherever $\Pr[M = m \given A = 0]$ is.
+
+Then the [mediation formula](#def-mediation-formula) identifies the mean [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) if $N$ were set to 0 and $O$ to 1:
+
+$$\E{Y^{n=0, o=1}} = \sum_m \condE{Y}{A = 1, M = m} \Pr[M = m \given A = 0],$$ {#eq-mediation-g-formula}
+
+where the right-hand side is the [mediation formula](#def-mediation-formula) [@hernan2020causal, p. 326].
 :::
 
+---
+
 ::: {.proof}
-Exchangeability holds for $N$ and $O$ in Figure 23.3 (the SWIG of Figure 23.2),
-so if $N$ and $O$ were observed,
-the g-formula would give
+Under $n = 0$ and $o = 1$, the mediator is $M^{n=0}$ by (ii) and the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) is $Y^{o=1, m}$ with $m = M^{n=0}$ by (i).
+Sum over the values $m$ with $\Pr[M^{n=0} = m] > 0$:
 
 $$
 \begin{aligned}
 \E{Y^{n=0, o=1}}
-&= \sum_m \E{Y \mid N = 0, O = 1, M = m} \Pr(M = m \mid N = 0, O = 1)
-&& \text{(g-formula)} \\
-&= \sum_m \E{Y \mid O = 1, M = m} \Pr(M = m \mid N = 0)
-&& \text{(} N \text{ is not a parent of } Y\text{; } O \text{ is not a parent of } M \text{)} \\
-&= \sum_m \E{Y \mid A = 1, M = m} \Pr(M = m \mid A = 0)
-&& \text{(in the data, } O = 1 \iff A = 1 \text{ and } N = 0 \iff A = 0 \text{)}.
+&= \sum_m \condE{Y^{o=1, m}}{M^{n=0} = m} \Pr[M^{n=0} = m]
+&& \text{(iterated expectations)} \\
+&= \sum_m \E{Y^{o=1, m}} \Pr[M^{n=0} = m].
+&& (Y^{o=1, m} \ind M^{n=0})
 \end{aligned}
+$$ {#eq-mediation-g-formula-proof}
+
+This [independence](01-introduction.qmd#def-independence) is **not** cross-world:
+one intervention, $n = 0$, $o = 1$, and $m$, gives both variables.
+For the two factors,
+
 $$
-
-No one in the trial has $(N = 0, O = 1)$, so positivity fails.
-But positivity is sufficient, not necessary:
-given exchangeability and consistency,
-identification by the g-formula only requires
-that the g-formula be a function of the observed data distribution,
-which the last line shows it is.
+\begin{aligned}
+\E{Y^{o=1, m}}
+&= \condE{Y^{o=1, m}}{A = 1, M^{n=1} = m}
+&& \text{(mutual independence of } A, M^{n=1}, Y^{o=1, m}) \\
+&= \condE{Y}{A = 1, M = m},
+&& (N = O = 1 \text{ if } A = 1\text{; consistency)} \\[1ex]
+\Pr[M^{n=0} = m]
+&= \Pr[M^{n=0} = m \given A = 0]
+&& (M^{n=0} \ind A) \\
+&= \Pr[M = m \given A = 0].
+&& (N = 0 \text{ if } A = 0\text{; consistency)}
+\end{aligned}
+$$ {#eq-mediation-g-formula-proof-2}
 :::
 
 ---
 
-::: {.callout-note title="Technical Point 23.2: When the mediation formula is the g-formula"}
-The separable components $N$ and $O$ are exchangeable (Figure 23.3),
-so the g-formula would identify $\E{Y^{n=0, o=1}}$,
-except that nobody in the trial has $(N = 0, O = 1)$, so positivity fails.
-Positivity, however, is sufficient rather than necessary:
-given exchangeability and consistency,
-the g-formula identifies the mean whenever it can be written as a function of the observed data.
-The deterministic arrows $A \to N$ and $A \to O$,
-together with assumptions (i) and (ii) of no direct effect,
-make that function exactly the mediation formula (@thm-mediation-g-formula).
+::: {.callout-note title="Technical Point 23.2: The Mediation Formula as a g-Formula"}
+The book reaches @thm-mediation-g-formula through the [g-formula](21-g-methods-time-varying.qmd#def-g-formula-tv) [@hernan2020causal, p. 326].
 
-The book calls this derivation "somewhat heuristic"
-because determinism between $A$, $N$, and $O$ creates null sets;
-Robins et al. (2022) give a rigorous proof
-using the SWIG Markov property of Technical Point 21.12.
-In the same way, under the expanded diagram of Figure 23.7
-the g-formula equals the front door formula (Technical Point 23.3)
-[@hernan2020causal, p. 326].
+- $N$ and $O$ are [exchangeable](02-randomized-experiments.qmd#def-exchangeability) (Figure 23.3), so the g-formula should identify $\E{Y^{n=0, o=1}}$ as
+  $\sum_m \condE{Y}{O = 1, M = m} \Pr[M = m \given N = 0]$.
+  $N$ drops out of the first factor and $O$ out of the second because of the missing arrows.
+- But no one in the trial has $(N = 0, O = 1)$, so [positivity](02-randomized-experiments.qmd#def-positivity-ch2) fails.
+- Positivity is sufficient, not necessary:
+  given [exchangeability](02-randomized-experiments.qmd#def-exchangeability) and [consistency](01-introduction.qmd#def-consistency-ch1), we only need to be able to compute the g-formula from the observed data.
+  We can, since in the data $O = 1$ exactly when $A = 1$, and $N = 0$ exactly when $A = 0$.
+  The result is the mediation formula.
+
+The book calls its derivation "somewhat heuristic,"
+because determinism means conditioning on events of probability zero,
+and refers to Robins et al. (2022) for a rigorous proof,
+which uses the property of [SWIGs](07-confounding.qmd#def-swig) in Technical Point 21.12.
+The proof of @thm-mediation-g-formula avoids such events by working with the counterfactuals directly.
+
+Similarly, in the expanded diagram of Figure 23.7 [the g-formula equals the front door formula](#prp-front-door-separable).
 :::
 
 ---
 
-### Lessons from the separable-components story
+### Lessons from the Separable-Components Story
 
-- For an NPSEM-IE advocate, $\E{Y^{a=1, M^{a=0}}}$ was already identified;
-  the story only shows that this parameter,
-  and hence the pure direct and total indirect effects,
-  encodes $\E{Y^{n=0, o=1}}$, a parameter of public health interest.
-- For an FFRCISTG user, the story gives
-  $\E{Y^{a=1, M^{a=0}}}$ an interventional interpretation as $\E{Y^{n=0, o=1}}$,
-  *and* makes both identifiable by the g-formula (the mediation formula).
-- If absent arrows mean absent direct effects for every individual,
-  then $Y^{a=1, M^{a=0}} = Y^{n=0, o=1}$ for every individual.
+::: {#prp-same-counterfactual}
+## The Cross-World Outcome Is the Outcome of an Intervention <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
+
+Let $N$ and $O$ be [separable components](#def-separable-components) of $A$,
+so that $M^{a} = M^{n=a, o=a}$ and $Y^{a, m} = Y^{n=a, o=a, m}$,
+and suppose that, for every individual,
+
+- (i) $N$ has no direct effect on $Y$: $Y^{n, o, m} = Y^{o, m}$;
+- (ii) $O$ has no effect on $M$: $M^{n, o} = M^{n}$; and
+- setting $M$ to the value it would take anyway changes nothing: $Y^{n, o} = Y^{n, o, m}$ at $m = M^{n, o}$. <!-- hybrid-ok: a list of hypotheses, each named in words beside its formula -->
+
+Then, for every individual, the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) with $N$ set to 0 and $O$ to 1 is the cross-world outcome [@hernan2020causal, p. 327]:
+
+$$Y^{n=0, o=1} = Y^{a=1, M^{a=0}}.$$ {#eq-same-counterfactual}
+:::
 
 ::: {.proof}
-## Why $Y^{n=0, o=1} = Y^{a=1, M^{a=0}}$ for every individual
+By (ii), $M^{a=0} = M^{n=0, o=0} = M^{n=0}$.
+By (i), $Y^{a=1, m} = Y^{n=1, o=1, m} = Y^{o=1, m}$ for every $m$.
+So
 
 $$
 \begin{aligned}
 Y^{n=0, o=1}
-&= Y^{o=1, M^{n=0}}
-&& \text{(no } N \to Y \text{: } N \text{ affects } Y \text{ only through } M \text{; no } O \to M \text{)} \\
-&= Y^{a=1, M^{n=0}}
-&& \text{(with } N \text{ irrelevant for } Y \text{, setting } o = 1 \text{ acts on } Y \text{ like setting } a = 1 \text{)} \\
-&= Y^{a=1, M^{a=0}}
-&& \text{(with } O \text{ irrelevant for } M \text{, setting } n = 0 \text{ acts on } M \text{ like setting } a = 0 \text{)}.
+&= Y^{n=0, o=1, m} \text{ at } m = M^{n=0, o=1}
+&& \text{(} M \text{ takes the value it would take)} \\
+&= Y^{o=1, m} \text{ at } m = M^{n=0}
+&& \text{((i) and (ii))} \\
+&= Y^{a=1, m} \text{ at } m = M^{a=0}
+&& \text{(the two equalities above)} \\
+&= Y^{a=1, M^{a=0}}.
 \end{aligned}
-$$
+$$ {#eq-same-counterfactual-proof}
 :::
 
 ---
 
-### Separable effects
+::: {#rem-two-readers}
+## The Story Adds Something for Two Kinds of Readers
 
-::: {#def-separable-direct-effect}
-## Separable effect of the nicotine component
-
-The **separable direct effect** of the component $N$ on $Y$ is
-
-$$\E{Y^{n=1, o=1}} - \E{Y^{n=0, o=1}},$$
-
-a controlled direct effect for the separable component $N$.
+- *An [NPSEM-IE](06-graphical-representation.qmd#def-npsem-ie) advocate* already had [$\E{Y^{a=1, M^{a=0}}}$ identified](#thm-mediation-formula).
+  The story adds meaning: the parameter is $\E{Y^{n=0, o=1}}$, which matters for public health.
+- *An [FFRCISTG](06-graphical-representation.qmd#def-ffrcistg) user* gets the same meaning, and identification as well,
+  because @thm-mediation-g-formula needs no cross-world [independence](01-introduction.qmd#def-independence) [@hernan2020causal, pp. 326-327].
 :::
 
-It equals the total indirect effect:
+---
+
+### Separable Effects
+
+::: {#def-separable-direct-effect}
+## Separable Direct Effect
+
+The **separable direct effect** of one separable component on $Y$
+is the [average causal effect](01-introduction.qmd#def-average-causal-effect) of that component while the other one is held at a fixed value.
+For $N$ with $O$ held at 1, it is
+
+$$\E{Y^{n=1, o=1}} - \E{Y^{n=0, o=1}}$$ {#eq-separable-direct-effect}
+
+[@hernan2020causal, p. 327].
+:::
+
+It is a controlled direct effect (Technical Point 22.1), with $O$ in the role of the variable that is held fixed.
+In the smoking example, it is the effect of the nicotine in cigarettes if everyone kept smoking.
+
+::: {#prp-separable-equals-mediation}
+## Separable Effects Equal the Mediation Effects <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
+
+Suppose the conditions of @prp-same-counterfactual hold and the means below are finite.
+Then
 
 $$
 \begin{aligned}
-\E{Y^{n=1, o=1}} - \E{Y^{n=0, o=1}}
-&= \E{Y^{a=1}} - \E{Y^{n=0, o=1}}
-&& \text{(} n = o = 1 \text{ is the same intervention as } a = 1 \text{)} \\
-&= \E{Y^{a=1}} - \E{Y^{a=1, M^{a=0}}}
-&& \text{(} Y^{n=0, o=1} = Y^{a=1, M^{a=0}} \text{)} \\
-&= \E{Y^{a=1, M^{a=1}}} - \E{Y^{a=1, M^{a=0}}}
-&& \text{(consistency: } Y^{a=1} = Y^{a=1, M^{a=1}} \text{)}.
+\E{Y^{n=1, o=1}} - \E{Y^{n=0, o=1}} &= \E{Y^{a=1, M^{a=1}}} - \E{Y^{a=1, M^{a=0}}} \\
+\E{Y^{n=0, o=1}} - \E{Y^{n=0, o=0}} &= \E{Y^{a=1, M^{a=0}}} - \E{Y^{a=0, M^{a=0}}}
 \end{aligned}
-$$
+$$ {#eq-separable-equals-mediation}
 
-Likewise the separable effect of $O$ with nicotine removed equals the pure direct effect:
+That is, the [separable direct effect](#def-separable-direct-effect) of $N$ with $O$ held at 1 is the [total indirect effect](#def-total-indirect-effect) of $A$,
+and the separable direct effect of $O$ with $N$ held at 0 is the [pure direct effect](#def-pure-direct-effect) of $A$.
+:::
 
-$$
-\begin{aligned}
-\E{Y^{n=0, o=1}} - \E{Y^{n=0, o=0}}
-&= \E{Y^{a=1, M^{a=0}}} - \E{Y^{n=0, o=0}}
-&& \text{(} Y^{n=0, o=1} = Y^{a=1, M^{a=0}} \text{)} \\
-&= \E{Y^{a=1, M^{a=0}}} - \E{Y^{a=0}}
-&& \text{(} n = o = 0 \text{ is the same intervention as } a = 0 \text{)}.
-\end{aligned}
-$$
+::: {.proof}
+For [separable components](#def-separable-components), setting $N$ and $O$ both to $a$ is the same as setting $A$ to $a$,
+and setting $M$ to the value it would take anyway changes nothing,
+so $Y^{n=1, o=1} = Y^{a=1} = Y^{a=1, M^{a=1}}$ and $Y^{n=0, o=0} = Y^{a=0} = Y^{a=0, M^{a=0}}$.
+By @prp-same-counterfactual, the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) with $N$ set to 0 and $O$ to 1 is the cross-world outcome.
+Substitute these equalities into the left-hand sides.
+:::
 
-::: {.notes}
-**A note on p. 327.**
-The book [@hernan2020causal, p. 327] writes the pure direct effect
-$\E{Y^{a=1, M^{a=0}}} - \E{Y^{a=0}}$
-as "analogously" equal to $\E{Y^{n=1, o=1}} - \E{Y^{n=1, o=0}}$.
-The same argument as in the proof above gives
-$$
-\begin{aligned}
-Y^{n=1, o=0}
-&= Y^{o=0, M^{n=1}}
-&& \text{(no } N \to Y \text{ arrow, and no } O \to M \text{ arrow)} \\
-&= Y^{a=0, M^{a=1}}
-&& \text{(} o = 0 \text{ acts on } Y \text{ like } a = 0 \text{, and } n = 1 \text{ acts on } M \text{ like } a = 1 \text{)}.
-\end{aligned}
-$$
-So that contrast equals $\E{Y^{a=1}} - \E{Y^{a=0, M^{a=1}}}$
-(the effect of $O$ with nicotine present),
-which differs from the pure direct effect in general.
-For a counterexample, let $M^n = n$ and $Y = O \cdot M$.
-Then the book's contrast is $\E{Y^{n=1, o=1}} - \E{Y^{n=1, o=0}} = 1 - 0 = 1$,
-but the pure direct effect is $\E{Y^{a=1, M^{a=0}}} - \E{Y^{a=0}} = 0 - 0 = 0$.
-Also, the book's pairing does not sum with the total indirect effect to the total effect,
-whereas the pairing in these notes does:
-$\E{Y^{n=0, o=1}} - \E{Y^{n=0, o=0}}$ is the pure direct effect,
-and it adds to the total indirect effect $\E{Y^{n=1, o=1}} - \E{Y^{n=0, o=1}}$
-to give $\E{Y^{a=1}} - \E{Y^{a=0}}$.
+---
+
+::: {.callout-warning title="The Book Pairs the Pure Direct Effect with a Different Contrast"}
+Page 327 of the book equates the pure direct effect with $\E{Y^{n=1, o=1}} - \E{Y^{n=1, o=0}}$,
+the effect of $O$ with nicotine *present* [@hernan2020causal, p. 327].
+By the argument of @prp-same-counterfactual, $Y^{n=1, o=0} = Y^{a=0, M^{a=1}}$,
+so that contrast equals $\E{Y^{a=1}} - \E{Y^{a=0, M^{a=1}}}$, which is not the pure direct effect in general.
+@exm-pde-contrast-counterexample shows the difference.
+:::
+
+::: {#exm-pde-contrast-counterexample}
+## The Two Contrasts Can Differ
+
+Let $M^{n} = n$ and $Y^{o, m} = o \times m$: the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) occurs only with both the other components and hypertension.
+
+- The effect of $O$ with nicotine present is $\E{Y^{n=1, o=1}} - \E{Y^{n=1, o=0}} = 1 - 0 = 1$.
+- The effect of $O$ with nicotine absent is $\E{Y^{n=0, o=1}} - \E{Y^{n=0, o=0}} = 0 - 0 = 0$.
+- The [pure direct effect](#def-pure-direct-effect) is also $\E{Y^{a=1, M^{a=0}}} - \E{Y^{a=0, M^{a=0}}} = 0 - 0 = 0$.
+
+Only the second contrast adds to the [total indirect effect](#def-total-indirect-effect), here $1 - 0 = 1$, to give the total effect, 1.
 :::
 
 ## 23.3 Empirically Verifiable Mediation (pp. 327-329)
 
 ---
 
-The interventional reading of $\E{Y^{a=1, M^{a=0}}}$ as $\E{Y^{n=0, o=1}}$
-is valid only if the separable-components story is correct
-and Figure 23.3 represents an FFRCISTG.
-Its advantage is that the story can be **refuted** by a randomized trial.
+Reading $\E{Y^{a=1, M^{a=0}}}$ as $\E{Y^{n=0, o=1}}$ is valid only if the story about the components is correct.
+The [mediation formula](#def-mediation-formula) then gives its value if Figure 23.2 also represents an [FFRCISTG](06-graphical-representation.qmd#def-ffrcistg).
+The advantage of this reading is that a randomized trial can *refute* the story [@hernan2020causal, p. 327].
 
 ::: {#exm-three-arm-trial}
-## A three-arm trial of nicotine-free cigarettes
+## A Three-Arm Trial of Nicotine-Free Cigarettes
 
-Once nicotine-free cigarettes exist, randomize smokers to:
+Once nicotine-free cigarettes exist, randomize smokers to
 
 1. smoking cessation ($A = N = O = 0$);
-2. continued smoking of standard cigarettes ($A = N = O = 1$);
+2. continued smoking of standard cigarettes ($A = N = O = 1$); or
 3. continued smoking of nicotine-free cigarettes ($N = 0$, $O = 1$).
 
-Without temporal trends, arms 1 and 2 should reproduce the original trial's arm means
-(assume samples large enough to ignore sampling variability).
-By randomization, $\E{Y \mid N = 0, O = 1} = \E{Y^{n=0, o=1}}$ in the new trial.
-If the story is correct,
-$\E{Y \mid N = 0, O = 1}$ equals the mediation formula from the original trial.
+Without temporal trends, arms 1 and 2 should reproduce the arm means of the original trial
+(assume samples large enough to ignore [sampling variability](01-introduction.qmd#def-sampling-variability)) [@hernan2020causal, p. 327].
 :::
 
 ---
 
-### If the prediction fails
+::: {#prp-third-arm-prediction}
+## The Third Arm Has the Mean That the Mediation Formula Gives <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
 
-If $\E{Y \mid N = 0, O = 1}$ differs from the mediation formula,
-at least one assumption is false:
+Suppose the conditions of @thm-mediation-g-formula hold in the original trial,
+and that the new trial samples from the same population, randomizes $(N, O)$, and satisfies [consistency](01-introduction.qmd#def-consistency-ch1).
+Then the mean [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) in its third arm
+equals the [mediation formula](#def-mediation-formula) computed in the original trial [@hernan2020causal, p. 327]:
 
-- (i) no direct effect of nicotine on $Y$;
-- (ii) no direct effect of the non-nicotine components on $M$;
-- (iii) no unmeasured common cause $U$ of $M$ and $Y$ in Figure 23.2.
+$$
+\condE{Y}{N = 0, O = 1} = \sum_m \condE{Y}{A = 1, M = m} \Pr[M = m \given A = 0],
+$$ {#eq-third-arm-prediction}
 
-The new trial's data help locate the failure:
+with the left-hand side from the new trial and the right-hand side from the original one.
+:::
 
-- If $\E{M \mid N = 0, O = 1} - \E{M \mid N = 0, O = 0} \neq 0$,
-  then $O$ and $M$ are associated given $N = 0$,
-  (ii) is refuted, and an arrow $O \to M$ must be added.
-- If $\E{Y \mid N = 1, O = 1, M = m} - \E{Y \mid N = 0, O = 1, M = m} \neq 0$
-  for some $m$,
-  then either (i) is false (add $N \to Y$)
-  or an unmeasured common cause $U$ of $M$ and $Y$ exists (add $U$),
-  or both.
+::: {.proof}
+Compute the mean [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) in the third arm of the new trial:
 
-::: {.callout-note title="Fine Point 23.1: Empirical falsification of the assumptions for separable effects"}
-Telling (i) apart from (iii) needs a further trial, say with 8 arms,
-that also intervenes on $M$:
+<!-- hybrid-ok: the display is a derivation whose notes name each step -->
+$$
+\begin{aligned}
+\condE{Y}{N = 0, O = 1}
+&= \condE{Y^{n=0, o=1}}{N = 0, O = 1} && \text{(consistency)} \\
+&= \E{Y^{n=0, o=1}}, && \text{(randomization of } (N, O))
+\end{aligned}
+$$ {#eq-third-arm-prediction-proof}
 
-- if $N$ affects $Y$ only through $M$,
-  $N$ is independent of $Y$ given $M$ and $O$ in the eight-arm trial;
-- if $M$ and $Y$ share no unmeasured common cause,
-  the distribution of $Y$ given $M$ within levels of $N$ and $O$
-  is the same in the three-arm and the eight-arm trials.
+and @thm-mediation-g-formula equates this counterfactual mean to the [mediation formula](#def-mediation-formula) in the original trial.
+:::
 
-How can Figure 23.2 omit a common cause of $M$ and $Y$
-when Figure 23.1 is an FFRCISTG with no such common cause?
-Common causes may be active only under interventions
-that give $N$ and $O$ different values;
-the FFRCISTG for Figure 23.1 only considers $A = N = O = 1$ and $A = N = O = 0$.
-If such a $U$ is the only reason for the discrepancy,
+With the numbers of @exm-mediation-formula-numbers, the story predicts a [risk](17-causal-survival-analysis.qmd#def-survival-risk-hazard) of 0.058 in the third arm.
+A clearly different risk would refute the story.
+
+---
+
+### If the Prediction Fails
+
+If the third arm does not match, at least one of these assumptions is false [@hernan2020causal, p. 327]:
+
+- (i) nicotine has no direct effect on $Y$;
+- (ii) the other components have no direct effect on $M$;
+- (iii) there is no unmeasured [common cause](07-confounding.qmd#def-confounding) $U$ of $M$ and $Y$ in Figure 23.2.
+
+::: {#prp-locating-the-failure}
+## Each Assumption Implies That Two Arms Agree <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
+
+Consider a trial that randomizes $(N, O)$, the [separable components](#def-separable-components) of $A$, to the three arms of @exm-three-arm-trial and satisfies [consistency](01-introduction.qmd#def-consistency-ch1),
+and let the means below be finite.
+
+1. Suppose (ii) holds: $M^{n, o} = M^{n}$.
+   Then the mean of the mediator is the same in the two arms without nicotine:
+
+   $$\condE{M}{N = 0, O = 1} = \condE{M}{N = 0, O = 0}.$$ {#eq-locating-the-failure-mediator}
+2. Suppose (i) and (iii) hold:
+   $Y^{n, o, m} = Y^{o, m}$ and $Y^{n, o, m} \ind M^{n, o}$ for each $(n, o, m)$.
+   Then, for every $m$ that has positive probability in both arms with $O = 1$,
+   the mean [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) given $M = m$ is the same in those arms:
+
+   $$\condE{Y}{N = 1, O = 1, M = m} = \condE{Y}{N = 0, O = 1, M = m}.$$ {#eq-locating-the-failure-outcome}
+:::
+
+::: {.proof}
+**Part 1.**
+By [consistency](01-introduction.qmd#def-consistency-ch1) and randomization, $\condE{M}{N = 0, O = o} = \E{M^{n=0, o}}$,
+which by (ii) is $\E{M^{n=0}}$ for both values of $o$.
+
+**Part 2.**
+For $n = 0, 1$,
+
+$$
+\begin{aligned}
+\condE{Y}{N = n, O = 1, M = m}
+&= \condE{Y^{n, o=1, m}}{M^{n, o=1} = m} && \text{(consistency; randomization)} \\
+&= \E{Y^{n, o=1, m}} && \text{(iii)} \\
+&= \E{Y^{o=1, m}}, && \text{(i)}
+\end{aligned}
+$$ {#eq-locating-the-failure-proof}
+
+which does not depend on $n$.
+:::
+
+So the three arms can locate the failure [@hernan2020causal, pp. 327-328]:
+
+- A difference in the first comparison refutes (ii), and we add the arrow $O \to M$ to Figure 23.2.
+- A difference in the second comparison refutes (i), (iii), or both,
+  and we add the arrow $N \to Y$, the common cause $U$, or both.
+
+---
+
+::: {.callout-note title="Fine Point 23.1: Empirical Falsification of the Assumptions for Separable Effects"}
+**Telling (i) from (iii)** takes another trial, say with 8 arms, that intervenes on $M$ as well as on $N$ and $O$:
+
+- To check (i), compare the eight-arm trial's levels of $N$ with $M$ and $O$ held fixed.
+  If $N$ affects $Y$ only through $M$, the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) distribution does not change with $N$.
+- To check (iii), compare the two trials with each other at the same $(N, O, M)$.
+  If $M$ and $Y$ share no unmeasured [common cause](07-confounding.qmd#def-confounding), setting $M$ and merely observing it give the same outcome distribution.
+
+**How can Figure 23.2 lack a common cause of $M$ and $Y$ when Figure 23.1 is an [FFRCISTG](06-graphical-representation.qmd#def-ffrcistg)?**
+[The common cause may be active](#exm-hidden-common-cause) only when $N$ and $O$ take different values,
+and the FFRCISTG for Figure 23.1 considers only $A = N = O = 1$ and $A = N = O = 0$ [@hernan2020causal, p. 328].
+:::
+
+::: {#exm-hidden-common-cause}
+## A Common Cause That the Original Trial Cannot Show
+
+In @exm-mediation-formula-fails, let $N$ act on the mediator and $O$ on the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome):
+
+- $M^{n=0} = U$ and $M^{n=1} = V$;
+- $Y^{o=0, m} = W$; and
+- $Y^{o=1, m} = \indicp{U = m}$.
+
+Assumptions (i) and (ii) hold.
+
+- When $N = O$, $U$ affects $M$ or $Y$, but never both.
+- When $N = 0$ and $O = 1$, $U$ affects both: it is a [common cause](07-confounding.qmd#def-confounding), and (iii) fails.
+
+So $Y^{n=0, o=1} = Y^{a=1, M^{a=0}} = 1$ for every individual,
+the third arm of the new trial has mean 1,
+and the [mediation formula](#def-mediation-formula) from the original trial gives 0.5.
+:::
+
+::: {.notes}
+The pattern in @exm-hidden-common-cause is general: if such a $U$ is the only reason for the discrepancy,
 $Y^{n=0, o=1} = Y^{a=1, M^{a=0}}$ still holds for every individual,
-but $\E{Y^{n=0, o=1}} = \E{Y^{a=1, M^{a=0}}}$
-is no longer identified by the mediation formula.
-Robins et al. (2022) describe a realistic hypothetical study
-of treatment for river blindness with exactly this structure
-[@hernan2020causal, p. 328].
+but the mediation formula no longer identifies their common mean.
+Robins et al. (2022) describe a realistic hypothetical study of treatment for river blindness with this structure [@hernan2020causal, p. 328].
 :::
 
 ---
 
-### How different analysts react
+### Reactions to a Refuted Assumption
 
-Suppose the new trial reproduces the original arms
-but its nicotine-free arm differs from the mediation formula.
+::: {#rem-analysts-react}
+## Three Reactions to a Failed Prediction
 
-- **Everyone** agrees the separable-components story was wrong,
-  and that $\E{Y^{n=0, o=1}}$ is estimated by the third arm,
-  not by the mediation formula.
-- **NPSEM-IE advocates** may still believe
-  $\E{Y^{a=1, M^{a=0}}}$ equals the mediation formula,
-  but can no longer justify the pure direct effect
-  as the effect of switching to nicotine-free cigarettes.
-- **FFRCISTG users** may lose interest in the mediation formula,
-  and instead value what the three-arm trial taught them
-  about nicotine-free cigarettes
+Suppose the new trial reproduces the original two arms,
+but its nicotine-free arm differs from the [mediation formula](#def-mediation-formula) [@hernan2020causal, pp. 328-329].
+
+- *Everyone* agrees that the story about the components was wrong,
+  and that the third arm, not the mediation formula, gives $\E{Y^{n=0, o=1}}$.
+- *[NPSEM-IE](06-graphical-representation.qmd#def-npsem-ie) advocates* may still believe that $\E{Y^{a=1, M^{a=0}}}$ equals the mediation formula.
+  But they can no longer justify the [pure direct effect](#def-pure-direct-effect) as the effect of switching to nicotine-free cigarettes.
+- *[FFRCISTG](06-graphical-representation.qmd#def-ffrcistg) users* may lose interest in the mediation formula.
+  They value what the new trial taught them about nicotine-free cigarettes,
   and about which of assumptions (i)-(iii) failed.
+:::
 
 ---
 
-### Can treatment always be decomposed?
+### Treatments Without a Suitable Decomposition
 
-Keep assuming Figure 23.1 is an FFRCISTG
-and that the nicotine-free arm differs from the mediation formula.
-Could $A$ always be split into other, possibly unknown, components $N'$ and $O'$
-for which Figure 23.2 is an FFRCISTG and (i) and (ii) hold,
-so that $\E{Y^{n'=0, o'=1}} = \E{Y^{a=1, M^{a=0}}}$ = the mediation formula?
+::: {#rem-not-always-decomposable}
+## A Suitable Decomposition Need Not Exist
+
+Suppose Figure 23.1 is an [FFRCISTG](06-graphical-representation.qmd#def-ffrcistg), but the nicotine-free arm differs from the [mediation formula](#def-mediation-formula).
+Could we always split $A$ into some other components $N'$ and $O'$, possibly unknown,
+for which Figure 23.2 is an FFRCISTG and (i) and (ii) hold?
 
 **No.**
-Otherwise $\E{Y^{a=1, M^{a=0}}}$ would always be point identified
-by the mediation formula, which it is not;
-this would contradict the sharp bounds of Robins and Richardson (2010)
-[@hernan2020causal, p. 329].
+If we could, @thm-mediation-g-formula and @prp-same-counterfactual would make the mediation formula equal to $\E{Y^{a=1, M^{a=0}}}$ in every FFRCISTG for Figure 23.1.
+@exm-mediation-formula-fails is one where it is not.
+The book makes the same argument from the sharp bounds of Robins and Richardson (2010) [@hernan2020causal, p. 329].
+:::
 
 ## 23.4 An Interventionist Theory of Mediation (pp. 329-331)
 
 ---
 
-The chapter's **interventionist theory** of mediation
-reframes the mediation question as a question about the effects
-of interventions on substantively meaningful, separable components ($N$ and $O$) of $A$.
-It can stand on its own,
-without any reference to cross-world (nested) counterfactuals.
+::: {#def-interventionist-mediation}
+## Interventionist Theory of Mediation
 
-If $N$ and $O$ are separable components of $A$,
-then in a future six-arm trial with arms
+The **interventionist theory** of mediation asks what would happen if we intervened on [separable components of treatment](#def-separable-components) that have a real-world meaning,
+and not about cross-world counterfactuals [@hernan2020causal, p. 329].
+:::
 
-1. $a = 1$;
-2. $a = 0$;
-3. $n = 1, o = 1$;
-4. $n = 0, o = 0$;
-5. $n = 0, o = 1$;
-6. $n = 1, o = 0$,
+The theory can stand on its own, with no reference to [cross-world counterfactuals](#def-cross-world-counterfactual) [@hernan2020causal, p. 329].
 
-two statements hold:
+::: {#prp-six-arm-trial}
+## A Six-Arm Trial Can Check the Components and Estimate Their Effects <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
 
-- the mean of $Y$ in arm 1 equals that in arm 3,
-  and the mean in arm 2 equals that in arm 4;
-- $\E{Y^{n=0, o=1}}$ is the mean outcome in arm 5
-  and $\E{Y^{n=1, o=0}}$ the mean outcome in arm 6,
-  whether or not $\E{Y^{n=0, o=1}}$ is identified from the currently observed data.
+Let $N$ and $O$ be [separable components](#def-separable-components) of $A$.
+Consider a trial that satisfies [consistency](01-introduction.qmd#def-consistency-ch1) and randomizes individuals to six arms:
+two that set $A$ to 0 or 1, and four that set $(N, O)$ to each pair of values.
+Then the arm means are as follows [@hernan2020causal, p. 329].
+
+1. Setting both components to $a$ gives the same mean [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) as setting $A$ to $a$:
+
+   $$\E{Y^{n=a, o=a}} = \E{Y^{a}} \quad \text{for } a = 0, 1.$$ {#eq-six-arm-trial}
+2. The two arms that set the components to different values have means $\E{Y^{n=0, o=1}}$ and $\E{Y^{n=1, o=0}}$,
+   whether or not data on $(A, M, Y)$ alone identify $\E{Y^{n=0, o=1}}$ and $\E{Y^{n=1, o=0}}$.
+:::
+
+::: {.proof}
+By randomization and [consistency](01-introduction.qmd#def-consistency-ch1), the mean [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) of each arm is the mean [counterfactual outcome](01-introduction.qmd#def-counterfactual-outcome) under that arm's intervention.
+For the two arms with different component values, that is statement 2.
+Statement 1 follows because $Y^{a} = Y^{n=a, o=a}$ for [separable components](#def-separable-components).
+:::
 
 ::: {.notes}
-The theory was presented by Robins and Richardson (2010)
-and extended by Robins, Richardson, and Shpitser (2022).
+Stensrud et al. (2021) stressed the need for the equalities in statement 1.
+If they fail, $N$ and $O$ do not make up all of $A$.
+
+The theory was presented by Robins and Richardson (2010) and extended by Robins, Richardson, and Shpitser (2022).
 Extensions cover survival analysis (Didelez 2019; Aalen et al. 2020),
-competing risks (Stensrud et al. 2020, 2021),
-and interference (Shpitser et al. 2021).
-Stensrud et al. (2021) stressed the equalities of arm means across the six-arm trial
-[@hernan2020causal, p. 329].
+[competing risks](08-selection-bias.qmd#def-competing-event) (Stensrud et al. 2020, 2021),
+and interference (Shpitser et al. 2021) [@hernan2020causal, p. 329].
 :::
 
 ---
 
-### Identification from current data
+::: {#rem-identification-from-current-data}
+## The Current Data Identify Separable Effects Under Two Assumptions
 
-With data on $A$, $M$, and $Y$ only,
-the separable effects of $N$ and $O$ are identified if
+With data on $A$, $M$, and $Y$ only, @thm-mediation-g-formula identifies $\E{Y^{n=0, o=1}}$,
+and with it the separable effects of @prp-separable-equals-mediation, if
 
-- there is no unmeasured common cause of $M$ and $Y$, and
-- $O$ has no direct effect on $M$ and $N$ has no direct effect on $Y$.
-
-In particular, $\E{Y^{n=0, o=1}}$ then equals the mediation formula
-(@thm-mediation-g-formula).
-
----
-
-### When interventions on the mediator are not well defined
-
-Often interventions on the putative mediator $M$ are not well defined,
-so counterfactuals like $Y^{a, m}$ are not meaningful.
-Then neither the pure direct effect
-nor the controlled direct effects based on $M$ (Technical Point 22.1) exist.
-The interventionist effects still exist,
-as long as meaningful separable components $N$ and $O$ can be intervened on.
-
-::: {.callout-note title="Fine Point 23.2: Separable effects with a surrogate mediator"}
-If interventions on $M$ are not well defined,
-the arrow $M \to Y$ in Figure 23.1 is not causal (Section 9.5):
-$M$ is a **surrogate** for an unknown true mediator $H$
-(Figure 23.4: $A \to H$, $H \to M$, $H \to Y$, $A \to Y$).
-Adding separable components $N$ and $O$ gives Figure 23.5,
-in which, unlike Figure 23.2,
-$N$ and $Y$ are *not* d-separated given $M$ and $O$.
-
-Suppose the three-arm trial nevertheless shows $N \ind Y \mid M, O$.
-Four explanations are possible:
-
-(a) Figure 23.1, not 23.4, is the true diagram, and $M$ is the true mediator;
-(b) $M$ is a one-to-one deterministic function of $H$;
-(c) a non-deterministic faithfulness violation in Figure 23.4;
-(d) the predicted dependence exists but the trial was too small to detect it.
-
-Causal-discovery advocates would tend to choose (a) if the trial was large
-(Technical Point 10.7) [@hernan2020causal, p. 330].
+- there is no unmeasured [common cause](07-confounding.qmd#def-confounding) of $M$ and $Y$, and
+- $O$ has no direct effect on $M$, and $N$ has no direct effect on $Y$ [@hernan2020causal, p. 329].
 :::
 
 ---
 
-### Summary of the interventionist approach
+### Mediators Without Well-Defined Interventions
 
-- Treatment $A$ is hypothesized to decompose into
-  multiple substantively meaningful separable components,
-  each contributing to the overall effect
-  and each, in principle, independently intervenable.
-- The assumptions that identify the separable effects
-  are, in principle, verifiable in future randomized trials
-  that intervene on the components.
-- Well-defined interventions on the purported mediator need not exist.
-- Specific separable components improve communication with subject-matter experts.
-- When the identifying assumptions hold,
-  the identifying g-formula equals the mediation formula,
-  but the effects it identifies refer to interventions on the separable components.
+::: {.callout-important title="Separable Effects Do Not Need Interventions on the Mediator"}
+Many supposed mediators have no [well-defined interventions](03-observational-studies.qmd#def-well-defined-intervention), so $Y^{a, m}$ has no clear meaning.
+Pure and controlled direct effects, which are defined through $M$, then do not exist.
+The effects of $N$ and $O$ still exist,
+as long as $N$ and $O$ are meaningful components on which we can intervene [@hernan2020causal, p. 330].
+:::
 
-The framework accommodates more than two components,
-including components that vary over time.
+::: {#def-surrogate-mediator}
+## Surrogate Mediator
+
+A **surrogate mediator** is a variable $M$ that is affected by the true mediator $H$ and does not itself affect $Y$ [@hernan2020causal, p. 330].
+:::
+
+In the book's Figure 23.4, $A \to H \to Y$ and $A \to Y$, with $H \to M$.
+For example, a blood pressure reading $M$ is a [surrogate](#def-surrogate-mediator) for the state of the arteries $H$:
+changing how we record the reading would not prevent heart disease.
 
 ---
 
-::: {.callout-note title="Technical Point 23.3: Path-specific effects and the front door formula"}
-Take the front-door setting of Fine Point 9.5 (BMI $L$, drug $A$, outcome $Y$,
-unmeasured $H$ confounding $L$ and $Y$),
-modified to include an edge $L \to Y$ (Figure 23.6).
-The total effect of $L$ on $Y$ is then not identified,
-because the $L \to Y$ path cannot be separated from confounding by $H$.
-Is the effect of $L$ along $L \to A \to Y$ identified?
+::: {.callout-note title="Fine Point 23.2: Separable Effects with a Surrogate Mediator"}
+Without [well-defined interventions](03-observational-studies.qmd#def-well-defined-intervention) on $M$, the arrow $M \to Y$ in Figure 23.1 has no causal meaning (Section 9.5),
+and $M$ is a [surrogate](#def-surrogate-mediator) for an unknown mediator $H$.
+Adding $N$ and $O$ to Figure 23.4 gives Figure 23.5,
+in which $N$ and $Y$ are **not** [d-separated](06-graphical-representation.qmd#def-d-separation) given $M$ and $O$, unlike in Figure 23.2.
 
-Expand the graph (Figure 23.7):
-$N$ is the BMI reported to the physician who prescribes $A$,
-and $O$ is the BMI used for referral to physical therapy and diet counseling;
-in the data $L = N = O$.
-Figure 23.8 is the SWIG for an (unethical) intervention
-that reports a value $n$ to the physician while the true $L = O$ drives referral.
-Because $L \equiv O$ even in the intervened world, $O$ can be dropped.
-Since $Y^{n} \ind N \mid L$ in Figure 23.8, the g-formula gives
+Suppose the three-arm trial nevertheless shows that $N$ and $Y$ are [independent](01-introduction.qmd#def-independence) given $M$ and $O$.
+There are four explanations:
+
+- (a) Figure 23.1 is the true diagram after all, and $M$ is the true mediator;
+- (b) $M$ determines $H$ exactly and is determined by it, so that the two carry the same information;
+- (c) [faithfulness](06-graphical-representation.qmd#def-faithfulness) fails in Figure 23.4 without determinism; or
+- (d) the dependence exists, but the trial was too small to detect it.
+
+If the trial was large, advocates of [causal discovery](06-graphical-representation.qmd#def-causal-discovery) would tend to choose (a) (Technical Point 10.7) [@hernan2020causal, p. 330].
+:::
+
+---
+
+### Features of the Interventionist Approach
+
+::: {#rem-interventionist-features}
+## Five Features
+
+1. **A hypothesis about treatment**: $A$ has several meaningful components.
+   Each contributes to the overall effect,
+   and we could, in principle, intervene on each by itself.
+2. **Testable assumptions**: a randomized trial that intervenes on the components could check the assumptions that identify their effects.
+3. *No interventions on the mediator* are needed.
+4. **Clearer communication**: subject-matter experts can discuss specific components such as nicotine.
+5. **The same formula, a different meaning**: under the identifying assumptions the [g-formula](21-g-methods-time-varying.qmd#def-g-formula-tv) equals the [mediation formula](#def-mediation-formula),
+   but it describes interventions on the components [@hernan2020causal, p. 330].
+
+The approach allows more than two components, including components that vary over time.
+:::
+
+---
+
+### Path-Specific Effects and the Front Door Formula
+
+::: {#exm-reported-bmi}
+## Reporting a Different BMI to the Physician
+
+Return to the setting of the [front door formula for obesity](09-measurement-bias.qmd#prp-front-door-obesity) (Fine Point 9.5):
+BMI $L$ affects the prescription of a drug $A$, which affects the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) $Y$,
+and an unmeasured $H$ affects $L$ and $Y$.
+Now $L$ also affects $Y$ directly, because it determines referral to physical therapy and diet counseling (book Figure 23.6).
+
+Split $L$ into two variables (Figure 23.7):
+
+- $N$, the BMI reported to the physician who prescribes $A$;
+- $O$, the BMI used for the referral.
+
+In the data, $L = N = O$.
+An (unethical) intervention could report a value $n$ to the physician
+while the true value still determines the referral (Figure 23.8).
+It would change $Y$ only along the [path](06-graphical-representation.qmd#def-path) through $A$ [@hernan2020causal, p. 331].
+:::
+
+---
+
+::: {#prp-front-door-separable}
+## The Mean Outcome Under a Reported Value Is Given by the Front Door Formula <!-- check-exercise-before-result: allow (exercises are added in win#157) -->
+
+In the setting of @exm-reported-bmi, let $L$ and $A$ be discrete, let the means below be finite, and fix a value $n$ that $L$ takes in the population.
+Let $A^{n}$ and $Y^{n}$ be the treatment and [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) if $n$ were reported,
+and let $Y^{a}$ be the outcome if $A$ were set to $a$, with $L$ left at its natural value.
+Suppose that
+
+- the report affects $Y$ only through $A$: $Y^{n} = Y^{a}$ if $A^{n} = a$;
+- the prescription has no other causes in common with $L$ or $Y$: $A^{l} \ind (L, Y^{a})$ for all $l$ and $a$;
+- [consistency](01-introduction.qmd#def-consistency-ch1) holds: $A = A^{l}$ if $L = l$, and $Y = Y^{a}$ if $A = a$; and
+- every treatment value $a$ that occurs among individuals with $L = n$ also occurs at every other value of $L$:
+  $\Pr[A = a \given L = l]$ is positive for every value $l$ that $L$ takes in the population.
+
+Then the [front door formula](07-confounding.qmd#prp-front-door) identifies the mean outcome if $n$ were reported:
+
+$$
+\E{Y^{n}} = \sum_{a} \Pr[A = a \given L = n] \sum_{l} \condE{Y}{A = a, L = l} \Pr[L = l],
+$$ {#eq-front-door-separable}
+
+where the right-hand side is the front door formula [@hernan2020causal, p. 331].
+:::
+
+---
+
+::: {.proof}
+Sum over the values $a$ with $\Pr[A^{n} = a] > 0$:
 
 $$
 \begin{aligned}
 \E{Y^{n}}
-&= \sum_{l, a} \E{Y \mid A = a, L = l} \Pr[L = l] \Pr[A = a \mid N = n]
-&& \text{(g-formula)} \\
-&= \sum_{a} \cb{\sum_{l} \E{Y \mid A = a, L = l} \Pr[L = l]} \Pr[A = a \mid N = n]
-&& \text{(regroup the sum)} \\
-&= \sum_{a} \cb{\sum_{l} \E{Y \mid A = a, L = l} \Pr[L = l]} \Pr[A = a \mid L = n]
-&& \text{(} L \equiv N \text{ in the data)},
+&= \sum_a \condE{Y^{a}}{A^{n} = a} \Pr[A^{n} = a]
+&& \text{(iterated expectations; } Y^{n} = Y^{a} \text{ if } A^{n} = a) \\
+&= \sum_a \E{Y^{a}} \Pr[A^{n} = a].
+&& (A^{n} \ind Y^{a})
 \end{aligned}
-$$
+$$ {#eq-front-door-separable-proof}
 
-which is the front door formula.
-This derivation is heuristic because of the null sets created by determinism;
-a rigorous proof combines determinism with the approach of Technical Point 21.12.
-$N$ and $O$ need not be separable components of $L$;
-what matters is that the substantive story implies an expanded graph
-with an intervention variable $N$ deterministically related to $L$ in the actual world
-(Stensrud et al. 2023;
-Wen et al. 2023 obtained essentially equivalent results).
-Fulcher et al. (2020) had shown that the front door formula identifies
-the cross-world quantity $\E{Y^{L, A^{l=n}}}$ under the NPSEM-IE for Figure 23.6
-[@hernan2020causal, p. 331].
+For the second factor, $\Pr[A^{n} = a] = \Pr[A^{n} = a \given L = n] = \Pr[A = a \given L = n]$, since $A^{n} \ind L$ and by [consistency](01-introduction.qmd#def-consistency-ch1).
+For the first,
+
+$$
+\begin{aligned}
+\E{Y^{a}}
+&= \sum_l \condE{Y^{a}}{L = l} \Pr[L = l]
+&& \text{(iterated expectations)} \\
+&= \sum_l \condE{Y^{a}}{A^{l} = a, L = l} \Pr[L = l]
+&& (A^{l} \ind (L, Y^{a})) \\
+&= \sum_l \condE{Y}{A = a, L = l} \Pr[L = l].
+&& \text{(consistency)}
+\end{aligned}
+$$ {#eq-front-door-separable-proof-2}
 :::
 
 ---
 
-### Practical caveats
+::: {.callout-note title="Technical Point 23.3: Path-Specific Effects and the Front Door Formula"}
+With the arrow $L \to Y$ (Figure 23.6), no formula in the observed data gives the total effect of $L$ on $Y$:
+we cannot separate what travels along $L \to Y$ from the [confounding](07-confounding.qmd#def-confounding) by $H$.
+The effect along $L \to A \to Y$ is [identified](01-introduction.qmd#def-identified-ch1), by [the same front door formula](#prp-front-door-separable) as without that arrow.
 
-- The chapter treats theory, not the practice of estimating
-  pure direct effects and separable direct effects.
-- Without trials that actually intervene on the mediator (controlled direct effects)
-  or on treatment components (separable direct effects),
-  these analyses rest on observational data and exchangeability:
-  valid mediation analyses must adjust for confounders
-  of both the treatment-outcome and the mediator-outcome relationships.
-- The chapter's simple diagram is a teaching device, not a realistic study.
-  In practice, causal mediation analyses are observational
-  and rely on more heroic assumptions than non-mediation analyses.
+- The book derives this result from the [g-formula](21-g-methods-time-varying.qmd#def-g-formula-tv) for Figure 23.7.
+  It calls the derivation heuristic, because determinism creates events of probability zero.
+  A rigorous proof combines determinism with the approach of Technical Point 21.12.
+  The proof of @prp-front-door-separable works with the counterfactuals directly.
+- $N$ and $O$ need not be separable components of $L$ in a substantive sense.
+  What matters is that the story implies an expanded graph with a variable $N$ that equals $L$ in the actual world (Stensrud et al. 2023).
+- Wen et al. (2023) obtained essentially equivalent results.
+  Fulcher et al. (2020) had shown that the front door formula identifies the cross-world mean $\E{Y^{L, A^{l=n}}}$ under the [NPSEM-IE](06-graphical-representation.qmd#def-npsem-ie) for Figure 23.6 [@hernan2020causal, p. 331].
+:::
+
+---
+
+### Practical Caveats
+
+::: {.callout-warning title="Mediation Analyses Need More Assumptions, Not Fewer"}
+
+- Without a trial that intervenes on the mediator (for controlled direct effects) or on the components (for separable direct effects),
+  a mediation analysis is observational.
+  It must adjust for the [confounders](07-confounding.qmd#def-confounder-ch7) of the effect of treatment **and** of the effect of the mediator.
+- It also needs the additional assumptions of this chapter,
+  so it asks us to believe more than an analysis of the total effect does [@hernan2020causal, p. 331].
+:::
 
 ::: {.notes}
-For separable effects, further issues arise when a measured common cause of $M$ and $Y$
-is a child of $N$ and $O$
-(Robins and Richardson 2010; Robins et al. 2022)
-[@hernan2020causal, p. 331].
+Chapter 23 covers theory, not how to analyze data in practice,
+and its simple diagram is a teaching device that leaves out what a realistic study would need.
+
+For separable effects, further issues arise when a measured [common cause](07-confounding.qmd#def-confounding) of $M$ and $Y$ is a child of $N$ and $O$
+(Robins and Richardson 2010; Robins et al. 2022) [@hernan2020causal, p. 331].
 :::
 
 ## Summary
 
 ---
 
-- The **pure direct effect** $\E{Y^{a=1, M^{a=0}}} - \E{Y^{a=0, M^{a=0}}}$
-  and the **total indirect effect** $\E{Y^{a=1, M^{a=1}}} - \E{Y^{a=1, M^{a=0}}}$
-  sum to the total effect, but both are cross-world quantities.
-- The **mediation formula**
-  $\sum_m \E{Y \mid A = 1, M = m} \Pr[M = m \mid A = 0]$
-  identifies $\E{Y^{a=1, M^{a=0}}}$ only under a cross-world independence
-  that holds under an NPSEM-IE, not an FFRCISTG, and that no experiment can check.
-- Decomposing $A$ into **separable components** $N$ and $O$
-  gives the mediation formula an interventional meaning, $\E{Y^{n=0, o=1}}$,
-  identified by the g-formula under no-direct-effect assumptions
-  and no unmeasured $M$-$Y$ confounding.
-- Those assumptions can be **refuted** by a future trial
-  that intervenes on the components.
-- The **interventionist theory** does not require well-defined interventions on $M$.
+- The [**pure direct effect**](#def-pure-direct-effect) and the [**total indirect effect**](#def-total-indirect-effect) sum to the total effect,
+  but both involve a [cross-world counterfactual](#def-cross-world-counterfactual).
+- The [**mediation formula**](#def-mediation-formula) identifies $\E{Y^{a=1, M^{a=0}}}$ only under a cross-world [independence](01-introduction.qmd#def-independence).
+  It holds under an [NPSEM-IE](06-graphical-representation.qmd#def-npsem-ie), it can fail under an [FFRCISTG](06-graphical-representation.qmd#def-ffrcistg), and no experiment on $A$ and $M$ can check it.
+- Decomposing $A$ into [**separable components**](#def-separable-components) $N$ and $O$
+  gives the mediation formula an interventional meaning, $\E{Y^{n=0, o=1}}$.
+  [The formula identifies $\E{Y^{n=0, o=1}}$](#thm-mediation-g-formula) if the no-direct-effect assumptions hold and $M$ and $Y$ share no unmeasured cause.
+- A future trial that intervenes on the components [can *refute* those assumptions](#prp-locating-the-failure).
+- The [**interventionist theory**](#def-interventionist-mediation) does not require [well-defined interventions](03-observational-studies.qmd#def-well-defined-intervention) on $M$.
 
 ## References
 
