@@ -782,6 +782,41 @@ With those numbers, the risk ratio in the entire population is 1 and the risk ra
 
 ### Identifiability Conditions for IP Weighting
 
+::: {#exr-censoring-weight-stratum}
+## Weighting the Uncensored in One Stratum
+
+In a trial, consider the 40 treated people with $L = 1$.
+Only 10 of them remain uncensored,
+and 4 of those 10 die.
+[IP weighting for censoring](#def-censoring-ip-weights) gives each of the 10 uncensored people a weight of 40/10 = 4,
+so the weighted [stratum](04-effect-modification.qmd#def-stratified-analysis) has 40 people and 16 deaths.
+
+Ignoring random variability,
+what must be true for 16 to be the number of deaths in this stratum had nobody been censored?
+:::
+
+---
+
+::: {#sol-censoring-weight-stratum .solution}
+In the [stratum](04-effect-modification.qmd#def-stratified-analysis) of @exr-censoring-weight-stratum,
+the weighting assumes
+that the 30 censored people would have died at the same [risk](01-introduction.qmd#def-conditional-risk) as the 10 uncensored people,
+4 in 10,
+had they stayed in the study.
+That assumption holds
+when censoring is unrelated to the [counterfactual outcome](01-introduction.qmd#def-counterfactual-outcome) within the stratum,
+which is [exchangeability](02-randomized-experiments.qmd#def-exchangeability) for censoring given treatment and $L$.
+The weight also needs at least one uncensored person in the stratum,
+since a weight of 40 divided by 0 is undefined.
+That requirement is [positivity](02-randomized-experiments.qmd#def-positivity-ch2) for censoring.
+Finally, the deaths seen among the uncensored
+must be their [outcomes](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) under treatment and no censoring,
+which is [consistency](01-introduction.qmd#def-consistency-ch1) for treatment and censoring.
+If treatment was also randomized,
+the same argument in each stratum and each arm gives the mean outcome
+had everyone received a given treatment and nobody been censored.
+:::
+
 ::: {#prp-ipw-selection-identification}
 ## Identifiability conditions for IP weighting of selection
 
@@ -1013,6 +1048,39 @@ Augmented causal DAGs were introduced by Hernán, Hernández-Díaz, and Robins (
 :::
 
 ---
+
+::: {#exr-survivors-independence}
+## Independence Among Survivors in Numbers
+
+Two binary causes $A$ and $E$ are [independent](https://morrison-lab.github.io/pds/independence.html#def-indpt),
+and each equals 1 with probability 0.5.
+$A$ affects only death from tumor ($Y_A$),
+$E$ affects only death from heart attack ($Y_E$),
+and death from other causes ($Y_O$) depends on neither.
+Given $A$ and $E$, the three death indicators are independent.
+The probability of escaping tumor death is 0.9 when $A = 1$ and 0.6 when $A = 0$.
+The probability of escaping heart-attack death is 0.7 when $E = 1$ and 0.8 when $E = 0$.
+The probability of escaping death from other causes is 0.95.
+A person survives only by escaping all three.
+
+Does the share of survivors with $E = 1$ differ between those with $A = 1$ and those with $A = 0$?
+:::
+
+---
+
+::: {#sol-survivors-independence .solution}
+In the setting of @exr-survivors-independence,
+let $s(a)$ denote the probability of escaping tumor death given $A = a$.
+Among survivors with $A = a$,
+the share with $E = 1$ is
+$\frac{0.5 \times 0.7 \times 0.95 \times s(a)}{0.5 \times 0.7 \times 0.95 \times s(a) + 0.5 \times 0.8 \times 0.95 \times s(a)} = \frac{0.35}{0.75} = \frac{7}{15} \approx 0.47$,
+because $s(a)$ and 0.95 cancel.
+The share is the same for both values of $A$,
+so among survivors $A$ tells us nothing about $E$.
+The cancellation works
+because the probability of surviving is a product of separate factors,
+one for each cause of death.
+:::
 
 ::: {#prp-independence-among-survivors}
 ## Independence among survivors

@@ -101,6 +101,32 @@ the average of the stratum-specific means, weighted by the prevalence of each st
 When some components of $L$ are continuous, $\Pr[L = l]$ is replaced by the density $f_L(l)$ and the sum becomes an integral, $\int \E{Y \mid A = a, C = 0, L = l} \, dF_L(l)$, where $F_L$ is the joint cdf of $L$.
 :::
 
+::: {#exr-standardize-two-strata}
+## Standardizing over Two Strata
+
+In a study with no censoring,
+40% of people have $L = 1$ and 60% have $L = 0$.
+Among the treated, the mean [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) is $10$ in [stratum](04-effect-modification.qmd#def-stratified-analysis) $L = 1$ and $4$ in stratum $L = 0$.
+Assume [consistency](01-introduction.qmd#def-consistency-ch1),
+and [conditional exchangeability](02-randomized-experiments.qmd#def-conditional-exchangeability) and [positivity](02-randomized-experiments.qmd#def-positivity-ch2) given $L$.
+
+What is the mean outcome had everyone been treated?
+:::
+
+---
+
+::: {#sol-standardize-two-strata .solution}
+By [consistency](01-introduction.qmd#def-consistency-ch1), the treated people's observed [outcomes](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) are their outcomes under treatment.
+Within each [stratum](04-effect-modification.qmd#def-stratified-analysis) of $L$,
+the treated are [conditionally exchangeable](02-randomized-experiments.qmd#def-conditional-exchangeability) with everyone else,
+so their mean outcome is the whole stratum's mean outcome under treatment.
+Averaging the two stratum means with the stratum shares as weights gives
+$$0.4 \times 10 + 0.6 \times 4 = 6.4.$$ {#eq-standardize-two-strata}
+With no censoring, $C = 0$ for everyone,
+so this weighted average is the [standardized mean](#def-standardization-ch13),
+and @thm-standardized-mean-identifies shows in general that it equals the counterfactual mean.
+:::
+
 ::: {#thm-standardized-mean-identifies}
 ## Standardization identifies the counterfactual mean
 
@@ -251,6 +277,28 @@ standardization averages predicted *risks* first and then forms the effect measu
 
 We do **not** need to estimate $\Pr[L = l]$.
 
+::: {#exr-standardize-empirical}
+## Standardizing over the Sample
+
+Five people have $L$ values $0$, $0$, $1$, $1$, and $1$.
+A fitted [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) [model](11-why-model.qmd#def-model) predicts mean outcome $4$ under treatment for anyone with $L = 0$,
+and $10$ for anyone with $L = 1$.
+
+Does averaging the five predictions give the same answer as weighting each [stratum](04-effect-modification.qmd#def-stratified-analysis)'s prediction by that stratum's share of the sample? <!-- check-term-links: allow: a model's predicted values, not the g-formula procedure defined later -->
+:::
+
+---
+
+::: {#sol-standardize-empirical .solution}
+Weighting by the [stratum](04-effect-modification.qmd#def-stratified-analysis) shares $2/5$ and $3/5$ gives
+$$\frac{2}{5} \times 4 + \frac{3}{5} \times 10 = 7.6.$$ {#eq-standardize-shares}
+Averaging the five predictions gives <!-- check-term-links: allow: a model's predicted values, not the g-formula procedure defined later -->
+$$\frac{4 + 4 + 10 + 10 + 10}{5} = \frac{38}{5} = 7.6.$$ {#eq-standardize-average}
+The two agree,
+because each stratum's prediction appears in the average once for each person in that stratum. <!-- check-term-links: allow: a model's predicted value, not the g-formula procedure defined later -->
+So the share of each stratum never has to be computed separately.
+:::
+
 ::: {#prp-standardized-mean-iterated}
 ## The standardized mean is an iterated expectation
 
@@ -386,17 +434,9 @@ ggplot2::ggplot(data.frame(effect = boot_effects), ggplot2::aes(x = effect)) +
 #| label: nhefs-ipw-comparison
 #| code-fold: true
 #| code-summary: "R code: Chapter 12's IP weighted estimate, for comparison"
-# Stabilized weights for treatment and censoring, SW^{A,C}, as in Chapter 12.
-p_quit <- fitted(glm(nhefs_confounder_formula("qsmk"), family = binomial(), data = nhefs_all))
-sw_a <- ip_weights(nhefs_all$qsmk, p_denominator = p_quit, p_numerator = mean(nhefs_all$qsmk))
-uncensored <- 1 - nhefs_all$cens
-p_unc_given_l <- fitted(glm(
-  nhefs_confounder_formula("uncensored", extra = "qsmk"),
-  family = binomial(),
-  data = cbind(nhefs_all, uncensored)
-))
-p_unc_given_a <- fitted(glm(uncensored ~ qsmk, family = binomial(), data = nhefs_all))
-sw_ac <- (sw_a * p_unc_given_a / p_unc_given_l)[uncensored == 1]
+# Stabilized weights for treatment and censoring, SW^{A,C}, as built step by
+# step in Chapter 12 (the package helper nhefs_sw_ac() does the same).
+sw_ac <- nhefs_sw_ac(nhefs_all)
 ipw_fit <- lm(wt82_71 ~ qsmk, data = nhefs, weights = sw_ac)
 ipw_ci <- robust_ci(ipw_fit)
 ipw_effect <- ipw_ci[ipw_ci$term == "qsmk", ]
@@ -585,6 +625,32 @@ the second is the Horvitz-Thompson estimator plus an outcome-model correction ("
 ### Why the AIPW Estimator Is Doubly Robust
 
 ---
+
+::: {#exr-aipw-correction}
+## The Correction Term under a Correct Outcome Model
+
+In the [AIPW estimator](#def-aipw), suppose that the fitted [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) [model](11-why-model.qmd#def-model) converges to the true regression $b$,
+while the fitted treatment model converges to some function $\pi^*$ of $L$ bounded away from zero that may be wrong.
+Assume $\E{\abs{Y}} < \infty$.
+
+What is the expected value of the correction term $A \{Y - b(L)\} / \pi^*(L)$?
+:::
+
+---
+
+::: {#sol-aipw-correction .solution}
+Zero.
+Fix a [stratum](04-effect-modification.qmd#def-stratified-analysis) of $L$.
+The untreated contribute $0$, because their $A$ is $0$.
+Among the treated, $Y - b(L)$ averages to $0$,
+because $b(L)$ is exactly their mean [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome).
+Dividing by $\pi^*(L)$, a fixed positive number within the stratum, keeps that average at $0$,
+and so does averaging over the strata.
+So, if the identifying conditions also hold,
+the AIPW mean reduces to $\E{b(L)} = \E{Y^{a=1}}$,
+however wrong the treatment [model](11-why-model.qmd#def-model) is.
+@thm-aipw-doubly-robust covers this case and the mirror case of a correct treatment model.
+:::
 
 ::: {#thm-aipw-doubly-robust}
 ## Double robustness of the AIPW functional
