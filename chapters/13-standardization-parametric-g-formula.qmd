@@ -95,9 +95,10 @@ it requires modeling the joint probability $\Pr[A = a, C = 0 \mid L]$.
 
 The **standardized mean** outcome in the uncensored who received treatment level $a$ is
 
-$$\sum_{l \in \rangef{L}} \E{Y \mid A = a, C = 0, L = l} \times \Pr[L = l],$$ {#eq-standardized-mean}
+$$\sum_{l \in \rangef{L}} \E{Y \given A = a, C = 0, L = l} \times \Pr[L = l],$$ {#eq-standardized-mean}
 
 the average of the stratum-specific means, weighted by the prevalence of each stratum $l$ in the study population.
+Here $\rangef{L}$ is the set of strata $l$ that occur in the population.
 When some components of $L$ are continuous, $\Pr[L = l]$ is replaced by the density $f_L(l)$ and the sum becomes an integral, $\int \E{Y \mid A = a, C = 0, L = l} \, dF_L(l)$, where $F_L$ is the joint cdf of $L$.
 :::
 
@@ -146,9 +147,9 @@ For discrete $L$ (Technical Point 2.3 of the book, with $A = a$ replaced by $(A 
 $$
 \begin{aligned}
 \E{Y^{a,c=0}}
-&= \sum_{l \in \rangef{L}} \E{Y^{a,c=0} \mid L = l} \Pr[L = l] && \text{(law of total expectation)} \\
-&= \sum_{l \in \rangef{L}} \E{Y^{a,c=0} \mid A = a, C = 0, L = l} \Pr[L = l] && \text{(exchangeability for } (A, C) \text{ given } L\text{; positivity)} \\
-&= \sum_{l \in \rangef{L}} \E{Y \mid A = a, C = 0, L = l} \Pr[L = l] && \text{(consistency)}
+&= \sum_{l \in \rangef{L}} \E{Y^{a,c=0} \given L = l} \Pr[L = l] && \text{(law of total expectation)} \\
+&= \sum_{l \in \rangef{L}} \E{Y^{a,c=0} \given A = a, C = 0, L = l} \Pr[L = l] && \text{(exchangeability for } (A, C) \text{ given } L\text{; positivity)} \\
+&= \sum_{l \in \rangef{L}} \E{Y \given A = a, C = 0, L = l} \Pr[L = l] && \text{(consistency)}
 \end{aligned}
 $$ {#eq-standardized-mean-identifies}
 
@@ -302,14 +303,15 @@ So the share of each stratum never has to be computed separately.
 ::: {#prp-standardized-mean-iterated}
 ## The standardized mean is an iterated expectation
 
-For discrete $L$,
+For discrete $L$, with $\rangef{L}$ the set of values that $L$ takes with positive probability,
+the standardized mean equals the average, over the distribution of $L$, of the conditional mean outcome given $A = a$, $C = 0$, and $L$:
 
-$$\sum_{l \in \rangef{L}} \E{Y \mid A = a, C = 0, L = l} \Pr[L = l] = \E{\E{Y \mid A = a, C = 0, L}}$$ {#eq-standardized-mean-iterated}
+$$\sum_{l \in \rangef{L}} \E{Y \given A = a, C = 0, L = l} \Pr[L = l] = \E{\E{Y \given A = a, C = 0, L}}$$ {#eq-standardized-mean-iterated}
 :::
 
 ::: {.proof}
 The outer expectation is over the marginal distribution of $L$.
-Writing $g(l) = \E{Y \mid A = a, C = 0, L = l}$, we have $\E{g(L)} = \sum_{l \in \rangef{L}} g(l) \Pr[L = l]$ by the definition of expectation.
+Writing $g(l) = \E{Y \given A = a, C = 0, L = l}$, we have $\E{g(L)} = \sum_{l \in \rangef{L}} g(l) \Pr[L = l]$ by the definition of expectation.
 :::
 
 By @prp-standardized-mean-iterated, the standardized mean can be estimated by averaging the model predictions over the **empirical distribution** of $L$:
@@ -863,7 +865,7 @@ The book's closing message: skepticism of observational causal inferences should
 
 **Key concepts introduced**:
 
-1. **Standardized mean**: $\sum_{l \in \rangef{L}} \E{Y \mid A = a, C = 0, L = l} \Pr[L = l] = \E{\E{Y \mid A = a, C = 0, L}}$
+1. **Standardized mean**: $\sum_{l \in \rangef{L}} \E{Y \given A = a, C = 0, L = l} \Pr[L = l] = \E{\E{Y \given A = a, C = 0, L}}$
 2. **Parametric g-formula**: estimate the conditional mean with a parametric model and average predictions over the empirical distribution of $L$ (the four-step algorithm)
 3. **NHEFS**: standardized means `r fmt_num(g_means[["1"]], 2)` kg (quit) and `r fmt_num(g_means[["0"]], 2)` kg (did not quit);
    effect `r fmt_num(g_effect)` kg, essentially the same as IP weighting
