@@ -366,7 +366,7 @@ $\gamma_k(\bar{a}_{k-1}, \bar{l}_k, \beta) = \tp{\beta} R_k$,
 where $R_k = r_k(\bar{L}_k, \bar{A}_{k-1})$ is a vector of known functions,
 and the treatment model is $\logit \Pr[A_k = 1 \mid \bar{L}_k, \bar{A}_{k-1}] = \tp{\alpha} W_k$.
 Then $H_k(\beta) = Y - \tp{\beta} S_k$ with $S_k \eqdef \sum_{j=k}^{K} A_j R_j$,
-so the g-estimating equation
+so the g-estimating equation over the $N$ individuals in the sample
 
 $$\sum_{i=1}^{N} \sum_{k=0}^{K} X_{i,k}(\hat{\alpha})\, Q_{i,k}\, \paren{Y_i - \tp{S_{i,k}} \beta} = 0,
 \qquad X_{i,k}(\hat{\alpha}) \eqdef A_{i,k} - \expit\paren{\tp{\hat{\alpha}} W_{i,k}},$$
@@ -475,8 +475,10 @@ where $C_m = 0$ if the individual is still uncensored at $m$ and 1 otherwise.
 
 With time-varying censoring, the [g-formula for time-varying treatments](21-g-methods-time-varying.qmd#def-g-formula-tv) for strategy $\bar{a}$ becomes
 
-$$\sum_{\bar{l}} \E{Y \mid \bar{C} = \bar{0}, \bar{A} = \bar{a}, \bar{L} = \bar{l}}
-\prod_{k=0}^{K} f\paren{l_k \mid \censvalhist{k} = \bar{0}, \trtvalhist{k-1}, \covvalhist{k-1}}.$$
+$$\sum_{\bar{l} \in \rangef{\bar{L}}} \condE{Y}{\bar{C} = \bar{0}, \bar{A} = \bar{a}, \bar{L} = \bar{l}}
+\prod_{k=0}^{K} f\paren{l_k \given \censvalhist{k} = \bar{0}, \trtvalhist{k-1}, \covvalhist{k-1}}.$$ {#eq-g-formula-censoring}
+
+Here $\rangef{\bar{L}}$ is the set of covariate histories $\bar{l}$ that occur in the population.
 :::
 
 ::: {#exr-g-formula-censoring}
@@ -708,7 +710,7 @@ and by $A \ind Y \given M, U$, $\Pr[Y = y \given M = m, U = u] = \Pr[Y = y \give
 
 $$\sum_{m \in \rangef{M}} \Pr[M = m \given A = a] \sum_{a' \in \rangef{A}} \cb{\sum_{u \in \rangef{U}} \Pr[Y = y \given M = m, A = a', U = u] \Pr[U = u \given M = m, A = a']} \Pr[A = a'].$$ {#eq-front-door-big-g-step3}
 
-Step 3: the braces sum over $u$ to $\Pr[Y = y \mid M = m, A = a']$, giving the front door formula
+Step 3: the braces sum over $u$ to $\Pr[Y = y \given M = m, A = a']$, giving the front door formula
 
 $$\Pr[Y^a = y] = \sum_{m \in \rangef{M}} \Pr[M = m \given A = a] \sum_{a' \in \rangef{A}} \Pr[Y = y \given M = m, A = a'] \Pr[A = a'],$$ {#eq-front-door-big-g-result}
 
@@ -763,7 +765,7 @@ Following Technical Point 7.4, it remains to show $\condE{Y^a}{M^a = m} = \sum_{
 
 $$
 \begin{aligned}
-\E{Y^a \mid M^a = m}
+\condE{Y^a}{M^a = m}
 &= \sum_{a' \in \rangef{A}} \condE{Y^a}{M^a = m, A = a'} \Pr[A = a' \given M^a = m] \\
 &= \sum_{a' \in \rangef{A}} \condE{Y^a}{M^a = m, A = a'} \Pr[A = a'] \\
 &= \sum_{a' \in \rangef{A}} \condE{Y^{a'}}{M^{a'} = m, A = a'} \Pr[A = a'] \\
