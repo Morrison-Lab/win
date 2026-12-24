@@ -405,19 +405,19 @@ so 13% would die if everyone took the drug.
 
 Let $L$ be a discrete set of covariates and fix a treatment value $a$.
 Assume conditional exchangeability $Y^a \ind A \mid L$,
-positivity $\Pr[A = a \mid L = l] > 0$ for every $l$ with $\Pr[L = l] > 0$,
+[positivity](02-randomized-experiments.qmd#def-positivity-ch2) $\Pr[A = a \given L = l] > 0$ for every [stratum](02-randomized-experiments.qmd#def-stratification-ch2) $l$ that occurs in the population ($\Pr[L = l] > 0$),
 and consistency ($Y = Y^a$ whenever $A = a$).
-Then, with the sum over the $l$ with $\Pr[L = l] > 0$,
+Then, with $\rangef{L}$ the set of strata $l$ that occur in the population,
 
-$$\E{Y^a} = \sum_l \E{Y \mid L = l, A = a} \Pr[L = l]$$
+$$\E{Y^a} = \sum_{l \in \rangef{L}} \E{Y \given L = l, A = a} \Pr[L = l]$$
 :::
 
 ::: {.proof}
 \begin{align}
 \E{Y^a}
-&= \sum_l \E{Y^a \mid L = l} \Pr[L = l]
+&= \sum_{l \in \rangef{L}} \E{Y^a \given L = l} \Pr[L = l]
 && \text{(law of total expectation)} \\
-&= \sum_l \E{Y \mid L = l, A = a} \Pr[L = l]
+&= \sum_{l \in \rangef{L}} \E{Y \given L = l, A = a} \Pr[L = l]
 && \text{(stratum-specific identification)}
 \end{align}
 
@@ -937,7 +937,7 @@ for example when another common cause is left out.
 ## Confounders and Non-confounders in Book Figures 7.1-7.4
 
 - In @fig-dag-7-1 to @fig-dag-7-3, $L$ is a confounder:
-  $\Pr[Y^a = 1]$ is identified by the standardized risk $\sum_l \Pr[Y = 1 \mid A = a, L = l] \Pr[L = l]$ (@thm-standardization-ch7).
+  $\Pr[Y^a = 1]$ is [identified](01-introduction.qmd#def-identified-ch1) by the [standardized risk](02-randomized-experiments.qmd#def-standardization) $\sum_{l \in \rangef{L}} \Pr[Y = 1 \given A = a, L = l] \Pr[L = l]$ (@thm-standardization-ch7).
   In @fig-dag-7-2 and @fig-dag-7-3, $L$ is not a common cause of $A$ and $Y$,
   yet it is a confounder
   because it is needed to block the backdoor path through $U$.
@@ -1006,9 +1006,9 @@ The next example works this out for @fig-dag-7-6 (@rem-escaping-figure-7-5) [@he
 - Measuring $L_2$ and $L$: conditional exchangeability given $\{L_2, L\}$ (but not given either alone).
   Identified are:
   - effects within joint strata of $L$ and $L_2$, via $\E{Y \mid A = a, L = l, L_2 = l_2}$;
-  - the unconditional effect, via $\sum_{l, l_2} \E{Y \mid A = a, L = l, L_2 = l_2} \Pr[L = l, L_2 = l_2]$;
-  - effects within strata of $L$, via $\sum_{l_2} \E{Y \mid A = a, L = l, L_2 = l_2} \Pr[L_2 = l_2 \mid L = l]$;
-  - effects within strata of $L_2$, via $\sum_{l} \E{Y \mid A = a, L = l, L_2 = l_2} \Pr[L = l \mid L_2 = l_2]$.
+  - the unconditional effect, via $\sum_{(l, l_2) \in \rangef{L, L_2}} \E{Y \given A = a, L = l, L_2 = l_2} \Pr[L = l, L_2 = l_2]$;
+  - effects within strata of $L$, via $\sum_{l_2 \in \rangef{L_2}} \E{Y \given A = a, L = l, L_2 = l_2} \Pr[L_2 = l_2 \given L = l]$;
+  - effects within strata of $L_2$, via $\sum_{l \in \rangef{L}} \E{Y \given A = a, L = l, L_2 = l_2} \Pr[L = l \given L_2 = l_2]$.
 - Measuring only $L_1$: effects within strata of $L_1$ and the unconditional effect.
 - Measuring $L_1$ and $L$: additionally, effects within joint strata of $L_1$ and $L$, and within strata of $L$.
 - Measuring $L$, $L_1$, and $L_2$: additionally, effects within joint strata of all three.
