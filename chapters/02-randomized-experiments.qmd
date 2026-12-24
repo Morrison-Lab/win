@@ -1135,10 +1135,10 @@ Let $A$ be a treatment, $Y$ an outcome with finite mean, and $L$ a discrete vari
 with $\Pr[A = a \mid L = l] > 0$ for every $l$ with $\Pr[L = l] > 0$.
 The **standardized mean** of $Y$ for treatment level $a$, with the whole population as the standard, is
 $$
-\sum_l \E{Y \mid L = l, A = a} \Pr[L = l],
+\sum_{l \in \rangef{L}} \E{Y \given L = l, A = a} \Pr[L = l],
 $$ {#eq-standardized-mean}
 the average of the stratum-specific means among those with $A = a$, weighted by the distribution of $L$ in the population.
-For a dichotomous outcome it is the **standardized risk** $\sum_l \Pr[Y = 1 \mid L = l, A = a] \Pr[L = l]$.
+For a dichotomous outcome it is the **standardized risk** $\sum_{l \in \rangef{L}} \Pr[Y = 1 \given L = l, A = a] \Pr[L = l]$.
 Computing causal effects this way is called **standardization** [@hernan2020causal, p. 20].
 <!-- local-definition-ok: the point-treatment version with no censoring; chapter 13's def-standardization-ch13 extends it to the joint treatment (A, C) and to continuous L. -->
 :::
@@ -1159,8 +1159,8 @@ The stratum weights are $\Pr[L = 0] = 8/20 = 0.4$ and $\Pr[L = 1] = 12/20 = 0.6$
 With the stratum risks of @exm-stratification-table-2-2, the standardized risks (@def-standardization) are
 $$
 \begin{aligned}
-\textstyle\sum_l \Pr[Y = 1 \mid L = l, A = 1] \Pr[L = l] &= \tfrac{1}{4} \times 0.4 + \tfrac{2}{3} \times 0.6 = 0.1 + 0.4 = 0.5, \\
-\textstyle\sum_l \Pr[Y = 1 \mid L = l, A = 0] \Pr[L = l] &= \tfrac{1}{4} \times 0.4 + \tfrac{2}{3} \times 0.6 = 0.1 + 0.4 = 0.5 ,
+\textstyle\sum_{l \in \rangef{L}} \Pr[Y = 1 \given L = l, A = 1] \Pr[L = l] &= \tfrac{1}{4} \times 0.4 + \tfrac{2}{3} \times 0.6 = 0.1 + 0.4 = 0.5, \\
+\textstyle\sum_{l \in \rangef{L}} \Pr[Y = 1 \given L = l, A = 0] \Pr[L = l] &= \tfrac{1}{4} \times 0.4 + \tfrac{2}{3} \times 0.6 = 0.1 + 0.4 = 0.5 ,
 \end{aligned}
 $$
 and their ratio is $0.5/0.5 = 1$ [@hernan2020causal, p. 19].
@@ -1225,12 +1225,12 @@ Suppose that
 
 Then $\E{Y^a}$ is identified (@def-identification) and equals the standardized mean (@def-standardization):
 $$
-\E{Y^a} = \sum_l \E{Y \mid L = l, A = a} \Pr[L = l].
+\E{Y^a} = \sum_{l \in \rangef{L}} \E{Y \given L = l, A = a} \Pr[L = l].
 $$ {#eq-standardization-identifies}
 For a dichotomous outcome, $\Pr[Y^a = 1]$ is the standardized risk,
 so, when $\Pr[Y^{a=0} = 1] > 0$, the causal risk ratio is the ratio of the standardized risks:
 $$
-\frac{\Pr[Y^{a=1} = 1]}{\Pr[Y^{a=0} = 1]} = \frac{\sum_l \Pr[Y = 1 \mid L = l, A = 1] \Pr[L = l]}{\sum_l \Pr[Y = 1 \mid L = l, A = 0] \Pr[L = l]}
+\frac{\Pr[Y^{a=1} = 1]}{\Pr[Y^{a=0} = 1]} = \frac{\sum_{l \in \rangef{L}} \Pr[Y = 1 \given L = l, A = 1] \Pr[L = l]}{\sum_{l \in \rangef{L}} \Pr[Y = 1 \given L = l, A = 0] \Pr[L = l]}
 $$ {#eq-standardized-risk-ratio}
 [@hernan2020causal, pp. 19-20, 25].
 <!-- local-definition-ok: the point-treatment result with no censoring; chapter 13's thm-standardized-mean-identifies extends it to the joint treatment (A, C). -->
@@ -1240,9 +1240,9 @@ $$ {#eq-standardized-risk-ratio}
 The sums are over the values $l$ with $\Pr[L = l] > 0$.
 $$
 \begin{aligned}
-\E{Y^a} &= \sum_l \E{Y^a \mid L = l} \Pr[L = l] && \text{(law of total expectation)} \\
-&= \sum_l \E{Y^a \mid A = a, L = l} \Pr[L = l] && \text{(conditional exchangeability, positivity)} \\
-&= \sum_l \E{Y \mid A = a, L = l} \Pr[L = l] && \text{(consistency)}.
+\E{Y^a} &= \sum_{l \in \rangef{L}} \E{Y^a \given L = l} \Pr[L = l] && \text{(law of total expectation)} \\
+&= \sum_{l \in \rangef{L}} \E{Y^a \given A = a, L = l} \Pr[L = l] && \text{(conditional exchangeability, positivity)} \\
+&= \sum_{l \in \rangef{L}} \E{Y \given A = a, L = l} \Pr[L = l] && \text{(consistency)}.
 \end{aligned}
 $$
 The right side involves only the observed $L$, $A$, and $Y$.
@@ -1532,7 +1532,7 @@ and assume positivity (@def-positivity-ch2): $f[a \mid l] > 0$ for every $l$ wit
 which holds in a conditionally randomized experiment whose randomization probabilities are all strictly between 0 and 1.
 Then the IP weighted mean (@def-ip-weighted-mean) equals the standardized mean (@def-standardization):
 $$
-\E{\frac{\indicp{A = a} Y}{f[A \mid L]}} = \sum_l \E{Y \mid A = a, L = l} \Pr[L = l].
+\E{\frac{\indicp{A = a} Y}{f[A \given L]}} = \sum_{l \in \rangef{L}} \E{Y \given A = a, L = l} \Pr[L = l].
 $$ {#eq-ipw-equals-standardization}
 No counterfactuals are involved [@hernan2020causal, p. 25].
 :::
@@ -1543,8 +1543,8 @@ Conditioning on $L$,
 $$
 \begin{aligned}
 \E{\frac{\indicp{A = a} Y}{f[A \mid L]}}
-&= \sum_l \frac{1}{f[a \mid l]} \E{Y \mid A = a, L = l} f[a \mid l] \Pr[L = l] \\
-&= \sum_l \E{Y \mid A = a, L = l} \Pr[L = l],
+&= \sum_{l \in \rangef{L}} \frac{1}{f[a \given l]} \E{Y \given A = a, L = l} f[a \given l] \Pr[L = l] \\
+&= \sum_{l \in \rangef{L}} \E{Y \given A = a, L = l} \Pr[L = l],
 \end{aligned}
 $$
 after $f[a \mid l]$ cancels.
@@ -1656,7 +1656,7 @@ Often the least bad choice left is an observational study (Chapter 3) [@hernan20
    in an ideal randomized experiment, association is causation (@prp-association-is-causation).
 2. $Y^a \ind A$ (exchangeability) is different from $Y \ind A$ (no association), as @prp-exchangeability-association shows.
 3. **Conditional randomization** (randomization probabilities depending on $L$) in general produces only conditional exchangeability, $Y^a \ind A \mid L$ (@def-conditional-exchangeability, @prp-randomization-exchangeability).
-4. Under consistency, conditional exchangeability, and positivity, the population causal effect is identified by **standardization**, $\sum_l \E{Y \mid L = l, A = a} \Pr[L = l]$ (@prp-standardization-identifies),
+4. Under consistency, conditional exchangeability, and positivity, the population causal effect is identified by **standardization**, $\sum_{l \in \rangef{L}} \E{Y \given L = l, A = a} \Pr[L = l]$ (@prp-standardization-identifies),
    or equivalently by **IP weighting** with $W^A = 1/f[A \mid L]$ (@prp-ipw-identifies),
    which creates a pseudo-population in which $L$ and $A$ are independent (@prp-pseudo-population-ch2).
 5. In Table 2.2 both methods give a causal risk ratio of 1 (@exm-two-methods-table-2-2), whereas the crude associational risk ratio is 1.26.

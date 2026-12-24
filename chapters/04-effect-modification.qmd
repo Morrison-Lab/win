@@ -348,7 +348,7 @@ and positivity $\Pr[A = a \mid L = l, V = v] > 0$ whenever $\Pr[L = l, V = v] > 
 1. **Stratify** by $V$.
 2. Within each stratum $V = v$, **standardize** by $L$:
    $$
-   \Pr[Y^a = 1 \mid V = v] = \sum_l \Pr[Y = 1 \mid A = a, L = l, V = v] \Pr[L = l \mid V = v],
+   \Pr[Y^a = 1 \given V = v] = \sum_{l \in \rangef{L}} \Pr[Y = 1 \given A = a, L = l, V = v] \Pr[L = l \given V = v],
    $$ {#eq-stratify-then-standardize}
    or, equivalently, IP weight with weights that depend on $L$ (and $V$).
 3. Compare the resulting stratum-specific causal risk differences or risk ratios across levels of $V$.
@@ -545,7 +545,7 @@ $\Pr^*[Y^a = 1 \mid S = s] = \Pr[Y^a = 1 \mid S = s]$.
 Then the target population's counterfactual risk under treatment level $a$ is
 
 $$
-\Pr^*[Y^a = 1] = \sum_s \Pr[Y^a = 1 \mid S = s]\, q_s,
+\Pr^*[Y^a = 1] = \sum_{s \in \rangef{S}} \Pr[Y^a = 1 \given S = s]\, q_s,
 $$ {#eq-transport-reweighting}
 
 and the target causal risk difference and risk ratio (when $\Pr^*[Y^{a=0} = 1] > 0$) follow by contrasting these risks for $a = 1$ and $a = 0$.
@@ -635,7 +635,7 @@ and assume positivity $f(a \mid l) > 0$ for every $l$ with $\Pr[L = l] > 0$.
 Then $\E{Y^a \mid A = a'}$ equals both the standardized mean
 
 $$
-\E{Y^a \mid A = a'} = \sum_l \E{Y \mid A = a, L = l} \Pr[L = l \mid A = a']
+\E{Y^a \given A = a'} = \sum_{l \in \rangef{L}} \E{Y \given A = a, L = l} \Pr[L = l \given A = a']
 $$ {#eq-effect-in-treated-standardization}
 
 and the IP weighted mean with weights $\Pr[A = a' \mid L] / f(A \mid L)$:
@@ -668,7 +668,7 @@ $$
 \E{\frac{\indicp{A = a}\, Y}{f(A \mid L)} \Pr[A = a' \mid L]}
 &= \E{\frac{\Pr[A = a \mid L]\, \E{Y \mid A = a, L}}{f(a \mid L)} \Pr[A = a' \mid L]} && \text{(iterated expectations given } L\text{)} \\
 &= \E{\E{Y \mid A = a, L} \Pr[A = a' \mid L]} && \text{(definition of } f\text{; positivity)} \\
-&= \sum_l \E{Y \mid A = a, L = l} \Pr[L = l \mid A = a'] \Pr[A = a'] && \text{(Bayes' rule)}.
+&= \sum_{l \in \rangef{L}} \E{Y \given A = a, L = l} \Pr[L = l \given A = a'] \Pr[A = a'] && \text{(Bayes' rule)}.
 \end{aligned}
 $$ {#eq-effect-in-treated-ipw-numerator}
 
@@ -1035,9 +1035,9 @@ The marginal risk ratio is a weighted average of the conditional ones:
 $$
 \begin{aligned}
 \frac{\Pr[Z^{a=1} = 1]}{\Pr[Z^{a=0} = 1]}
-&= \frac{\sum_l \Pr[Z^{a=1} = 1 \mid L = l]\, \pi_l}{\Pr[Z^{a=0} = 1]} && \text{(law of total probability)} \\
-&= \sum_l \RR_l \frac{p_l \pi_l}{\Pr[Z^{a=0} = 1]} && \text{(multiply and divide by } p_l\text{)} \\
-&= \sum_l \RR_l\, w(l), && w(l) \eqdef \frac{p_l \pi_l}{\Pr[Z^{a=0} = 1]},\ \textstyle\sum_l w(l) = 1.
+&= \frac{\sum_{l \in \rangef{L}} \Pr[Z^{a=1} = 1 \given L = l]\, \pi_l}{\Pr[Z^{a=0} = 1]} && \text{(law of total probability)} \\
+&= \sum_{l \in \rangef{L}} \RR_l \frac{p_l \pi_l}{\Pr[Z^{a=0} = 1]} && \text{(multiply and divide by } p_l\text{)} \\
+&= \sum_{l \in \rangef{L}} \RR_l\, w(l), && w(l) \eqdef \frac{p_l \pi_l}{\Pr[Z^{a=0} = 1]},\ \textstyle\sum_{l \in \rangef{L}} w(l) = 1.
 \end{aligned}
 $$
 
@@ -1132,7 +1132,7 @@ and the Mantel-Haenszel risk ratio is
 $$
 \begin{aligned}
 \RR_{\text{MH}}
-&= \frac{\sum_l a_l n_{0l} / N_l}{\sum_l b_l n_{1l} / N_l} \\
+&= \frac{\sum_{l \in \rangef{L}} a_l n_{0l} / N_l}{\sum_{l \in \rangef{L}} b_l n_{1l} / N_l} \\
 &= \frac{(2 \cdot 4)/8 + (3 \cdot 3)/12}{(1 \cdot 4)/8 + (2 \cdot 9)/12} \\
 &= \frac{1.75}{2} \\
 &\approx 0.88.
