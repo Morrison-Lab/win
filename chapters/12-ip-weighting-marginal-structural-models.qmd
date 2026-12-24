@@ -296,14 +296,14 @@ The expected weight $\E{W^A}$ equals the number of treatment levels.
 Suppose that
 
 - $A$ and $L$ take finitely many values, and the pseudo-population (@def-pseudo-population) is created by the [IP weights](02-randomized-experiments.qmd#def-ip-weights) $W = W^A = 1/f(A \mid L)$;
-- **positivity** holds: $f(a \given l) = \Pr[A = a \given L = l] > 0$ for every treatment level $a$ and every stratum $l$ that occurs in the population ($\Pr[L = l] > 0$);
+- **[positivity](02-randomized-experiments.qmd#def-positivity-ch2)** holds: $f(a \given l) = \Pr[A = a \given L = l] > 0$ for every treatment level $a$ and every [stratum](02-randomized-experiments.qmd#def-stratification-ch2) $l$ that occurs in the population ($\Pr[L = l] > 0$);
 - the outcome is integrable: $\E{\abs{Y}} < \infty$, and $\E{\abs{Y^a}} < \infty$ for every $a$.
 
 Then, with $k$ the number of treatment levels:
 
 0. $\E{W^A} = k$;
 1. in the pseudo-population, $A$ and $L$ are statistically independent; and
-2. the mean outcome among those with $A = a$ in the pseudo-population equals the standardized mean in the actual population:
+2. the mean outcome among those with $A = a$ in the pseudo-population equals the [standardized mean](02-randomized-experiments.qmd#def-standardization) in the actual population:
    $$\Expfc{ps}{Y \given A = a} = \sum_{l \in \rangef{L}} \E{Y \given A = a, L = l} \Pr[L = l].$$ {#eq-ps-mean}
 
 Here and in the proof, $\rangef{L}$ is the set of strata $l$ that occur in the population,
@@ -314,8 +314,8 @@ and **consistency** holds ($Y = Y^a$ for every individual with $A = a$),
 then:
 
 - unconditional exchangeability $Y^a \ind A$ holds in the pseudo-population,
-- $\E{Y^a} = \Expfc{ps}{Y \mid A = a}$ for every $a$, and
-- association is causation in the pseudo-population: any contrast of the means $\Expfc{ps}{Y \mid A = a}$ across levels $a$ equals the same contrast of the counterfactual means $\E{Y^a}$.
+- $\E{Y^a} = \Expfc{ps}{Y \given A = a}$ for every $a$, and
+- association is causation in the pseudo-population: any contrast of the means $\Expfc{ps}{Y \given A = a}$ across levels $a$ equals the same contrast of the counterfactual means $\E{Y^a}$.
 :::
 
 ::: {.notes}
@@ -448,7 +448,7 @@ by weighted least squares with weights $\hat{W}^A$.
 ## Weighted Least Squares
 
 Given weights $\hat{W}_i$ for the $n$ individuals in the data,
-the **weighted least squares** estimates $\hth_0, \hth_1$ of the model $\E{Y \given A} = \theta_0 + \theta_1 A$ are the values that minimize the weighted sum of squared residuals:
+the **weighted least squares** [estimates](10-random-variability.qmd#def-estimate) $\hth_0, \hth_1$ of the [model](11-why-model.qmd#def-model) $\E{Y \given A} = \theta_0 + \theta_1 A$ are the values that minimize the weighted sum of squared [residuals](11-why-model.qmd#def-ols):
 $$(\hth_0, \hth_1) = \argmin_{(\theta_0, \theta_1)} \sumin \hat{W}_i \sb{Y_i - (\theta_0 + \theta_1 A_i)}^2.$$ {#eq-weighted-least-squares}
 :::
 
@@ -553,14 +553,14 @@ Both use estimated treatment probabilities.
 ::: {.notes}
 **Why the two agree in the limit under positivity** [@hernan2020causal, Technical Point 12.1, p. 166].
 The Hajek estimator is (asymptotically) unbiased for the ratio
-$$\frac{\E{\indicp{A = a} Y / f(A \mid L)}}{\E{\indicp{A = a} / f(A \mid L)}}.$$
+$$\frac{\E{\indicp{A = a} Y / f(A \given L)}}{\E{\indicp{A = a} / f(A \given L)}}.$$
 Under positivity, the denominator equals 1:
 $$
 \begin{aligned}
-\E{\frac{\indicp{A = a}}{f(A \mid L)}}
-&= \E{\E{\frac{\indicp{A = a}}{f(a \mid L)} \,\middle|\, L}} && \text{(iterated expectations; } \indicp{A=a} \text{ forces } A = a\text{)}\\
-&= \E{\frac{\Pr[A = a \mid L]}{f(a \mid L)}} && \text{(} \E{\indicp{A = a} \mid L} = \Pr[A = a \mid L]\text{)}\\
-&= \E{1} = 1 && \text{(} f(a \mid L) = \Pr[A = a \mid L] > 0 \text{ by positivity)}
+\E{\frac{\indicp{A = a}}{f(A \given L)}}
+&= \E{\E{\frac{\indicp{A = a}}{f(a \given L)} \,\middle|\, L}} && \text{(iterated expectations; } \indicp{A=a} \text{ forces } A = a\text{)}\\
+&= \E{\frac{\Pr[A = a \given L]}{f(a \given L)}} && \text{(} \E{\indicp{A = a} \given L} = \Pr[A = a \given L]\text{)}\\
+&= \E{1} = 1 && \text{(} f(a \given L) = \Pr[A = a \given L] > 0 \text{ by positivity)}
 \end{aligned}
 $$
 so the ratio equals the IP weighted mean $\E{\indicp{A = a} Y / f(A \mid L)}$, which equals $\E{Y^a}$ under conditional exchangeability, positivity, and consistency (Technical Point 3.1).
@@ -569,7 +569,7 @@ so the ratio equals the IP weighted mean $\E{\indicp{A = a} Y / f(A \mid L)}$, w
 the Horvitz-Thompson estimator need not.
 
 **Without positivity**: let $Q(a) = \{l : \Pr(A = a \mid L = l) > 0\}$.
-The Hajek ratio then equals $\sum_{l \in \rangef{L}} \E{Y \given A = a, L = l, L \in Q(a)} \Pr[L = l \given L \in Q(a)]$, which under conditional exchangeability and consistency is $\E{Y^a \given L \in Q(a)}$.
+The Hajek ratio then equals $\sum_{l \in Q(a)} \E{Y \given A = a, L = l} \Pr[L = l \given L \in Q(a)]$, which under conditional exchangeability and consistency is $\E{Y^a \given L \in Q(a)}$.
 Its denominator converges to $\Pr[Q(a)]$ rather than 1, so the ratio of the Horvitz-Thompson limit to the Hajek limit is $\Pr[Q(a)]$, and the difference of Hajek estimators for $a = 1$ versus $a = 0$ has no causal interpretation.
 :::
 
