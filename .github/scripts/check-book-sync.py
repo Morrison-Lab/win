@@ -4,7 +4,9 @@
 Reads the book's table of contents from the text that
 fetch-whatif-book.sh extracts (inst/book/whatif.txt), and each chapter's
 numbered section headings from the chapter files chapters/NN-*.qmd
-(headings in included subfiles are not read), which take the form
+(headings in included subfiles are not read; a chapter split across
+several files that share its number is read from all of them), which
+take the form
 
     ## 12.3 Stabilized IP Weights (pp. 167-169)
 
@@ -322,6 +324,19 @@ def compare(chapter: int, toc, notes, last_page: int) -> list[str]:
     return problems
 
 
+def group_by_chapter(files: list[Path]) -> dict[int, list[Path]]:
+    """Group chapter files by the chapter number their names start with.
+
+    A long chapter may be split across several pages that share its
+    number (07-confounding.qmd and 07-confounders-adjustment.qmd), so each
+    chapter's sections are read from all of its files together.
+    """
+    by_chapter: dict[int, list[Path]] = {}
+    for path in files:
+        by_chapter.setdefault(int(path.name[:2]), []).append(path)
+    return by_chapter
+
+
 def book_pages() -> int:
     """The PDF page count recorded in inst/book/VERSION.
 
@@ -387,17 +402,26 @@ def main() -> int:
                 f" for its {sections} book section(s)"
             )
             total += sections
-    for path in files:
-        chapter = int(path.name[:2])
+    for chapter, paths in sorted(group_by_chapter(files).items()):
         if args.chapters and chapter not in args.chapters:
             continue
-        examined += 1
+        examined += len(paths)
         problems: list[str] = []
-        try:
-            notes = read_notes(path, problems)
-        except (OSError, UnicodeDecodeError) as error:
-            print(f"cannot read {path}: {error}", file=sys.stderr)
-            return 2
+        notes: dict[tuple[int, int], Note] = {}
+        for path in paths:
+            try:
+                file_notes = read_notes(path, problems)
+            except (OSError, UnicodeDecodeError) as error:
+                print(f"cannot read {path}: {error}", file=sys.stderr)
+                return 2
+            for key, note in file_notes.items():
+                if key in notes:
+                    problems.append(
+                        f"duplicate {key[0]}.{key[1]} {note.title} (also in another"
+                        f" chapter {chapter} file)"
+                    )
+                else:
+                    notes[key] = note
         problems += compare(chapter, toc, notes, last_page)
         total += len(problems)
         if problems:
@@ -406,7 +430,8 @@ def main() -> int:
             status = "ok"
         else:
             status = "nothing to compare (no numbered sections in book or notes)"
-        print(f"Chapter {chapter:2d} ({path.name}): {status}")
+        names = ", ".join(path.name for path in paths)
+        print(f"Chapter {chapter:2d} ({names}): {status}")
         for problem in problems:
             print(f"    {problem}")
 
