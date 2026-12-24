@@ -256,9 +256,10 @@ They sum to the total effect, 0.05.
 ## Mediation Formula
 
 For a discrete [mediator](18-variable-selection-causal-inference.qmd#def-mediator) $M$,
+with $\rangef{M}$ the set of values that $M$ takes in the population,
 the **mediation formula** is the following function of the distribution of $(A, M, Y)$ [@hernan2020causal, p. 324]:
 
-$$\sum_m \condE{Y}{A = 1, M = m} \Pr[M = m \given A = 0].$$ {#eq-mediation-formula}
+$$\sum_{m \in \rangef{M}} \condE{Y}{A = 1, M = m} \Pr[M = m \given A = 0].$$ {#eq-mediation-formula}
 :::
 
 ::: {#exm-mediation-formula-numbers}
@@ -338,7 +339,7 @@ Suppose that
 
 Then the [mediation formula](#def-mediation-formula) identifies the cross-world mean:
 
-$$\E{Y^{a=1, M^{a=0}}} = \sum_m \condE{Y}{A = 1, M = m} \Pr[M = m \given A = 0]$$ {#eq-mediation-formula-2}
+$$\E{Y^{a=1, M^{a=0}}} = \sum_{m \in \rangef{M}} \condE{Y}{A = 1, M = m} \Pr[M = m \given A = 0]$$ {#eq-mediation-formula-2}
 
 [@hernan2020causal, p. 324].
 :::
@@ -351,11 +352,11 @@ Sum over the values $m$ with $\Pr[M^{a=0} = m] > 0$:
 $$
 \begin{aligned}
 \E{Y^{a=1, M^{a=0}}}
-&= \sum_m \condE{Y^{a=1, M^{a=0}}}{M^{a=0} = m} \Pr[M^{a=0} = m]
+&= \sum_{m \in \rangef{M}} \condE{Y^{a=1, M^{a=0}}}{M^{a=0} = m} \Pr[M^{a=0} = m]
 && \text{(iterated expectations)} \\
-&= \sum_m \condE{Y^{a=1, m}}{M^{a=0} = m} \Pr[M^{a=0} = m]
+&= \sum_{m \in \rangef{M}} \condE{Y^{a=1, m}}{M^{a=0} = m} \Pr[M^{a=0} = m]
 && \text{(given } M^{a=0} = m) \\
-&= \sum_m \E{Y^{a=1, m}} \Pr[M^{a=0} = m]
+&= \sum_{m \in \rangef{M}} \E{Y^{a=1, m}} \Pr[M^{a=0} = m]
 && \text{(cross-world independence)}
 \end{aligned}
 $$ {#eq-mediation-formula-proof}
@@ -686,7 +687,7 @@ Suppose also that
 Then the [mediation formula](#def-mediation-formula) identifies the mean [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome)
 if $N$ were set to 0 and $O$ to 1:
 
-$$\E{Y^{n=0, o=1}} = \sum_m \condE{Y}{A = 1, M = m} \Pr[M = m \given A = 0],$$ {#eq-mediation-g-formula}
+$$\E{Y^{n=0, o=1}} = \sum_{m \in \rangef{M}} \condE{Y}{A = 1, M = m} \Pr[M = m \given A = 0],$$ {#eq-mediation-g-formula}
 
 where the right-hand side is the [mediation formula](#def-mediation-formula) [@hernan2020causal, p. 326].
 :::
@@ -701,9 +702,9 @@ Sum over the values $m$ with $\Pr[M^{n=0} = m] > 0$:
 $$
 \begin{aligned}
 \E{Y^{n=0, o=1}}
-&= \sum_m \condE{Y^{o=1, m}}{M^{n=0} = m} \Pr[M^{n=0} = m]
+&= \sum_{m \in \rangef{M}} \condE{Y^{o=1, m}}{M^{n=0} = m} \Pr[M^{n=0} = m]
 && \text{(iterated expectations)} \\
-&= \sum_m \E{Y^{o=1, m}} \Pr[M^{n=0} = m].
+&= \sum_{m \in \rangef{M}} \E{Y^{o=1, m}} \Pr[M^{n=0} = m].
 && (Y^{o=1, m} \ind M^{n=0})
 \end{aligned}
 $$ {#eq-mediation-g-formula-proof}
@@ -744,7 +745,7 @@ The book reaches @thm-mediation-g-formula through the [g-formula](21-g-methods-t
 
 - $N$ and $O$ are [exchangeable](02-randomized-experiments.qmd#def-exchangeability) (the book's Figure 23.3),
   so the g-formula should identify $\E{Y^{n=0, o=1}}$ as
-  $\sum_m \condE{Y}{O = 1, M = m} \Pr[M = m \given N = 0]$.
+  $\sum_{m \in \rangef{M}} \condE{Y}{O = 1, M = m} \Pr[M = m \given N = 0]$.
   $N$ drops out of the first factor and $O$ out of the second
   because of the missing arrows.
 - But no one in the trial has $(N = 0, O = 1)$, so [positivity](02-randomized-experiments.qmd#def-positivity-ch2) fails.
@@ -1054,7 +1055,7 @@ Then the mean [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-ou
 equals the [mediation formula](#def-mediation-formula) computed in the original trial [@hernan2020causal, p. 327]:
 
 $$
-\condE{Y}{N = 0, O = 1} = \sum_m \condE{Y}{A = 1, M = m} \Pr[M = m \given A = 0],
+\condE{Y}{N = 0, O = 1} = \sum_{m \in \rangef{M}} \condE{Y}{A = 1, M = m} \Pr[M = m \given A = 0],
 $$ {#eq-third-arm-prediction}
 
 with the left-hand side from the new trial and the right-hand side from the original one.
@@ -1636,10 +1637,11 @@ Suppose that
 - every treatment value $a$ that occurs among individuals with $L = n$ also occurs at every other value of $L$:
   $\Pr[A = a \given L = l]$ is positive for every value $l$ that $L$ takes in the population.
 
-Then the [front door formula](07-confounders-adjustment.qmd#prp-front-door) identifies the mean outcome if $n$ were reported:
+Then the [front door formula](07-confounders-adjustment.qmd#prp-front-door) identifies the mean outcome if $n$ were reported,
+with $\rangef{A}$ and $\rangef{L}$ the sets of values that $A$ and $L$ take in the population:
 
 $$
-\E{Y^{n}} = \sum_{a} \Pr[A = a \given L = n] \sum_{l} \condE{Y}{A = a, L = l} \Pr[L = l],
+\E{Y^{n}} = \sum_{a \in \rangef{A}} \Pr[A = a \given L = n] \sum_{l \in \rangef{L}} \condE{Y}{A = a, L = l} \Pr[L = l],
 $$ {#eq-front-door-separable}
 
 where the right-hand side is the front door formula [@hernan2020causal, p. 331].
@@ -1653,9 +1655,9 @@ Sum over the values $a$ with $\Pr[A^{n} = a] > 0$:
 $$
 \begin{aligned}
 \E{Y^{n}}
-&= \sum_a \condE{Y^{a}}{A^{n} = a} \Pr[A^{n} = a]
+&= \sum_{a \in \rangef{A}} \condE{Y^{a}}{A^{n} = a} \Pr[A^{n} = a]
 && \text{(iterated expectations; } Y^{n} = Y^{a} \text{ if } A^{n} = a) \\
-&= \sum_a \E{Y^{a}} \Pr[A^{n} = a].
+&= \sum_{a \in \rangef{A}} \E{Y^{a}} \Pr[A^{n} = a].
 && (A^{n} \ind Y^{a})
 \end{aligned}
 $$ {#eq-front-door-separable-proof}
@@ -1668,11 +1670,11 @@ For the first,
 $$
 \begin{aligned}
 \E{Y^{a}}
-&= \sum_l \condE{Y^{a}}{L = l} \Pr[L = l]
+&= \sum_{l \in \rangef{L}} \condE{Y^{a}}{L = l} \Pr[L = l]
 && \text{(iterated expectations)} \\
-&= \sum_l \condE{Y^{a}}{A^{l} = a, L = l} \Pr[L = l]
+&= \sum_{l \in \rangef{L}} \condE{Y^{a}}{A^{l} = a, L = l} \Pr[L = l]
 && (A^{l} \ind (L, Y^{a})) \\
-&= \sum_l \condE{Y}{A = a, L = l} \Pr[L = l].
+&= \sum_{l \in \rangef{L}} \condE{Y}{A = a, L = l} \Pr[L = l].
 && \text{(consistency)}
 \end{aligned}
 $$ {#eq-front-door-separable-proof-2}

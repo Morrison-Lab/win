@@ -67,8 +67,9 @@ The sequentially randomized experiment of Table 21.1 [@hernan2020causal, p. 277]
 ---
 
 For the effect of the time-fixed treatment $A_1$ alone,
-the g-formula is ordinary standardization:
-$\E{Y^{a_1}} = \sum_{l_1} \E{Y \mid A_1 = a_1, L_1 = l_1} \Pr[L_1 = l_1]$.
+the g-formula is ordinary standardization,
+with $\rangef{L_1}$ the set of values that $L_1$ takes in the population:
+$\E{Y^{a_1}} = \sum_{l_1 \in \rangef{L_1}} \condE{Y}{A_1 = a_1, L_1 = l_1} \Pr[L_1 = l_1]$.
 For the joint treatment $(A_0, A_1)$, the weights become the distribution of $L_1$
 **given past treatment**.
 
@@ -77,11 +78,11 @@ For the joint treatment $(A_0, A_1)$, the weights become the distribution of $L_
 
 For two time points, the g-formula for the static strategy $(a_0, a_1)$ is
 
-$$\sum_{l_1} \E{Y \mid A_0 = a_0, A_1 = a_1, L_1 = l_1} \, f(l_1 \mid a_0).$$
+$$\sum_{l_1 \in \rangef{L_1}} \condE{Y}{A_0 = a_0, A_1 = a_1, L_1 = l_1} \, f(l_1 \given a_0).$$
 
 For $K+1$ time points $k = 0, \ldots, K$ and strategy $\bar{a}$, it is
 
-$$\sum_{\bar{l}} \E{Y \mid \bar{A} = \bar{a}, \bar{L} = \bar{l}}
+$$\sum_{\bar{l}} \condE{Y}{\bar{A} = \bar{a}, \bar{L} = \bar{l}}
 \prod_{k=0}^{K} f\paren{l_k \mid \trtvalhist{k-1}, \covvalhist{k-1}},$$
 
 where the sum is over all covariate histories $\bar{l}$.
@@ -181,7 +182,7 @@ Two cautions [@hernan2020causal, p. 279]:
    the components are causal as well:
    $\Pr[L_1 = l_1 \mid A_0 = a_0] = \Pr[L_1^{a_0} = l_1]$ and
    $\E{Y \mid A_0 = a_0, A_1 = a_1, L_1 = l_1} = \E{Y^{a_0, a_1} \mid L_1^{a_0} = l_1}$,
-   so the g-formula is $\sum_{l_1} \E{Y^{a_0, a_1} \mid L_1^{a_0} = l_1} \Pr[L_1^{a_0} = l_1] = \E{Y^{a_0, a_1}}$.
+   so the g-formula is $\sum_{l_1 \in \rangef{L_1}} \condE{Y^{a_0, a_1}}{L_1^{a_0} = l_1} \Pr[L_1^{a_0} = l_1] = \E{Y^{a_0, a_1}}$.
 
 :::
 :::
@@ -698,8 +699,8 @@ the average of $\hat{U}_{TR}$ then coincides with the average of $\hat{b}_0(L_0)
 
 - Fit the logistic model for $\hat{b}_1(L_0, L_1)$ by maximum likelihood among individuals with $A_0 = A_1 = 1$,
   adding the single covariate $A_0 A_1 / (\hat{\pi}_0 \hat{\pi}_1)$ with its own coefficient.
-  The score equation for that coefficient is
-  $\sum_i \frac{A_{0i} A_{1i}}{\hat{\pi}_{0i} \hat{\pi}_{1i}} \paren{Y_i - \hat{b}_1(L_{0i}, L_{1i})} = 0$,
+  The score equation for that coefficient, summed over the $n$ individuals in the sample, is
+  $\sumin \frac{A_{0i} A_{1i}}{\hat{\pi}_{0i} \hat{\pi}_{1i}} \paren{Y_i - \hat{b}_1(L_{0i}, L_{1i})} = 0$,
   which is the first correction term
   (individuals outside the fitting sample contribute 0 because $A_0 A_1 = 0$).
 - Fit the logistic model for $\hat{b}_0(L_0)$ among individuals with $A_0 = 1$,

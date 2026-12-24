@@ -381,12 +381,12 @@ its choice changes the efficiency of $\hb$ but not its consistency
 (Robins 1994 gives the optimal choice).
 
 A **multiply robust** version adds a working model $\tp{\varsigma} D_k$, with $D_k = d_k(\bar{L}_k, \bar{A}_{k-1})$,
-for $\E{H_k(\beta) \mid \bar{L}_k, \bar{A}_{k-1}} = \E{Y^{\bar{A}_{k-1}, \underline{0}_k} \mid \bar{L}_k, \bar{A}_{k-1}}$,
+for $\condE{H_k(\beta)}{\bar{L}_k, \bar{A}_{k-1}} = \condE{Y^{\bar{A}_{k-1}, \underline{0}_k}}{\bar{L}_k, \bar{A}_{k-1}}$,
 and solves jointly for $(\tilde{\beta}, \tilde{\varsigma})$
 
-$$\sum_{i,k} X_{i,k}(\hat{\alpha})\, Q_{i,k}\, \paren{H_{i,k}(\beta) - \tp{\varsigma} D_{i,k}} = 0,
+$$\sum_{i=1}^{N} \sum_{k=0}^{K} X_{i,k}(\hat{\alpha})\, Q_{i,k}\, \paren{H_{i,k}(\beta) - \tp{\varsigma} D_{i,k}} = 0,
 \qquad
-\sum_{i,k} D_{i,k}\, \paren{H_{i,k}(\beta) - \tp{\varsigma} D_{i,k}} = 0,$$
+\sum_{i=1}^{N} \sum_{k=0}^{K} D_{i,k}\, \paren{H_{i,k}(\beta) - \tp{\varsigma} D_{i,k}} = 0,$$
 
 which are again linear, so the solution is in closed form.
 $\tilde{\beta}$ is consistent and asymptotically normal if, at each $k$,
@@ -400,8 +400,8 @@ which makes it $2^{K+1}$ multiply robust
 ::: {.callout-warning title="Fact-Check: The Book's Closed-Form Display"}
 *Fact-check note*: the book's display [@hernan2020causal, p. 296] multiplies by $A_{i,k}$ outside the sum
 and defines $S_{i,k}$ as a sum of $R_{i,j}$ without the treatment indicators $A_{i,j}$.
-Since $H_k(\beta) = Y - \sum_{j \ge k} A_j \gamma_j$ (@def-candidate-counterfactuals-snmm),
-substituting the linear blip gives $\tp{\beta} \sum_{j \ge k} A_j R_j$,
+Since $H_k(\beta) = Y - \sum_{j=k}^{K} A_j \gamma_j$ (@def-candidate-counterfactuals-snmm),
+substituting the linear blip gives $\tp{\beta} \sum_{j=k}^{K} A_j R_j$,
 which is the form used above;
 the two agree when $K = 0$ but not in general.
 :::
@@ -526,9 +526,9 @@ when $C$ is a collider on a path between $A$ and $Y$, or a descendant of one (Ch
 Fit, for example, $\E{Y \mid \bar{A}, \bar{C} = \bar{0}} = \theta_0 + \theta_1 \mathrm{cum}(\bar{A})$
 in the pseudo-population created by $W^{\bar{A}} \times W^{\bar{C}}$ or $SW^{\bar{A}} \times SW^{\bar{C}}$, where
 
-$$W^{\bar{C}} = \prod_{k=1}^{K+1} \frac{1}{\Pr\sb{C_k = 0 \mid C_{k-1} = 0, \trthist{k-1}, \covhist{k-1}}},
+$$W^{\bar{C}} = \prod_{k=1}^{K+1} \frac{1}{\Pr\sb{C_k = 0 \given C_{k-1} = 0, \trthist{k-1}, \covhist{k-1}}},
 \qquad
-SW^{\bar{C}} = \prod_{k=1}^{K+1} \frac{\Pr\sb{C_k = 0 \mid C_{k-1} = 0, \trthist{k-1}}}{\Pr\sb{C_k = 0 \mid C_{k-1} = 0, \trthist{k-1}, \covhist{k-1}}}.$$
+SW^{\bar{C}} = \prod_{k=1}^{K+1} \frac{\Pr\sb{C_k = 0 \given C_{k-1} = 0, \trthist{k-1}}}{\Pr\sb{C_k = 0 \given C_{k-1} = 0, \trthist{k-1}, \covhist{k-1}}}.$$
 
 Numerator and denominator are estimated with separate logistic models.
 :::
@@ -573,7 +573,7 @@ Correctly specified models give a mean close to 1
 so for $SW^{\bar{C}}$ a mean well away from 1 suggests that the numerator or the denominator model is misspecified.
 The same check applies to $SW^{\bar{A}}$ with a narrower reading:
 given a correct denominator $f_k$, taking iterated expectations over $a_k$ at each time $k$
-gives $\E{\prod_k n_k / f_k} = 1$ for any proper conditional numerator $n_k$,
+gives $\E{\prod_{k=0}^{K} n_k / f_k} = 1$ for any proper conditional numerator $n_k$,
 so for $SW^{\bar{A}}$ a mean away from 1 points to the denominator (treatment) model,
 or to extreme weights from near-violations of positivity,
 not to the numerator.
@@ -583,7 +583,7 @@ not to the numerator.
 *Fact-check note*: the book states that "regardless of the type of IP weights used",
 the pseudo-population has no arrows from $L_k$ and $A_k$ into future $C_m$ [@hernan2020causal, p. 299].
 For stabilized weights this holds for $L_k$ only:
-their numerator $\Pr[C_k = 0 \mid C_{k-1} = 0, \trthist{k-1}]$ keeps the dependence of censoring on past treatment,
+their numerator $\Pr[C_k = 0 \given C_{k-1} = 0, \trthist{k-1}]$ keeps the dependence of censoring on past treatment,
 which is harmless because the analysis conditions on $\bar{A}$.
 :::
 :::
@@ -692,24 +692,25 @@ which we can never know for certain in an observational study.
 ## The Front Door Formula from the Big G-Formula
 
 Under Figure 7.14 ($A \to M \to Y$, with $U$ a common cause of $A$ and $Y$),
-the big g-formula for $\Pr[Y^a = y]$ is
+the big g-formula for $\Pr[Y^a = y]$ is the following,
+where $\rangef{V}$ is the set of values that a variable $V$ takes in the population:
 
-$$\sum_m \sum_u \Pr[Y = y \mid M = m, A = a, U = u] \Pr[M = m \mid A = a, U = u] \Pr[U = u].$$
+$$\sum_{m \in \rangef{M}} \sum_{u \in \rangef{U}} \Pr[Y = y \given M = m, A = a, U = u] \Pr[M = m \given A = a, U = u] \Pr[U = u].$$
 
 Step 1: by $A \ind Y \mid M, U$, drop $A = a$ from the first factor;
 by $U \ind M \mid A$, replace $\Pr[M = m \mid A = a, U = u]$ by $\Pr[M = m \mid A = a]$;
-and write $\Pr[U = u] = \sum_{a'} \Pr[U = u \mid A = a'] \Pr[A = a']$:
+and write $\Pr[U = u] = \sum_{a' \in \rangef{A}} \Pr[U = u \given A = a'] \Pr[A = a']$:
 
-$$\sum_m \Pr[M = m \mid A = a] \sum_u \Pr[Y = y \mid M = m, U = u] \sum_{a'} \Pr[U = u \mid A = a'] \Pr[A = a'].$$
+$$\sum_{m \in \rangef{M}} \Pr[M = m \given A = a] \sum_{u \in \rangef{U}} \Pr[Y = y \given M = m, U = u] \sum_{a' \in \rangef{A}} \Pr[U = u \given A = a'] \Pr[A = a'].$$
 
-Step 2: by $U \ind M \mid A$, $\Pr[U = u \mid A = a'] = \Pr[U = u \mid M = m, A = a']$,
-and by $A \ind Y \mid M, U$, $\Pr[Y = y \mid M = m, U = u] = \Pr[Y = y \mid M = m, A = a', U = u]$:
+Step 2: by $U \ind M \given A$, $\Pr[U = u \given A = a'] = \Pr[U = u \given M = m, A = a']$,
+and by $A \ind Y \given M, U$, $\Pr[Y = y \given M = m, U = u] = \Pr[Y = y \given M = m, A = a', U = u]$:
 
-$$\sum_m \Pr[M = m \mid A = a] \sum_{a'} \cb{\sum_u \Pr[Y = y \mid M = m, A = a', U = u] \Pr[U = u \mid M = m, A = a']} \Pr[A = a'].$$
+$$\sum_{m \in \rangef{M}} \Pr[M = m \given A = a] \sum_{a' \in \rangef{A}} \cb{\sum_{u \in \rangef{U}} \Pr[Y = y \given M = m, A = a', U = u] \Pr[U = u \given M = m, A = a']} \Pr[A = a'].$$
 
 Step 3: the braces sum over $u$ to $\Pr[Y = y \mid M = m, A = a']$, giving the front door formula
 
-$$\Pr[Y^a = y] = \sum_m \Pr[M = m \mid A = a] \sum_{a'} \Pr[Y = y \mid M = m, A = a'] \Pr[A = a'],$$
+$$\Pr[Y^a = y] = \sum_{m \in \rangef{M}} \Pr[M = m \given A = a] \sum_{a' \in \rangef{A}} \Pr[Y = y \given M = m, A = a'] \Pr[A = a'],$$
 
 which involves observed variables only.
 This proof does not require that counterfactuals $Y^m$ exist
@@ -747,7 +748,7 @@ assume only treatment counterfactuals are well defined,
 and let $B^a$ and $C^a$ be disjoint sets of random (not fixed) observed nodes of $G(a)$,
 such as $Y^a$, $M^a$, or the natural value of treatment $A$.
 If, in $G(a)$, $B^a$ and the fixed node $a_m$ are d-separated given $C^a$,
-then $\Pr[B^a = b \mid C^a = c]$ does not depend on $a_m$.
+then $\Pr[B^a = b \given C^a = c]$ does not depend on $a_m$.
 This compares distributions from different single worlds;
 it is not a cross-world statement.
 
@@ -755,18 +756,18 @@ it is not a cross-world statement.
 In the SWIG for Figure 7.14, let $C^a = (M^a, A)$ and $B^a = Y^a$.
 The only [path](06-graphical-representation.qmd#def-path) from the fixed node $a$ to $Y^a$ passes through the non-collider $M^a$,
 which is conditioned on,
-so $\E{Y^a \mid M^a, A} = \E{Y^{a'} \mid M^{a'}, A}$ for all $a, a'$.
+so $\condE{Y^a}{M^a, A} = \condE{Y^{a'}}{M^{a'}, A}$ for all $a, a'$.
 
 **Proof of the front door formula.**
-Following Technical Point 7.4, it remains to show $\E{Y^a \mid M^a = m} = \sum_{a'} \E{Y \mid M = m, A = a'} \Pr[A = a']$:
+Following Technical Point 7.4, it remains to show $\condE{Y^a}{M^a = m} = \sum_{a' \in \rangef{A}} \condE{Y}{M = m, A = a'} \Pr[A = a']$:
 
 $$
 \begin{aligned}
 \E{Y^a \mid M^a = m}
-&= \sum_{a'} \E{Y^a \mid M^a = m, A = a'} \Pr[A = a' \mid M^a = m] \\
-&= \sum_{a'} \E{Y^a \mid M^a = m, A = a'} \Pr[A = a'] \\
-&= \sum_{a'} \E{Y^{a'} \mid M^{a'} = m, A = a'} \Pr[A = a'] \\
-&= \sum_{a'} \E{Y \mid M = m, A = a'} \Pr[A = a'].
+&= \sum_{a' \in \rangef{A}} \condE{Y^a}{M^a = m, A = a'} \Pr[A = a' \given M^a = m] \\
+&= \sum_{a' \in \rangef{A}} \condE{Y^a}{M^a = m, A = a'} \Pr[A = a'] \\
+&= \sum_{a' \in \rangef{A}} \condE{Y^{a'}}{M^{a'} = m, A = a'} \Pr[A = a'] \\
+&= \sum_{a' \in \rangef{A}} \condE{Y}{M = m, A = a'} \Pr[A = a'].
 \end{aligned}
 $$
 
@@ -777,7 +778,7 @@ the SWIG property just shown,
 and consistency.
 
 So $\E{Y^a \mid M^a}$ is the same for every $a$,
-yet it generally differs from $\E{Y \mid M} = \sum_{a'} \E{Y \mid M, A = a'} \Pr[A = a' \mid M]$,
+yet it generally differs from $\condE{Y}{M} = \sum_{a' \in \rangef{A}} \condE{Y}{M, A = a'} \Pr[A = a' \given M]$,
 because the factual $M = M^A$, unlike $M^a$, is associated with $A$
 [@hernan2020causal, p. 302].
 :::
