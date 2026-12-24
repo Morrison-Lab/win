@@ -348,8 +348,9 @@ and positivity $\Pr[A = a \mid L = l, V = v] > 0$ whenever $\Pr[L = l, V = v] > 
 1. **Stratify** by $V$.
 2. Within each stratum $V = v$, **standardize** by $L$:
    $$
-   \Pr[Y^a = 1 \mid V = v] = \sum_l \Pr[Y = 1 \mid A = a, L = l, V = v] \Pr[L = l \mid V = v],
+   \Pr[Y^a = 1 \given V = v] = \sum_{l \in \rangef{L}} \Pr[Y = 1 \given A = a, L = l, V = v] \Pr[L = l \given V = v],
    $$ {#eq-stratify-then-standardize}
+   where $\rangef{L}$ is the set of values $L$ takes,
    or, equivalently, IP weight with weights that depend on $L$ (and $V$).
 3. Compare the resulting stratum-specific causal risk differences or risk ratios across levels of $V$.
 
@@ -453,7 +454,7 @@ but only the difference scale.
 Under consistency, $\Pr[Y^{a=1} = 1 \mid A = 1] = \Pr[Y = 1 \mid A = 1]$,
 so the treated have a non-null average causal effect exactly when
 
-$$\Pr[Y = 1 \mid A = 1] \neq \Pr[Y^{a=0} = 1 \mid A = 1].$$ {#eq-effect-in-treated-nonnull}
+$$\Pr[Y = 1 \given A = 1] \neq \Pr[Y^{a=0} = 1 \given A = 1].$$ {#eq-effect-in-treated-nonnull}
 
 ::: {#rem-treatment-group-as-marker}
 ## When the Effect in the Treated Differs from the Population Effect
@@ -538,17 +539,16 @@ An average causal effect (@def-transportability) may be transported from a study
 
 Let $S$ index strata defined by measured effect modifiers (e.g., Roman women, Greek women, Roman men, Greek men),
 let $\Pr$ and $\Pr^*$ denote probabilities in the study and the target population,
-and let $q_s \eqdef \Pr^*[S = s]$.
+and let $q_s \eqdef \Pr^*[S = s]$ for each stratum $s$ in the set $\rangef{S}$ of strata.
 Suppose every stratum with $q_s > 0$ is also present in the study population,
 and, for each $a$ and $s$, the stratum-specific counterfactual risk in the target population equals the one computed in the study population:
-$\Pr^*[Y^a = 1 \mid S = s] = \Pr[Y^a = 1 \mid S = s]$.
+$\Pr^*[Y^a = 1 \given S = s] = \Pr[Y^a = 1 \given S = s]$.
 Then the target population's counterfactual risk under treatment level $a$ is
 
 $$
-\Pr^*[Y^a = 1] = \sum_s \Pr[Y^a = 1 \mid S = s]\, q_s,
+\Pr^*[Y^a = 1] = \sum_{s \in \rangef{S}} \Pr[Y^a = 1 \given S = s]\, q_s.
 $$ {#eq-transport-reweighting}
-
-and the target causal risk difference and risk ratio (when $\Pr^*[Y^{a=0} = 1] > 0$) follow by contrasting these risks for $a = 1$ and $a = 0$.
+The target [causal risk difference](01-introduction.qmd#def-causal-risk-difference) and [risk ratio](01-introduction.qmd#def-causal-risk-ratio) (when $\Pr^*[Y^{a=0} = 1] > 0$) follow by contrasting these [risks](01-introduction.qmd#def-conditional-risk) for $a = 1$ and $a = 0$.
 The assumption that the stratum-specific risks carry over can fail because of unmeasured effect modifiers, different interference patterns, or different versions of treatment,
 so the reweighted value need not equal the true effect in the target population.
 :::
@@ -567,7 +567,7 @@ and Hernán and Robins (2006a) give further details
 ## Partial Exchangeability
 
 Let $L$ be a set of measured pre-treatment covariates.
-For a treatment level $a$, **partial exchangeability** is $Y^a \ind A \mid L$ for that one level,
+For a treatment level $a$, **partial exchangeability** is $Y^a \ind A \given L$ for that one level,
 whereas the population effect uses conditional exchangeability for both $a = 0$ and $a = 1$.
 The effect in the treated (@def-effect-in-treated) uses partial exchangeability for $a = 0$,
 and the effect in the untreated uses it for $a = 1$.
@@ -628,17 +628,19 @@ So the answer agrees with @exr-effect-in-treated-standardization.
 ::: {#prp-effect-in-treated-identification}
 ## Identifying Counterfactual Means in a Treatment Group
 
-Let $L$ be a set of measured pre-treatment covariates, and let $a, a' \in \{0, 1\}$ with $\Pr[A = a'] > 0$.
-Assume consistency and partial exchangeability $Y^a \ind A \mid L$ for this $a$ (@def-partial-exchangeability).
-Let $f(x \mid l) \eqdef \Pr[A = x \mid L = l]$ be the conditional probability mass function of $A$ given $L$,
-and assume positivity $f(a \mid l) > 0$ for every $l$ with $\Pr[L = l] > 0$.
-Then $\E{Y^a \mid A = a'}$ equals both the standardized mean
+Let $L$ be a set of measured pre-treatment covariates,
+and let $a, a' \in \{0, 1\}$,
+where the group with $A = a'$ is not empty ($\Pr[A = a'] > 0$).
+Assume [consistency](01-introduction.qmd#def-consistency-ch1) and [partial exchangeability](#def-partial-exchangeability) $Y^a \ind A \given L$ for this $a$.
+Let $f(x \given l) \eqdef \Pr[A = x \given L = l]$ be the conditional probability mass function of $A$ given $L$,
+and assume [positivity](02-randomized-experiments.qmd#def-positivity-ch2) $f(a \given l) > 0$ for every [stratum](02-randomized-experiments.qmd#def-stratification-ch2) $l$ in $\rangef{L}$, the set of strata that occur in the population ($\Pr[L = l] > 0$).
+Then $\condE{Y^a}{A = a'}$ is [identified](01-introduction.qmd#def-identified-ch1) by [standardization](02-randomized-experiments.qmd#def-standardization):
 
 $$
-\E{Y^a \mid A = a'} = \sum_l \E{Y \mid A = a, L = l} \Pr[L = l \mid A = a']
+\condE{Y^a}{A = a'} = \sum_{l \in \rangef{L}} \condE{Y}{A = a, L = l} \Pr[L = l \given A = a'].
 $$ {#eq-effect-in-treated-standardization}
 
-and the IP weighted mean with weights $\Pr[A = a' \mid L] / f(A \mid L)$:
+It is also identified by [IP weighting](02-randomized-experiments.qmd#def-ip-weights) with weights $\Pr[A = a' \given L] / f(A \given L)$:
 
 $$
 \E{Y^a \mid A = a'} = \frac{\E{\dfrac{\indicp{A = a}\, Y}{f(A \mid L)} \Pr[A = a' \mid L]}}{\E{\dfrac{\indicp{A = a}}{f(A \mid L)} \Pr[A = a' \mid L]}}.
@@ -668,7 +670,7 @@ $$
 \E{\frac{\indicp{A = a}\, Y}{f(A \mid L)} \Pr[A = a' \mid L]}
 &= \E{\frac{\Pr[A = a \mid L]\, \E{Y \mid A = a, L}}{f(a \mid L)} \Pr[A = a' \mid L]} && \text{(iterated expectations given } L\text{)} \\
 &= \E{\E{Y \mid A = a, L} \Pr[A = a' \mid L]} && \text{(definition of } f\text{; positivity)} \\
-&= \sum_l \E{Y \mid A = a, L = l} \Pr[L = l \mid A = a'] \Pr[A = a'] && \text{(Bayes' rule)}.
+&= \sum_{l \in \rangef{L}} \condE{Y}{A = a, L = l} \Pr[L = l \given A = a'] \Pr[A = a'] && \text{(Bayes' rule)}.
 \end{aligned}
 $$ {#eq-effect-in-treated-ipw-numerator}
 
@@ -1035,11 +1037,11 @@ The marginal risk ratio is a weighted average of the conditional ones:
 $$
 \begin{aligned}
 \frac{\Pr[Z^{a=1} = 1]}{\Pr[Z^{a=0} = 1]}
-&= \frac{\sum_l \Pr[Z^{a=1} = 1 \mid L = l]\, \pi_l}{\Pr[Z^{a=0} = 1]} && \text{(law of total probability)} \\
-&= \sum_l \RR_l \frac{p_l \pi_l}{\Pr[Z^{a=0} = 1]} && \text{(multiply and divide by } p_l\text{)} \\
-&= \sum_l \RR_l\, w(l), && w(l) \eqdef \frac{p_l \pi_l}{\Pr[Z^{a=0} = 1]},\ \textstyle\sum_l w(l) = 1.
+&= \frac{\sum_{l \in \rangef{L}} \Pr[Z^{a=1} = 1 \given L = l]\, \pi_l}{\Pr[Z^{a=0} = 1]} && \text{(law of total probability)} \\
+&= \sum_{l \in \rangef{L}} \RR_l \frac{p_l \pi_l}{\Pr[Z^{a=0} = 1]} && \text{(multiply and divide by } p_l\text{)} \\
+&= \sum_{l \in \rangef{L}} \RR_l\, w(l), && w(l) \eqdef \frac{p_l \pi_l}{\Pr[Z^{a=0} = 1]},\ \textstyle\sum_{l \in \rangef{L}} w(l) = 1.
 \end{aligned}
-$$
+$$ {#eq-risk-ratio-weighted-average}
 
 Substituting $\RR_0 = 2$, $\RR_1 = 0.5$, and $w(1) = 1 - w(0)$,
 and using $\Pr[Z^{a=0} = 1] = p_0 \pi_0 + p_1 \pi_1$:
@@ -1132,7 +1134,7 @@ and the Mantel-Haenszel risk ratio is
 $$
 \begin{aligned}
 \RR_{\text{MH}}
-&= \frac{\sum_l a_l n_{0l} / N_l}{\sum_l b_l n_{1l} / N_l} \\
+&= \frac{\sum_{l \in \rangef{L}} a_l n_{0l} / N_l}{\sum_{l \in \rangef{L}} b_l n_{1l} / N_l} \\
 &= \frac{(2 \cdot 4)/8 + (3 \cdot 3)/12}{(1 \cdot 4)/8 + (2 \cdot 9)/12} \\
 &= \frac{1.75}{2} \\
 &\approx 0.88.
