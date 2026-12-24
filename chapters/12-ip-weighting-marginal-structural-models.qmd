@@ -296,24 +296,26 @@ The expected weight $\E{W^A}$ equals the number of treatment levels.
 Suppose that
 
 - $A$ and $L$ take finitely many values, and the pseudo-population (@def-pseudo-population) is created by the [IP weights](02-randomized-experiments.qmd#def-ip-weights) $W = W^A = 1/f(A \mid L)$;
-- **positivity** holds: $f(a \mid l) = \Pr[A = a \mid L = l] > 0$ for every treatment level $a$ and every $l$ with $\Pr[L = l] > 0$;
+- **[positivity](02-randomized-experiments.qmd#def-positivity-ch2)** holds: $f(a \given l) = \Pr[A = a \given L = l] > 0$ for every treatment level $a$ and every [stratum](02-randomized-experiments.qmd#def-stratification-ch2) $l$ that occurs in the population ($\Pr[L = l] > 0$);
 - the outcome is integrable: $\E{\abs{Y}} < \infty$, and $\E{\abs{Y^a}} < \infty$ for every $a$.
 
 Then, with $k$ the number of treatment levels:
 
 0. $\E{W^A} = k$;
 1. in the pseudo-population, $A$ and $L$ are statistically independent; and
-2. the mean $\Expfc{ps}{Y \mid A = a}$ in the pseudo-population equals the standardized mean $\sum_l \E{Y \mid A = a, L = l} \Pr[L = l]$ in the actual population.
+2. the mean outcome $\Expfc{ps}{Y \given A = a}$ among those with $A = a$ in the pseudo-population equals the [standardization](02-randomized-experiments.qmd#def-standardization) sum in the actual population:
+   $$\Expfc{ps}{Y \given A = a} = \sum_{l \in \rangef{L}} \condE{Y}{A = a, L = l} \Pr[L = l].$$ {#eq-ps-mean}
 
-Here and in the proof, every sum over $l$ runs over the values $l$ with $\Pr[L = l] > 0$.
+Here and in the proof, $\rangef{L}$ is the set of strata $l$ that occur in the population,
+and every sum over $l$ runs over that set.
 These three properties need no exchangeability.
 If, in addition, **conditional exchangeability** $Y^a \ind A \mid L$ holds in the actual population for every $a$,
 and **consistency** holds ($Y = Y^a$ for every individual with $A = a$),
 then:
 
 - unconditional exchangeability $Y^a \ind A$ holds in the pseudo-population,
-- $\E{Y^a} = \Expfc{ps}{Y \mid A = a}$ for every $a$, and
-- association is causation in the pseudo-population: any contrast of the means $\Expfc{ps}{Y \mid A = a}$ across levels $a$ equals the same contrast of the counterfactual means $\E{Y^a}$.
+- $\E{Y^a} = \Expfc{ps}{Y \given A = a}$ for every $a$, and
+- [association](01-introduction.qmd#def-association) is causation in the pseudo-population: any contrast of the means $\Expfc{ps}{Y \given A = a}$ across levels $a$ equals the same contrast of the counterfactual means $\E{Y^a}$.
 :::
 
 ::: {.notes}
@@ -333,7 +335,7 @@ $$
 &= \Pr[L = l] && \text{(cancel } f(a \mid l)\text{)}.
 \end{aligned}
 $$
-Summing over all $k$ levels $a$ and all $l$ gives $\E{W^A} = k \sum_l \Pr[L = l] = k$, which is property 0.
+Summing over all $k$ levels $a$ and all $l$ gives $\E{W^A} = k \sum_{l \in \rangef{L}} \Pr[L = l] = k$, which is property 0.
 
 **Property 1.**
 $$
@@ -355,12 +357,12 @@ $$
 &= \frac{\E{W^A Y \indicp{A = a}} / \E{W^A}}{1/k} && \text{(definition of the pseudo-population; Property 1)}\\
 &= \frac{\E{W^A Y \indicp{A = a}} / k}{1/k} && \text{(} \E{W^A} = k \text{, Step 0)}\\
 &= \E{W^A Y \indicp{A = a}} && \text{(cancel } k\text{)}\\
-&= \sum_l \E{W^A Y \indicp{A = a} \mid L = l} \Pr[L = l] && \text{(law of total expectation over } L\text{)}\\
-&= \sum_l \frac{\E{Y \indicp{A = a} \mid L = l}}{f(a \mid l)} \Pr[L = l] && \text{(} W^A = 1/f(a \mid l) \text{ when } A = a \text{ and } L = l\text{; pull the constant out)}\\
-&= \sum_l \frac{\E{Y \mid A = a, L = l} f(a \mid l)}{f(a \mid l)} \Pr[L = l] && \text{(} \E{Y \indicp{A = a} \mid L = l} = \E{Y \mid A = a, L = l} \Pr[A = a \mid L = l]\text{)}\\
-&= \sum_l \E{Y \mid A = a, L = l} \Pr[L = l] && \text{(cancel } f(a \mid l)\text{)}.
+&= \sum_{l \in \rangef{L}} \condE{W^A Y \indicp{A = a}}{L = l} \Pr[L = l] && \text{(law of total expectation over } L\text{)}\\
+&= \sum_{l \in \rangef{L}} \frac{\condE{Y \indicp{A = a}}{L = l}}{f(a \given l)} \Pr[L = l] && \text{(} W^A = 1/f(a \given l) \text{ when } A = a \text{ and } L = l\text{; pull the constant out)}\\
+&= \sum_{l \in \rangef{L}} \frac{\condE{Y}{A = a, L = l} f(a \given l)}{f(a \given l)} \Pr[L = l] && \text{(} \condE{Y \indicp{A = a}}{L = l} = \condE{Y}{A = a, L = l} \Pr[A = a \given L = l]\text{)}\\
+&= \sum_{l \in \rangef{L}} \condE{Y}{A = a, L = l} \Pr[L = l] && \text{(cancel } f(a \given l)\text{)}.
 \end{aligned}
-$$
+$$ {#eq-ps-mean-standardized}
 
 **Exchangeability in the pseudo-population.**
 Fix a level $a$, a set $B$ of outcome values, and a level $a'$.
@@ -369,21 +371,21 @@ $$
 \Pr_{ps}[Y^a \in B, A = a']
 &= \frac{\E{W^A \indicp{Y^a \in B} \indicp{A = a'}}}{\E{W^A}} && \text{(definition of the pseudo-population)}\\
 &= \frac{1}{k} \E{W^A \indicp{Y^a \in B} \indicp{A = a'}} && \text{(} \E{W^A} = k \text{, Step 0)}\\
-&= \frac{1}{k} \sum_l \E{W^A \indicp{Y^a \in B} \indicp{A = a'} \mid L = l} \Pr[L = l] && \text{(law of total expectation over } L\text{)}\\
-&= \frac{1}{k} \sum_l \frac{\E{\indicp{Y^a \in B} \indicp{A = a'} \mid L = l}}{f(a' \mid l)} \Pr[L = l] && \text{(} W^A = 1/f(a' \mid l) \text{ when } A = a' \text{ and } L = l\text{; pull the constant out)}\\
-&= \frac{1}{k} \sum_l \frac{\Pr[Y^a \in B, A = a' \mid L = l]}{f(a' \mid l)} \Pr[L = l] && \text{(expectation of an indicator)}\\
-&= \frac{1}{k} \sum_l \frac{\Pr[Y^a \in B \mid L = l] f(a' \mid l)}{f(a' \mid l)} \Pr[L = l] && \text{(conditional exchangeability } Y^a \ind A \mid L\text{)}\\
-&= \frac{1}{k} \sum_l \Pr[Y^a \in B \mid L = l] \Pr[L = l] && \text{(cancel } f(a' \mid l)\text{)}\\
+&= \frac{1}{k} \sum_{l \in \rangef{L}} \condE{W^A \indicp{Y^a \in B} \indicp{A = a'}}{L = l} \Pr[L = l] && \text{(law of total expectation over } L\text{)}\\
+&= \frac{1}{k} \sum_{l \in \rangef{L}} \frac{\condE{\indicp{Y^a \in B} \indicp{A = a'}}{L = l}}{f(a' \given l)} \Pr[L = l] && \text{(} W^A = 1/f(a' \given l) \text{ when } A = a' \text{ and } L = l\text{; pull the constant out)}\\
+&= \frac{1}{k} \sum_{l \in \rangef{L}} \frac{\Pr[Y^a \in B, A = a' \given L = l]}{f(a' \given l)} \Pr[L = l] && \text{(expectation of an indicator)}\\
+&= \frac{1}{k} \sum_{l \in \rangef{L}} \frac{\Pr[Y^a \in B \given L = l] f(a' \given l)}{f(a' \given l)} \Pr[L = l] && \text{(conditional exchangeability } Y^a \ind A \given L\text{)}\\
+&= \frac{1}{k} \sum_{l \in \rangef{L}} \Pr[Y^a \in B \given L = l] \Pr[L = l] && \text{(cancel } f(a' \given l)\text{)}\\
 &= \frac{1}{k} \Pr[Y^a \in B] && \text{(law of total probability)}.
 \end{aligned}
-$$
+$$ {#eq-ps-counterfactual-distribution}
 Summing over the $k$ levels $a'$ gives $\Pr_{ps}[Y^a \in B] = \Pr[Y^a \in B]$.
 Hence $\Pr_{ps}[Y^a \in B, A = a'] = \Pr_{ps}[Y^a \in B] \Pr_{ps}[A = a']$ (using $\Pr_{ps}[A = a'] = 1/k$ from Property 1), which is $Y^a \ind A$ in the pseudo-population.
 
 **Causal mean.**
 Under conditional exchangeability, positivity, and consistency,
 the standardization theorem of Chapter 7 ([standardization under conditional exchangeability](07-confounding.qmd#thm-standardization-ch7)) gives
-$\E{Y^a} = \sum_l \E{Y \mid L = l, A = a} \Pr[L = l]$,
+$\E{Y^a} = \sum_{l \in \rangef{L}} \condE{Y}{L = l, A = a} \Pr[L = l]$,
 which equals $\Expfc{ps}{Y \mid A = a}$ by Property 2.
 This holds for every $a$, so every contrast of the pseudo-population means equals the matching causal contrast.
 :::
@@ -445,8 +447,9 @@ by weighted least squares with weights $\hat{W}^A$.
 ::: {#def-weighted-least-squares}
 ## Weighted Least Squares
 
-Given weights $\hat{W}_i$, the **weighted least squares** estimates $\hth_0, \hth_1$ of the model $\E{Y \mid A} = \theta_0 + \theta_1 A$ are the values that minimize
-$$\sum_i \hat{W}_i \sb{Y_i - (\theta_0 + \theta_1 A_i)}^2.$$
+Given weights $\hat{W}_i$ for the $n$ individuals in the data,
+the **weighted least squares** [estimates](10-random-variability.qmd#def-estimate) $\hth_0, \hth_1$ of the [model](11-why-model.qmd#def-model) $\condE{Y}{A} = \theta_0 + \theta_1 A$ are the values that minimize the weighted sum of squared [residuals](11-why-model.qmd#def-ols):
+$$(\hth_0, \hth_1) = \argmin_{(\theta_0, \theta_1)} \sumin \hat{W}_i \sb{Y_i - (\theta_0 + \theta_1 A_i)}^2.$$ {#eq-weighted-least-squares}
 :::
 
 ::: {.notes}
@@ -550,23 +553,23 @@ Both use estimated treatment probabilities.
 ::: {.notes}
 **Why the two agree in the limit under positivity** [@hernan2020causal, Technical Point 12.1, p. 166].
 The Hajek estimator is (asymptotically) unbiased for the ratio
-$$\frac{\E{\indicp{A = a} Y / f(A \mid L)}}{\E{\indicp{A = a} / f(A \mid L)}}.$$
+$$\frac{\condE{\indicp{A = a} Y / f(A}{L)}}{\condE{\indicp{A = a} / f(A}{L)}}.$$ {#eq-hajek-limit}
 Under positivity, the denominator equals 1:
 $$
 \begin{aligned}
-\E{\frac{\indicp{A = a}}{f(A \mid L)}}
-&= \E{\E{\frac{\indicp{A = a}}{f(a \mid L)} \,\middle|\, L}} && \text{(iterated expectations; } \indicp{A=a} \text{ forces } A = a\text{)}\\
-&= \E{\frac{\Pr[A = a \mid L]}{f(a \mid L)}} && \text{(} \E{\indicp{A = a} \mid L} = \Pr[A = a \mid L]\text{)}\\
-&= \E{1} = 1 && \text{(} f(a \mid L) = \Pr[A = a \mid L] > 0 \text{ by positivity)}
+\E{\frac{\indicp{A = a}}{f(A \given L)}}
+&= \E{\E{\frac{\indicp{A = a}}{f(a \given L)} \,\middle|\, L}} && \text{(iterated expectations; } \indicp{A=a} \text{ forces } A = a\text{)}\\
+&= \E{\frac{\Pr[A = a \given L]}{f(a \given L)}} && \text{(} \condE{\indicp{A = a}}{L} = \Pr[A = a \given L]\text{)}\\
+&= \E{1} = 1 && \text{(} f(a \given L) = \Pr[A = a \given L] > 0 \text{ by positivity)}
 \end{aligned}
-$$
+$$ {#eq-hajek-denominator}
 so the ratio equals the IP weighted mean $\E{\indicp{A = a} Y / f(A \mid L)}$, which equals $\E{Y^a}$ under conditional exchangeability, positivity, and consistency (Technical Point 3.1).
 
 **Why the Hajek estimator is preferred in practice**: even when $f(A \mid L)$ is replaced by predictions from a misspecified model, the Hajek estimator stays within $[0, 1]$ for a dichotomous $Y$;
 the Horvitz-Thompson estimator need not.
 
 **Without positivity**: let $Q(a) = \{l : \Pr(A = a \mid L = l) > 0\}$.
-The Hajek ratio then equals $\sum_l \E{Y \mid A = a, L = l, L \in Q(a)} \Pr[L = l \mid L \in Q(a)]$, which under conditional exchangeability and consistency is $\E{Y^a \mid L \in Q(a)}$.
+The Hajek ratio then equals $\sum_{l \in Q(a)} \condE{Y}{A = a, L = l} \Pr[L = l \given L \in Q(a)]$, which under conditional exchangeability and consistency is $\condE{Y^a}{L \in Q(a)}$.
 Its denominator converges to $\Pr[Q(a)]$ rather than 1, so the ratio of the Horvitz-Thompson limit to the Hajek limit is $\Pr[Q(a)]$, and the difference of Hajek estimators for $a = 1$ versus $a = 0$ has no causal interpretation.
 :::
 
@@ -666,14 +669,14 @@ the stabilized weights have mean 1:
 $$
 \begin{aligned}
 \E{SW^A}
-&= \sum_a \sum_l \E{SW^A \indicp{A = a} \indicp{L = l}} && \text{(linearity, since } \textstyle\sum_a \sum_l \indicp{A = a} \indicp{L = l} = 1 \text{ almost surely)}\\
-&= \sum_a \sum_l f(a) \E{W^A \indicp{A = a} \indicp{L = l}} && \text{(} SW^A = f(a) W^A \text{ whenever } A = a\text{)}\\
-&= \sum_a \sum_l f(a) \Pr[L = l] && \text{(Step 0 of the proof of the pseudo-population proposition)}\\
-&= \sum_a f(a) \sum_l \Pr[L = l] && \text{(} f(a) \text{ does not depend on } l\text{)}\\
-&= \sum_a f(a) && \text{(} \textstyle\sum_l \Pr[L = l] = 1\text{)}\\
-&= 1 && \text{(} \textstyle\sum_a f(a) = 1\text{)}.
+&= \sum_{a \in \rangef{A}} \sum_{l \in \rangef{L}} \E{SW^A \indicp{A = a} \indicp{L = l}} && \text{(linearity, since } \textstyle\sum_{a \in \rangef{A}} \sum_{l \in \rangef{L}} \indicp{A = a} \indicp{L = l} = 1 \text{ almost surely)}\\
+&= \sum_{a \in \rangef{A}} \sum_{l \in \rangef{L}} f(a) \E{W^A \indicp{A = a} \indicp{L = l}} && \text{(} SW^A = f(a) W^A \text{ whenever } A = a\text{)}\\
+&= \sum_{a \in \rangef{A}} \sum_{l \in \rangef{L}} f(a) \Pr[L = l] && \text{(Step 0 of the proof of the pseudo-population proposition)}\\
+&= \sum_{a \in \rangef{A}} f(a) \sum_{l \in \rangef{L}} \Pr[L = l] && \text{(} f(a) \text{ does not depend on } l\text{)}\\
+&= \sum_{a \in \rangef{A}} f(a) && \text{(} \textstyle\sum_{l \in \rangef{L}} \Pr[L = l] = 1\text{)}\\
+&= 1 && \text{(} \textstyle\sum_{a \in \rangef{A}} f(a) = 1\text{)}.
 \end{aligned}
-$$
+$$ {#eq-mean-stabilized-weight}
 So, for individuals sampled as described after @def-pseudo-population,
 the pseudo-population created by $SW^A$ has expected size $\E{SW^A} \cdot n = n$, the same as the study population,
 and the sample mean $\frac{1}{n} \sum_{i=1}^n SW^A_i$ has expectation 1.
