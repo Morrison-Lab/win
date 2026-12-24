@@ -240,12 +240,13 @@ so that standardizing over $L$ alone identifies $\E{Y^a}$.
 ---
 
 ::: {#sol-standardize-over-l-alone .solution}
-Let $\mu(u_1)$ denote $\condE{Y}{A = a, L = l, U_1 = u_1}$.
+Let $\mu(u_1)$ denote $\condE{Y}{A = a, L = l, U_1 = u_1}$,
+and let $\rangef{X}$ denote the set of values a variable $X$ takes.
 Condition 2 of the definition makes $\condE{Y}{A = a, L = l, U_1 = u_1, U_2 = u_2}$ equal to $\mu(u_1)$.
 Averaging over $U$ given $L = l$, then using [exchangeability](02-randomized-experiments.qmd#def-conditional-exchangeability) given $(L, U)$ and [consistency](01-introduction.qmd#def-consistency-ch1),
-turns $\E{Y^a \given L = l}$ into $\sum_{u_1} \mu(u_1) \Pr[U_1 = u_1 \given L = l]$.
+turns $\condE{Y^a}{L = l}$ into $\sum_{u_1 \in \rangef{U_1}} \mu(u_1) \Pr[U_1 = u_1 \given L = l]$.
 Averaging $\condE{Y}{A = a, L = l}$ over $U$ given $A = a$ and $L = l$
-gives $\sum_{u_1} \mu(u_1) \Pr[U_1 = u_1 \given A = a, L = l]$,
+gives $\sum_{u_1 \in \rangef{U_1}} \mu(u_1) \Pr[U_1 = u_1 \given A = a, L = l]$,
 and condition 1 replaces that weight by $\Pr[U_1 = u_1 \given L = l]$.
 The two sums agree, and averaging over $\Pr[L = l]$ gives $\E{Y^a}$,
 as @prp-nonconfounder-given-data states.
@@ -256,15 +257,16 @@ as @prp-nonconfounder-given-data states.
 
 Let $L$ and $U$ be discrete sets of non-descendants of $A$ with $Y^a \ind A \mid L, U$,
 and suppose $U$ is a non-confounder given data on $L$ (@def-nonconfounder-given-data), with split $U = U_1 \cup U_2$.
-Fix a treatment value $a$ and assume consistency and positivity, $\Pr[A = a \mid L = l, U = u] > 0$ for every $(l, u)$ with $\Pr[L = l, U = u] > 0$.
-Then, for every $l$ with $\Pr[L = l] > 0$,
+Fix a treatment value $a$ and assume [consistency](01-introduction.qmd#def-consistency-ch1) and [positivity](02-randomized-experiments.qmd#def-positivity-ch2), $\Pr[A = a \given L = l, U = u] > 0$ for every combination $(l, u)$ that occurs in the population ($\Pr[L = l, U = u] > 0$).
+Then, for every [stratum](02-randomized-experiments.qmd#def-stratification-ch2) $l$ that occurs ($\Pr[L = l] > 0$),
+the counterfactual mean $\condE{Y^a}{L = l}$ equals the observed mean $\condE{Y}{A = a, L = l}$ among those with $A = a$ and $L = l$:
 
 $$
 \E{Y^a \mid L = l} = \E{Y \mid A = a, L = l}
 $$ {#eq-nonconfounder-given-data}
 
-so $\E{Y^a} = \sum_l \E{Y \mid A = a, L = l} \Pr[L = l]$:
-standardization over $L$ alone identifies the counterfactual mean.
+[Standardization](02-randomized-experiments.qmd#def-standardization) over $L$ alone also identifies the counterfactual mean, with $\rangef{L}$ the set of strata that occur in the population:
+$\E{Y^a} = \sum_{l \in \rangef{L}} \condE{Y}{A = a, L = l} \Pr[L = l]$.
 :::
 
 ::: {.proof}
@@ -275,18 +277,18 @@ First, by the law of total expectation, conditional exchangeability, and consist
 
 \begin{align}
 \E{Y^a \mid L = l}
-&= \sum_{u} \E{Y^a \mid L = l, U = u} \Pr[U = u \mid L = l] \\
-&= \sum_{u} \E{Y \mid A = a, L = l, U = u} \Pr[U = u \mid L = l] \\
-&= \sum_{u_1} \mu(u_1) \Pr[U_1 = u_1 \mid L = l]
+&= \sum_{u \in \rangef{U}} \condE{Y^a}{L = l, U = u} \Pr[U = u \given L = l] \\
+&= \sum_{u \in \rangef{U}} \condE{Y}{A = a, L = l, U = u} \Pr[U = u \given L = l] \\
+&= \sum_{u_1 \in \rangef{U_1}} \mu(u_1) \Pr[U_1 = u_1 \given L = l]
 \end{align}
 
 Second, by the law of total expectation and condition 2,
 
 \begin{align}
 \E{Y \mid A = a, L = l}
-&= \sum_{u} \E{Y \mid A = a, L = l, U = u} \Pr[U = u \mid A = a, L = l] \\
-&= \sum_{u_1} \mu(u_1) \Pr[U_1 = u_1 \mid A = a, L = l] \\
-&= \sum_{u_1} \mu(u_1) \Pr[U_1 = u_1 \mid L = l]
+&= \sum_{u \in \rangef{U}} \condE{Y}{A = a, L = l, U = u} \Pr[U = u \given A = a, L = l] \\
+&= \sum_{u_1 \in \rangef{U_1}} \mu(u_1) \Pr[U_1 = u_1 \given A = a, L = l] \\
+&= \sum_{u_1 \in \rangef{U_1}} \mu(u_1) \Pr[U_1 = u_1 \given L = l]
 \end{align}
 
 where the last line uses condition 1.
@@ -444,7 +446,7 @@ $L$ is a descendant of $A$ that blocks the only backdoor path, $A \leftarrow U \
 and the effect of $A$ on $Y$ is entirely through $L$.
 Conditioning on $L$ opens no path between $A$ and $Y$ through a collider, but it blocks the causal pathway.
 Because $Y$ depends on $A$ and $U$ only through $L$, $Y \ind A \mid L$,
-so the standardized risk $\sum_l \Pr[Y = 1 \mid A = a, L = l] \Pr[L = l]$ is the same for $a = 0$ and $a = 1$:
+so the [standardized risk](02-randomized-experiments.qmd#def-standardization) $\sum_{l \in \rangef{L}} \Pr[Y = 1 \given A = a, L = l] \Pr[L = l]$ is the same for $a = 0$ and $a = 1$:
 adjusting for $L$ shows no effect however large the true effect is.
 If $Y^a \ind A \given L$ held, then with [positivity](02-randomized-experiments.qmd#def-positivity-ch2) and [consistency](01-introduction.qmd#def-consistency-ch1) [standardization](07-confounding.qmd#thm-standardization-ch7) would recover $\E{Y^a}$,
 so $\E{Y^{a=1}}$ and $\E{Y^{a=0}}$ would be equal.
@@ -718,7 +720,7 @@ Express $\Pr[Y^a = 1]$ in terms of the distribution of the observed $(A, M, Y)$.
 Split $\Pr[Y^a = 1]$ over the values $m$ of $M^a$.
 Because $A$ and $M$ share [no common cause](07-confounding.qmd#def-confounding), $\Pr[M^a = m] = \Pr[M = m \given A = a]$.
 Because $A$ affects $Y$ only through $M$, the [risk](01-introduction.qmd#def-conditional-risk) given $M^a = m$ is $\Pr[Y^m = 1]$,
-and standardizing over $A$ identifies $\Pr[Y^m = 1]$ as $\sum_{a'} \Pr[Y = 1 \given M = m, A = a'] \Pr[A = a']$.
+and standardizing over $A$ identifies $\Pr[Y^m = 1]$ as $\sum_{a' \in \rangef{A}} \Pr[Y = 1 \given M = m, A = a'] \Pr[A = a']$.
 Weighting that by $\Pr[M = m \given A = a]$ and summing over $m$ gives @eq-front-door.
 :::
 
@@ -733,21 +735,22 @@ and every [backdoor path](07-confounding.qmd#def-backdoor-path-ch7) from $M$ to 
 Assume an [FFRCISTG model](06-graphical-representation.qmd#def-ffrcistg) for @fig-dag-7-14,
 well-defined counterfactuals $Y^m$ under interventions on $M$,
 [consistency](01-introduction.qmd#def-consistency-ch1),
-and [positivity](02-randomized-experiments.qmd#def-positivity-ch2): $\Pr[A = a'] > 0$ and $\Pr[M = m \mid A = a'] > 0$ for every $a'$ and every $m$ with $\Pr[M = m \mid A = a] > 0$.
+and [positivity](02-randomized-experiments.qmd#def-positivity-ch2): every level $a'$ of $A$ occurs ($\Pr[A = a'] > 0$),
+and every mediator value $m$ that occurs under $A = a$ ($\Pr[M = m \given A = a] > 0$) also occurs under every level $a'$ ($\Pr[M = m \given A = a'] > 0$).
 Then
 
 $$
-\Pr[Y^a = 1] = \sum_m \Pr[M = m \mid A = a] \sum_{a'} \Pr[Y = 1 \mid M = m, A = a'] \Pr[A = a']
+\Pr[Y^a = 1] = \sum_{m \in \rangef{M}} \Pr[M = m \given A = a] \sum_{a' \in \rangef{A}} \Pr[Y = 1 \given M = m, A = a'] \Pr[A = a']
 $$ {#eq-front-door}
 :::
 
 ::: {.proof}
-1. By the law of total probability, $\Pr[Y^a = 1] = \sum_m \Pr[M^a = m] \Pr[Y^a = 1 \mid M^a = m]$.
+1. By the law of total probability, $\Pr[Y^a = 1] = \sum_{m \in \rangef{M}} \Pr[M^a = m] \Pr[Y^a = 1 \given M^a = m]$.
 2. $\Pr[M^a = m] = \Pr[M = m \mid A = a]$, because $A$ and $M$ share no common cause, so $M^a \ind A$, and by consistency.
 3. $\Pr[Y^a = 1 \mid M^a = m] = \Pr[Y^m = 1]$, because
    (i) $Y^a = Y^m$ when $M^a = m$ ($A$ affects $Y$ only through $M$), and
    (ii) $Y^m \ind M^a$ by d-separation on the SWIG for the joint intervention setting $M$ to $m$ and $A$ to $a$.
-4. $\Pr[Y^m = 1] = \sum_{a'} \Pr[Y = 1 \mid M = m, A = a'] \Pr[A = a']$, by conditional exchangeability $Y^m \ind M \mid A$ on the SWIG intervening on $M$ alone,
+4. $\Pr[Y^m = 1] = \sum_{a' \in \rangef{A}} \Pr[Y = 1 \given M = m, A = a'] \Pr[A = a']$, by [conditional exchangeability](02-randomized-experiments.qmd#def-conditional-exchangeability) $Y^m \ind M \given A$ on the SWIG intervening on $M$ alone,
    positivity, and consistency (standardization over $A$).
 5. Substituting steps 2-4 into step 1 gives @eq-front-door.
 
