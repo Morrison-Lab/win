@@ -1135,7 +1135,7 @@ Let $A$ be a treatment, $Y$ an outcome with finite mean, and $L$ a discrete vari
 with $\Pr[A = a \mid L = l] > 0$ for every $l$ with $\Pr[L = l] > 0$.
 The **standardized mean** of $Y$ for treatment level $a$, with the whole population as the standard, is
 $$
-\sum_{l \in \rangef{L}} \E{Y \given L = l, A = a} \Pr[L = l],
+\sum_{l \in \rangef{L}} \condE{Y}{L = l, A = a} \Pr[L = l],
 $$ {#eq-standardized-mean}
 the average of the stratum-specific means among those with $A = a$, weighted by the distribution of $L$ in the population.
 Here $\rangef{L}$ is the set of strata $l$ that occur in the population ($\Pr[L = l] > 0$).
@@ -1226,7 +1226,7 @@ Suppose that
 
 Then $\E{Y^a}$ is identified (@def-identification) and equals the standardized mean (@def-standardization):
 $$
-\E{Y^a} = \sum_{l \in \rangef{L}} \E{Y \given L = l, A = a} \Pr[L = l].
+\E{Y^a} = \sum_{l \in \rangef{L}} \condE{Y}{L = l, A = a} \Pr[L = l].
 $$ {#eq-standardization-identifies}
 For a dichotomous outcome, $\Pr[Y^a = 1]$ is the standardized risk,
 so, when $\Pr[Y^{a=0} = 1] > 0$, the causal risk ratio is the ratio of the standardized risks:
@@ -1241,9 +1241,9 @@ $$ {#eq-standardized-risk-ratio}
 The sums are over the values $l$ with $\Pr[L = l] > 0$.
 $$
 \begin{aligned}
-\E{Y^a} &= \sum_{l \in \rangef{L}} \E{Y^a \given L = l} \Pr[L = l] && \text{(law of total expectation)} \\
-&= \sum_{l \in \rangef{L}} \E{Y^a \given A = a, L = l} \Pr[L = l] && \text{(conditional exchangeability, positivity)} \\
-&= \sum_{l \in \rangef{L}} \E{Y \given A = a, L = l} \Pr[L = l] && \text{(consistency)}.
+\E{Y^a} &= \sum_{l \in \rangef{L}} \condE{Y^a}{L = l} \Pr[L = l] && \text{(law of total expectation)} \\
+&= \sum_{l \in \rangef{L}} \condE{Y^a}{A = a, L = l} \Pr[L = l] && \text{(conditional exchangeability, positivity)} \\
+&= \sum_{l \in \rangef{L}} \condE{Y}{A = a, L = l} \Pr[L = l] && \text{(consistency)}.
 \end{aligned}
 $$ {#eq-standardization-identifies-proof}
 The right side involves only the observed $L$, $A$, and $Y$.
@@ -1533,7 +1533,7 @@ and assume [positivity](#def-positivity-ch2): $f[a \given l] > 0$ for every [str
 which holds in a conditionally randomized experiment whose randomization probabilities are all strictly between 0 and 1.
 Then the IP weighted mean (@def-ip-weighted-mean) equals the standardized mean (@def-standardization):
 $$
-\E{\frac{\indicp{A = a} Y}{f[A \given L]}} = \sum_{l \in \rangef{L}} \E{Y \given A = a, L = l} \Pr[L = l].
+\E{\frac{\indicp{A = a} Y}{f[A \given L]}} = \sum_{l \in \rangef{L}} \condE{Y}{A = a, L = l} \Pr[L = l].
 $$ {#eq-ipw-equals-standardization}
 No counterfactuals are involved [@hernan2020causal, p. 25].
 :::
@@ -1544,8 +1544,8 @@ Conditioning on $L$,
 $$
 \begin{aligned}
 \E{\frac{\indicp{A = a} Y}{f[A \given L]}}
-&= \sum_{l \in \rangef{L}} \frac{1}{f[a \given l]} \E{Y \given A = a, L = l} f[a \given l] \Pr[L = l] \\
-&= \sum_{l \in \rangef{L}} \E{Y \given A = a, L = l} \Pr[L = l],
+&= \sum_{l \in \rangef{L}} \frac{1}{f[a \given l]} \condE{Y}{A = a, L = l} f[a \given l] \Pr[L = l] \\
+&= \sum_{l \in \rangef{L}} \condE{Y}{A = a, L = l} \Pr[L = l],
 \end{aligned}
 $$ {#eq-ipw-equals-standardization-proof}
 after $f[a \mid l]$ cancels.
@@ -1658,7 +1658,7 @@ Often the least bad choice left is an observational study (Chapter 3) [@hernan20
 2. $Y^a \ind A$ (exchangeability) is different from $Y \ind A$ (no association), as @prp-exchangeability-association shows.
 3. **Conditional randomization** (randomization probabilities depending on $L$) in general produces only conditional exchangeability, $Y^a \ind A \mid L$ (@def-conditional-exchangeability, @prp-randomization-exchangeability).
 4. As @prp-standardization-identifies shows, under [consistency](01-introduction.qmd#def-consistency-ch1), conditional exchangeability, and [positivity](#def-positivity-ch2),
-   the [average causal effect](01-introduction.qmd#def-average-causal-effect) is [identified](01-introduction.qmd#def-identified-ch1) by **[standardization](#def-standardization)**, $\sum_{l \in \rangef{L}} \E{Y \given L = l, A = a} \Pr[L = l]$,
+   the [average causal effect](01-introduction.qmd#def-average-causal-effect) is [identified](01-introduction.qmd#def-identified-ch1) by **[standardization](#def-standardization)**, $\sum_{l \in \rangef{L}} \condE{Y}{L = l, A = a} \Pr[L = l]$,
    or equivalently by **IP weighting** with $W^A = 1/f[A \mid L]$ (@prp-ipw-identifies),
    which creates a pseudo-population in which $L$ and $A$ are independent (@prp-pseudo-population-ch2).
 5. In Table 2.2 both methods give a causal risk ratio of 1 (@exm-two-methods-table-2-2), whereas the crude associational risk ratio is 1.26.
