@@ -740,6 +740,28 @@ draw_dag('dag {
 }', conditioned = "B")
 ```
 
+---
+
+@fig-dag-6-6 draws @fig-dag-6-3 with smoking $L$ conditioned on.
+
+```{r}
+#| label: fig-dag-6-6
+#| echo: false
+#| fig-width: 4
+#| fig-height: 1.5
+#| fig-cap: "Book Figure 6.6: the smoking diagram of Book Figure 6.3 with smoking $L$ conditioned on (square)."
+#| fig-alt: "Causal diagram with L and Y on the bottom row and A raised between them. Arrows run from L to A and from L to Y. L is drawn as a square because the analysis conditions on it."
+draw_dag('dag {
+  L [pos="0,0"]
+  A [pos="1,0.4"]
+  Y [pos="2,0"]
+  L -> A
+  L -> Y
+}', conditioned = "L")
+```
+
+---
+
 ::: {#exm-conditioning-three-structures}
 ## Conditioning in Three Structures
 
@@ -1130,6 +1152,34 @@ relevant data, and the right adjustment variables.
 
 ---
 
+```{r}
+#| label: fig-dag-6-11
+#| echo: false
+#| fig-width: 4.5
+#| fig-height: 3
+#| fig-cap: "Book Figure 6.11: a candidate causal diagram for $Z$, $A$, and $Y$ in that time order, before any data are seen, with an unmeasured common cause for each pair."
+#| fig-alt: "Causal diagram with Z, A and Y in a row and U1, U3 and U2 below. Arrows run from Z to A, from A to Y and from Z to Y. U1 points to Z and A, U3 points to A and Y, and U2 points to Z and Y. U1, U2 and U3 are gray because they are unmeasured."
+draw_dag('dag {
+  Z [pos="0,2"]
+  A [pos="1,2.4"]
+  Y [pos="2,2"]
+  U1 [pos="0.7,1.1"]
+  U3 [pos="1.3,1.1"]
+  U2 [pos="1,0"]
+  Z -> A
+  A -> Y
+  Z -> Y
+  U1 -> Z
+  U1 -> A
+  U3 -> A
+  U3 -> Y
+  U2 -> Z
+  U2 -> Y
+}', unmeasured = c("U1", "U2", "U3"))
+```
+
+---
+
 ::: {#def-causal-discovery}
 ## Causal Discovery
 
@@ -1142,6 +1192,8 @@ by analyzing data rather than from expert knowledge [@hernan2020causal, Fine Poi
 
 Suppose $Z$ precedes $A$, which precedes $Y$,
 and assume faithfulness (@def-faithfulness).
+Before any data are seen, every arrow and unmeasured [common cause](07-confounding.qmd#def-confounding) that the time order allows is possible,
+as in @fig-dag-6-11.
 With infinite data, suppose all three variables are marginally associated
 and the only conditional independence is $Z \ind Y \mid A$.
 Then the only causal DAGs compatible with the data are $Z \to A \to Y$,
@@ -1380,6 +1432,74 @@ The association between surrogate and $V$ can come from any structure:
 | 6.15 | passport nationality $P$ | common cause: residence $U$ affects $V$ and $P$ |
 | 6.16 | bottled mineral water $W$ | conditioning on a common effect: $V$ and $W$ affect cost $S$, analysis restricted to $S=0$ |
 :::
+
+@fig-dag-6-14, @fig-dag-6-15, and @fig-dag-6-16 draw the three structures in that table.
+
+---
+
+```{r}
+#| label: fig-dag-6-14
+#| echo: false
+#| fig-width: 4
+#| fig-height: 2.5
+#| fig-cap: "Book Figure 6.14: quality of care $V$ affects the cost of treatment $S$, a surrogate effect modifier."
+#| fig-alt: "Causal diagram with A and Y on the bottom row, V above between them, and S above V. Arrows run from A to Y, from V to Y and from V to S."
+draw_dag('dag {
+  A [pos="0,0"]
+  V [pos="1,1"]
+  S [pos="1,2"]
+  Y [pos="2,0"]
+  A -> Y
+  V -> Y
+  V -> S
+}')
+```
+
+---
+
+```{r}
+#| label: fig-dag-6-15
+#| echo: false
+#| fig-width: 4
+#| fig-height: 2.5
+#| fig-cap: "Book Figure 6.15: place of residence $U$ affects both quality of care $V$ and passport nationality $P$, a surrogate effect modifier."
+#| fig-alt: "Causal diagram with A and Y on the bottom row, V above between them, and U and P above V. Arrows run from A to Y, from V to Y, from U to V and from U to P."
+draw_dag('dag {
+  A [pos="0,0"]
+  V [pos="1,1"]
+  U [pos="0.5,2"]
+  P [pos="1.5,2"]
+  Y [pos="2,0"]
+  A -> Y
+  V -> Y
+  U -> V
+  U -> P
+}')
+```
+
+---
+
+```{r}
+#| label: fig-dag-6-16
+#| echo: false
+#| fig-width: 4
+#| fig-height: 3
+#| fig-cap: "Book Figure 6.16: quality of care $V$ and use of bottled mineral water $W$ both affect cost $S$, and the analysis is restricted to one level of $S$ (square), so $W$ becomes a surrogate effect modifier."
+#| fig-alt: "Causal diagram with A and Y on the bottom row, V above between them, S above V and W above S. Arrows run from A to Y, from V to Y, from V to S and from W to S. S is drawn as a square because the analysis conditions on it."
+draw_dag('dag {
+  A [pos="0,0"]
+  V [pos="1,1"]
+  S [pos="1,2.3"]
+  W [pos="0.3,3.2"]
+  Y [pos="2,0"]
+  A -> Y
+  V -> Y
+  V -> S
+  W -> S
+}', conditioned = "S")
+```
+
+---
 
 ::: {.callout-warning title="A Surrogate Is Not a Lever"}
 Reading surrogate effect modification causally misleads.
