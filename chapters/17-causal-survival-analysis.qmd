@@ -350,9 +350,9 @@ for each person and month $k$, $D_k = 1$ if $T \leq k$ and $D_k = 0$ if $T > k$.
 :::
 
 ::: {.notes}
-The book's Figure 17.2 is a causal diagram with treatment $A$, event indicators $D_1$ and $D_2$,
-and $U$, usually unmeasured, for whatever makes a person more susceptible to the event;
-susceptibility can itself change over time ($U_0, U_1, \ldots$).
+@fig-dag-17-2 is a causal diagram with treatment $A$ and the event indicators at months 1 and 2.
+Its $U$, usually unmeasured, stands for whatever makes a person more susceptible to the event.
+That susceptibility can itself change over time ($U_0, U_1, \ldots$).
 
 Each person-time row at $k$ stores the next month's indicator $D_{k+1}$:
 the $k = 0$ row holds $D_1$ (1 for a death in month 1),
@@ -360,6 +360,26 @@ the $k = 1$ row holds $D_2$, and so on.
 A person's rows stop at the first one with $D_{k+1} = 1$, or else at month 119.
 Inclusion requires being alive at month 0, so $D_0 = 0$ for everyone.
 :::
+
+---
+
+```{r}
+#| label: fig-dag-17-2
+#| echo: false
+#| fig-width: 3.6
+#| fig-height: 2.4
+#| fig-cap: "Book Figure 17.2: treatment $A$ affects the event indicators $D_1$ and $D_2$, and the usually unmeasured susceptibility $U$ affects both indicators."
+#| fig-alt: "Causal diagram with nodes A, D1, D2 and U. Arrows run from A to D1, from A to D2, from D1 to D2, from U to D1 and from U to D2. U is gray because it is usually unmeasured."
+draw_dag(
+  'dag {
+    A [pos="0,1"]; D1 [pos="1,1.5"]; D2 [pos="2,1"]; U [pos="0,0"]
+    A -> D1; A -> D2; D1 -> D2; U -> D1; U -> D2
+  }',
+  unmeasured = "U"
+)
+```
+
+---
 
 Using the time-varying outcome variable $D_k$, we can define:
 
@@ -599,9 +619,30 @@ creating an association between $A$ and $D_2$ among those with $D_1 = 0$.
 This bias does not arise if treatment has no effect on the event,
 so that the survival curves of treated and untreated coincide
 (no arrows from $A$ into the event indicators;
-the book's Figure 17.3 includes such arrows).
+@fig-dag-17-3 has one, from $A$ to $D_1$).
 Hernán (2010) gives an example.
 :::
+
+---
+
+```{r}
+#| label: fig-dag-17-3
+#| echo: false
+#| fig-width: 3.6
+#| fig-height: 2.4
+#| fig-cap: "Book Figure 17.3: the hazard at time 2 conditions on survival through time 1, the collider $D_1$ on the path from $A$ through $D_1$ and $U$ to $D_2$."
+#| fig-alt: "Causal diagram with nodes A, D1, D2 and U. Arrows run from A to D1, from D1 to D2, from U to D1 and from U to D2. D1 is a square because it is conditioned on. U is gray because it is usually unmeasured."
+draw_dag(
+  'dag {
+    A [pos="0,1"]; D1 [pos="1,1"]; D2 [pos="2,1"]; U [pos="0,0"]
+    A -> D1; D1 -> D2; U -> D1; U -> D2
+  }',
+  conditioned = "D1",
+  unmeasured = "U"
+)
+```
+
+---
 
 ::: {.callout-note title="Fine Point 17.3: Models for Survival Analysis"}
 All survival methods must handle failure times that are censored by the administrative end of follow-up.
