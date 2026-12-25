@@ -267,7 +267,7 @@ and $\beta_1 + \beta_2 k + \beta_3 a_{k-1} + \beta_4 l_k + \beta_5 l_k a_{k-1}$
 ::: {.callout-note title="Technical Point 21.7: Marginal Structural Models and Structural Nested Models"}
 An SNMM is a semiparametric MSM
 if and only if $\gamma_k$ does not depend on $\covvalhist{k}$;
-the implied MSM is $\E{Y^{\bar{a}}} = \alpha_0 + \sum_{k=0}^{K} a_k \gamma_k(\trtvalhist{k-1}, \beta)$ with $\alpha_0 = \E{Y^{\bar{0}}}$.
+the implied MSM is $\E{Y^{\trtvalfullhist}} = \alpha_0 + \sum_{k=0}^{K} a_k \gamma_k(\trtvalhist{k-1}, \beta)$ with $\alpha_0 = \E{Y^{\bar{0}}}$.
 Such an SNMM additionally assumes no effect modification by past covariates.
 If that assumption holds, g-estimation is more efficient than IP weighting;
 if it fails, g-estimation is biased while IP weighting of the MSM is not:
@@ -334,7 +334,7 @@ Then $\hb$ is [consistent](01-introduction.qmd#def-consistent-estimator) for the
 (i) the one-parameter SNMM of @alg-g-estimation-one-parameter,
 $\gamma_k(\trtvalhist{k-1}, \covvalhist{k}, \beta) = \beta_1$, is correct,
 (ii) [sequential exchangeability](19-time-varying-treatments.qmd#def-seq-exchangeability) with respect to $Y$ holds,
-(iii) consistency holds, $Y^{\bar{A}} = Y$,
+(iii) consistency holds, $Y^{\trtfullhist} = Y$,
 (iv) the treatment model $\logit \Pr[A_k = 1 \mid \covhist{k}, \trthist{k-1}] = \alpha_0 + \alpha_2 W_k$ is correct, and
 (v) $H_k(\psi^\dagger)$ enters the treatment model linearly (Technical Point 14.2).
 That is, as the number of individuals $n$ grows,
@@ -418,8 +418,8 @@ the way to [estimate](10-random-variability.qmd#def-estimate) a counterfactual m
 - $\E{Y^{\bar{0}}}$: the sample average of $H_0(\hb)$.
 - If there is no effect modification by past covariates,
   $\gamma_k(\trtvalhist{k-1}, \covvalhist{k}, \beta) = \gamma_k(\trtvalhist{k-1}, \beta)$,
-  and for a static $\bar{a}$
-  $$\hE{Y^{\bar{a}}} = \hE{Y^{\bar{0}}} + \sum_{k=0}^{K} a_k \gamma_k(\trtvalhist{k-1}, \hb).$$
+  and for a static $\trtvalfullhist$
+  $$\hE{Y^{\trtvalfullhist}} = \hE{Y^{\bar{0}}} + \sum_{k=0}^{K} a_k \gamma_k(\trtvalhist{k-1}, \hb).$$
 - If $\gamma_k$ depends on $\covvalhist{k}$, or $g$ is dynamic,
   simulate $L_k$ from a model for $f(l_k \mid \trtvalhist{k-1}, \covvalhist{k-1})$ (Technical Point 21.9).
 
@@ -473,18 +473,18 @@ where $C_m = 0$ if the individual is still uncensored at $m$ and 1 otherwise.
 ::: {#def-g-formula-censoring}
 ## The g-formula with time-varying censoring
 
-With time-varying censoring, the [g-formula for time-varying treatments](21-g-methods-time-varying.qmd#def-g-formula-tv) for strategy $\bar{a}$ becomes
+With time-varying censoring, the [g-formula for time-varying treatments](21-g-methods-time-varying.qmd#def-g-formula-tv) for strategy $\trtvalfullhist$ becomes
 
-$$\sum_{\bar{l} \in \rangef{\bar{L}}} \condE{Y}{\bar{C} = \bar{0}, \bar{A} = \bar{a}, \bar{L} = \bar{l}}
+$$\sum_{\covvalfullhist \in \rangef{\covfullhist}} \condE{Y}{\censfullhist = \bar{0}, \trtfullhist = \trtvalfullhist, \covfullhist = \covvalfullhist}
 \prod_{k=0}^{K} f\paren{l_k \given \censvalhist{k} = \bar{0}, \trtvalhist{k-1}, \covvalhist{k-1}}.$$ {#eq-g-formula-censoring}
 
-Here $\rangef{\bar{L}}$ is the set of covariate histories $\bar{l}$ that occur in the population.
+Here $\rangef{\covfullhist}$ is the set of covariate histories $\covvalfullhist$ that occur in the population.
 :::
 
 ::: {#exr-g-formula-censoring}
 ## The G-Formula With Censoring
 
-In a study with time-varying treatment $\bar{A}$ and [time-varying censoring](#def-time-varying-censoring-tv) $\bar{C}$,
+In a study with time-varying treatment $\trtfullhist$ and [time-varying censoring](#def-time-varying-censoring-tv) $\censfullhist$,
 suppose [sequential exchangeability](19-time-varying-treatments.qmd#def-seq-exchangeability), [positivity](02-randomized-experiments.qmd#def-positivity-ch2), and [consistency](01-introduction.qmd#def-consistency-ch1) hold
 with each $A_m$ replaced by the joint treatment $(A_m, C_{m+1})$.
 
@@ -495,8 +495,8 @@ Which counterfactual mean does the [g-formula with censoring](#def-g-formula-cen
 
 ::: {#sol-g-formula-censoring .solution}
 Treating censoring as a second treatment makes "remain uncensored" part of the strategy,
-so the formula equals $\E{Y^{\bar{a}, \bar{c} = \bar{0}}}$,
-the mean [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) had everyone followed $\bar{a}$ and nobody been lost to follow-up,
+so the formula equals $\E{Y^{\trtvalfullhist, \censvalfullhist = \bar{0}}}$,
+the mean [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome) had everyone followed $\trtvalfullhist$ and nobody been lost to follow-up,
 as @prp-g-formula-censoring-identifies states.
 :::
 
@@ -505,12 +505,12 @@ as @prp-g-formula-censoring-identifies states.
 
 If sequential exchangeability, positivity, and consistency hold
 with $A_m$ replaced by the joint treatment $(A_m, C_{m+1})$ at every $m$,
-then the g-formula of @def-g-formula-censoring equals $\E{Y^{\bar{a}, \bar{c} = \bar{0}}}$:
-the mean outcome had everyone followed $\bar{a}$ and nobody been lost to follow-up.
+then the g-formula of @def-g-formula-censoring equals $\E{Y^{\trtvalfullhist, \censvalfullhist = \bar{0}}}$:
+the mean outcome had everyone followed $\trtvalfullhist$ and nobody been lost to follow-up.
 :::
 
 ::: {.notes}
-The superscript $\bar{c} = \bar{0}$ makes explicit the contrast
+The superscript $\censvalfullhist = \bar{0}$ makes explicit the contrast
 many investigators have in mind when they speak of "the effect of treatment"
 [@hernan2020causal, p. 298].
 
@@ -525,12 +525,12 @@ when $C$ is a collider on a path between $A$ and $Y$, or a descendant of one (Ch
 ::: {#alg-ipw-censoring-tv}
 ## IP weighting with time-varying censoring
 
-Fit, for example, $\E{Y \mid \bar{A}, \bar{C} = \bar{0}} = \theta_0 + \theta_1 \mathrm{cum}(\bar{A})$
-in the pseudo-population created by $W^{\bar{A}} \times W^{\bar{C}}$ or $SW^{\bar{A}} \times SW^{\bar{C}}$, where
+Fit, for example, $\E{Y \mid \trtfullhist, \censfullhist = \bar{0}} = \theta_0 + \theta_1 \mathrm{cum}(\trtfullhist)$
+in the pseudo-population created by $W^{\trtfullhist} \times W^{\censfullhist}$ or $SW^{\trtfullhist} \times SW^{\censfullhist}$, where
 
-$$W^{\bar{C}} = \prod_{k=1}^{K+1} \frac{1}{\Pr\sb{C_k = 0 \given C_{k-1} = 0, \trthist{k-1}, \covhist{k-1}}},
+$$W^{\censfullhist} = \prod_{k=1}^{K+1} \frac{1}{\Pr\sb{C_k = 0 \given C_{k-1} = 0, \trthist{k-1}, \covhist{k-1}}},
 \qquad
-SW^{\bar{C}} = \prod_{k=1}^{K+1} \frac{\Pr\sb{C_k = 0 \given C_{k-1} = 0, \trthist{k-1}}}{\Pr\sb{C_k = 0 \given C_{k-1} = 0, \trthist{k-1}, \covhist{k-1}}}.$$ {#eq-censoring-weights-product}
+SW^{\censfullhist} = \prod_{k=1}^{K+1} \frac{\Pr\sb{C_k = 0 \given C_{k-1} = 0, \trthist{k-1}}}{\Pr\sb{C_k = 0 \given C_{k-1} = 0, \trthist{k-1}, \covhist{k-1}}}.$$ {#eq-censoring-weights-product}
 
 Numerator and denominator are estimated with separate logistic models.
 :::
@@ -554,29 +554,29 @@ Numerator and denominator are estimated with separate logistic models.
   because the numerator conditions on $\trthist{k-1}$
   (as for $SW^C$ in Chapter 12).
   Either way, censoring no longer depends on the measured covariate history,
-  so IP weighting can estimate the joint effect of $(\bar{A}, \bar{C})$
-  even when $\bar{L}$ is affected by prior treatment.
+  so IP weighting can estimate the joint effect of $(\trtfullhist, \censfullhist)$
+  even when $\covfullhist$ is affected by prior treatment.
 
 :::
 
 ::: {#rem-g-estimation-censoring}
 ## G-estimation with censoring
 
-**G-estimation with censoring**: first create, with nonstabilized weights $W^{\bar{C}}$,
+**G-estimation with censoring**: first create, with nonstabilized weights $W^{\censfullhist}$,
 a pseudo-population in which nobody is censored, then g-estimate in it.
 :::
 
 ::: {.notes}
 
 ::: {.callout-tip title="Check the Mean of the Stabilized Weights"}
-After fitting the censoring models, compute the sample mean of the estimated $SW^{\bar{C}}$.
+After fitting the censoring models, compute the sample mean of the estimated $SW^{\censfullhist}$.
 Correctly specified models give a mean close to 1
 [@hernan2020causal, p. 298],
-so for $SW^{\bar{C}}$ a mean well away from 1 suggests that the numerator or the denominator model is misspecified.
-The same check applies to $SW^{\bar{A}}$ with a narrower reading:
+so for $SW^{\censfullhist}$ a mean well away from 1 suggests that the numerator or the denominator model is misspecified.
+The same check applies to $SW^{\trtfullhist}$ with a narrower reading:
 given a correct denominator $f_k$, taking iterated expectations over $a_k$ at each time $k$
 gives $\E{\prod_{k=0}^{K} n_k / f_k} = 1$ for any proper conditional numerator $n_k$,
-so for $SW^{\bar{A}}$ a mean away from 1 points to the denominator (treatment) model,
+so for $SW^{\trtfullhist}$ a mean away from 1 points to the denominator (treatment) model,
 or to extreme weights from near-violations of positivity,
 not to the numerator.
 :::
@@ -586,17 +586,17 @@ not to the numerator.
 the pseudo-population has no arrows from $L_k$ and $A_k$ into future $C_m$ [@hernan2020causal, p. 299].
 For stabilized weights this holds for $L_k$ only:
 their numerator $\Pr[C_k = 0 \given C_{k-1} = 0, \trthist{k-1}]$ keeps the dependence of censoring on past treatment,
-which is harmless because the analysis conditions on $\bar{A}$.
+which is harmless because the analysis conditions on $\trtfullhist$.
 :::
 :::
 
 ::: {.callout-note title="Technical Point 21.10: Survival Analysis with Time-Varying Treatments"}
-To estimate the risk $\Pr[D_{k+1}^{\bar{a}, \bar{c} = \bar{0}} = 1]$,
+To estimate the risk $\Pr[D_{k+1}^{\trtvalfullhist, \censvalfullhist = \bar{0}} = 1]$,
 either use the g-formula with models for the discrete-time hazards
 and for the confounder densities, conditional on being event-free and uncensored
 (e.g., pooled logistic models, as in Chapter 17),
 or fit a pooled logistic hazards model in which each person-time receives the time-varying weight
-$W_k^{\bar{A}} \times W_k^{\bar{C}}$ (or its stabilized version);
+$W_k^{\trtfullhist} \times W_k^{\censfullhist}$ (or its stabilized version);
 the latter estimates a marginal structural pooled logistic model (Robins 1998)
 [@hernan2020causal, p. 299].
 
@@ -795,14 +795,14 @@ because the factual $M = M^A$, unlike $M^a$, is associated with $A$
 - **G-formula**: standardize to the distribution of each $L_k$ given past treatment and covariates,
   and [estimate](10-random-variability.qmd#def-estimate) with parametric [models](11-why-model.qmd#def-model) (the [parametric g-formula](13-standardization-parametric-g-formula.qmd#def-parametric-g-formula)),
   which is subject to the g-null paradox.
-- **IP weighting**: $W^{\bar{A}}$ or $SW^{\bar{A}}$, a product over time,
+- **IP weighting**: $W^{\trtfullhist}$ or $SW^{\trtfullhist}$, a product over time,
   fit marginal structural models by weighted regression;
-  $SW^{\bar{A}}$ preferred for unsaturated models.
+  $SW^{\trtfullhist}$ preferred for unsaturated models.
 - **Doubly robust**: sequential outcome regressions with the time-varying IP weight as a covariate,
   consistent if either set of models is correct, and in fact $K + 2$ robust.
 - **G-estimation**: one SNMM equation per time;
   find $\psi^\dagger$ making $H_k(\psi^\dagger)$ independent of $A_k$ given the past.
-- **Censoring**: handled like treatment, with the joint strategy $(\bar{a}, \bar{c} = \bar{0})$ and weights $W^{\bar{C}}$ or $SW^{\bar{C}}$.
+- **Censoring**: handled like treatment, with the joint strategy $(\trtvalfullhist, \censvalfullhist = \bar{0})$ and weights $W^{\censfullhist}$ or $SW^{\censfullhist}$.
 - The **big g-formula** uses all variables, measured and unmeasured;
   other identifying formulas, such as the front door formula, are reductions of it to observed data.
 
