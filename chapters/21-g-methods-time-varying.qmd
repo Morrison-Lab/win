@@ -254,14 +254,14 @@ given their treatment and covariate history.
 
 With $A_{-1} \equiv 0$ by definition, the **nonstabilized** IP weights are
 
-$$W^{\trtfullhist} = \prod_{k=0}^{K} \frac{1}{f\paren{A_k \given \trthist{k-1}, \covhist{k}}},$$
+$$W^{\trtfullhist} = \prod_{k=0}^{K} \frac{1}{f\paren{A_k \given \trthist{k-1}, \covhist{k}}},$$ {#eq-ipw-tv-nonstabilized}
 
 and the **stabilized** IP weights are
-
-$$SW^{\trtfullhist} = \prod_{k=0}^{K} \frac{f\paren{A_k \given \trthist{k-1}}}{f\paren{A_k \given \trthist{k-1}, \covhist{k}}}.$$
-
-For $K = 1$: $W^{\trtfullhist} = \dfrac{1}{f(A_0 \given L_0)} \times \dfrac{1}{f(A_1 \given A_0, L_0, L_1)}$.
+$SW^{\trtfullhist} = \prod_{k=0}^{K} f\paren{A_k \given \trthist{k-1}} / f\paren{A_k \given \trthist{k-1}, \covhist{k}}$.
 :::
+
+With two time points ($K = 1$), the nonstabilized weight is
+$W^{\trtfullhist} = \dfrac{1}{f(A_0 \given L_0)} \times \dfrac{1}{f(A_1 \given A_0, L_0, L_1)}$.
 
 ::: {#exr-ipw-tv-identification}
 ## Weighted Mean in a Sequentially Randomized Trial
@@ -315,8 +315,9 @@ whether or not sequential exchangeability holds [@hernan2020causal, p. 282].
 In the pseudo-population, the probability of treatment at each $k$ is
 the constant $1/2$ (nonstabilized weights)
 or depends at most on past treatment (stabilized weights),
-so sequential *unconditional* exchangeability holds there,
-and $\E{Y^{\trtvalfullhist}} - \E{Y^{\trtvalfullhist'}} = \Expfc{ps}{Y \given \trtfullhist = \trtvalfullhist} - \Expfc{ps}{Y \given \trtfullhist = \trtvalfullhist'}$.
+so sequential *unconditional* exchangeability holds there.
+The causal contrast then equals the pseudo-population contrast:
+$\E{Y^{\trtvalfullhist}} - \E{Y^{\trtvalfullhist'}} = \Expfc{ps}{Y \given \trtfullhist = \trtvalfullhist} - \Expfc{ps}{Y \given \trtfullhist = \trtvalfullhist'}$.
 In a true sequentially randomized trial the treatment probabilities are known by design,
 so nonstabilized-weight estimates are unbiased;
 in observational studies they must be estimated,
@@ -394,7 +395,7 @@ if they differ substantially by a prespecified criterion, revisiting the models
 There are far more strategies $\trtvalfullhist$ than can be estimated one at a time,
 so we pool information with a **marginal structural mean model**, for example
 
-$$\E{Y^{\trtvalfullhist}} = \beta_0 + \beta_1 \, \mathrm{cum}(\trtvalfullhist), \qquad \mathrm{cum}(\trtvalfullhist) = \sum_{k=0}^{K} a_k.$$
+$$\E{Y^{\trtvalfullhist}} = \beta_0 + \beta_1 \, \mathrm{cum}(\trtvalfullhist), \qquad \mathrm{cum}(\trtvalfullhist) = \sum_{k=0}^{K} a_k.$$ {#eq-msm-tv}
 
 This model is unsaturated: one unknown per strategy on the left, two parameters on the right.
 The average causal effect is $\E{Y^{\trtvalfullhist}} - \E{Y^{\trtvalfullhist = \bar{0}}} = \beta_1 \times \mathrm{cum}(\trtvalfullhist)$.
@@ -436,7 +437,9 @@ $\condE{Y}{\trtfullhist} = \theta_0 + \theta_1 \, \mathrm{cum}(\trtfullhist)$
 by weighted least squares with weights $SW^{\trtfullhist}$ or $W^{\trtfullhist}$ of @def-ipw-tv
 (known, or estimated from a correctly specified treatment model).
 Then $\hb_1$ is consistent for the causal $\beta_1$,
-which in general differs from the associational $\theta_1$ of the unweighted data.
+which in general differs from the associational $\theta_1$ of the unweighted data:
+
+$$\hb_1 \inprob \beta_1.$$ {#eq-msm-tv-wls-consistent}
 :::
 
 ::: {.notes}
@@ -451,7 +454,7 @@ so $SW^{\trtfullhist}$ is preferred [@hernan2020causal, p. 285].
 ::: {.callout-tip title="Checking the Marginal Structural Model"}
 **Checking the MSM**: fitting
 
-$$\condE{Y}{\trtfullhist} = \theta_0 + \theta_1 \mathrm{cum}(\trtfullhist) + \theta_2 \mathrm{cum}_{-5}(\trtfullhist) + \theta_3 \mathrm{cum}(\trtfullhist)^2$$
+$$\condE{Y}{\trtfullhist} = \theta_0 + \theta_1 \mathrm{cum}(\trtfullhist) + \theta_2 \mathrm{cum}_{-5}(\trtfullhist) + \theta_3 \mathrm{cum}(\trtfullhist)^2$$ {#eq-msm-tv-check}
 
 with the same weights, where $\mathrm{cum}_{-5}$ is cumulative treatment in the final 5 months,
 gives a 2-degree-of-freedom Wald test of $\theta_2 = \theta_3 = 0$,
@@ -510,7 +513,9 @@ in the fit of the associational model of @def-msm-effect-modification-tv
 by weighted least squares with weights $SW^{\trtfullhist}(V)$ of @def-msm-effect-modification-tv
 or $W^{\trtfullhist}$ of @def-ipw-tv
 (known, or estimated from a correctly specified model for treatment in the denominator).
-Then $\hb_1$ and $\hb_3$ are consistent for the causal $\beta_1$ and $\beta_3$.
+Then $\hb_1$ and $\hb_3$ are consistent for the causal $\beta_1$ and $\beta_3$:
+
+$$\hb_1 \inprob \beta_1, \qquad \hb_3 \inprob \beta_3.$$ {#eq-msm-effect-modification-tv-wls-consistent}
 :::
 
 ::: {.notes}
@@ -647,7 +652,7 @@ as @prp-dr-k-plus-2-robust states.
 Suppose each sequential outcome model $b_m$ of @alg-dr-time-varying
 is fit by solving the score equations of a generalized linear model with a canonical link
 (logistic for a binary $Y$, linear for a continuous $Y$).
-For a binary $Y$ and $m < K$, the response $\hat{B}_{m+1}$ lies in $[0, 1]$ rather than $\{0, 1\}$,
+When $Y$ is binary, the response $\hat{B}_{m+1}$ of each earlier time $m < K$ lies in $[0, 1]$ rather than $\{0, 1\}$,
 so the logistic fit is a quasi-likelihood fit.
 Suppose also that each $b_m$ includes the weight $\hat{W}^{\bar{1}_m}$ as a covariate.
 Suppose further that positivity holds for the strategy $\trtvalfullhist = \bar{1}$.
@@ -662,7 +667,9 @@ and the outcome model is correct for times $m + 1$ to $K$
 [@hernan2020causal, p. 288].
 If, in addition, sequential exchangeability and consistency hold,
 that functional equals $\E{Y^{\trtvalfullhist = \bar{1}}}$,
-so the estimator is consistent for the counterfactual mean.
+so in each of these $K + 2$ cases the estimator is consistent for the counterfactual mean:
+
+$$\avgin \hat{B}_{0,i} \inprob \E{Y^{\trtvalfullhist = \bar{1}}}.$$ {#eq-dr-k-plus-2-consistent}
 :::
 
 ::: {.callout-note title="Technical Point 21.4: A K+2 Robust Augmented IP Weighted Estimator"}
