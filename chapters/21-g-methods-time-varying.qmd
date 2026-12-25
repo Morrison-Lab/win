@@ -85,8 +85,8 @@ $$\sum_{\covvalfullhist \in \rangef{\covfullhist}} \condE{Y}{\trtfullhist = \trt
 \prod_{k=0}^{K} f\paren{l_k \given \trtvalhist{k-1}, \covvalhist{k-1}},$$ {#eq-g-formula-tv-general}
 
 where $\rangef{\covfullhist}$ is the set of covariate histories $\covvalfullhist$ that occur in the population.
-Under sequential exchangeability for $Y^{\trtvalfullhist}$ given $(\covhist{k}, \trthist{k-1})$ at each $k$,
-positivity, and consistency, the g-formula equals $\E{Y^{\trtvalfullhist}}$.
+Under [sequential exchangeability](19-time-varying-treatments.qmd#def-seq-exchangeability) for $Y^{\trtvalfullhist}$ given $(\covhist{k}, \trthist{k-1})$ at each $k$,
+[positivity](02-randomized-experiments.qmd#def-positivity-ch2), and [consistency](01-introduction.qmd#def-consistency-ch1), the g-formula equals $\E{Y^{\trtvalfullhist}}$.
 :::
 
 ::: {.notes}
@@ -154,8 +154,8 @@ The g-formula estimate of $\E{Y^{1,1}} - \E{Y^{0,0}}$ is $60 - 60 = 0$, the corr
 ::: {#rem-g-formula-simulation}
 ## The g-formula simulates the counterfactual joint distribution
 
-Under sequential exchangeability for $Y$ and $\covfullhist$ jointly,
-the g-formula simulates the joint distribution of the counterfactuals $(Y^{\trtvalfullhist}, \covfullhist^{\trtvalfullhist})$
+Under [sequential exchangeability](19-time-varying-treatments.qmd#def-seq-exchangeability) for $Y$ and $\covfullhist$ jointly,
+the [g-formula](#def-g-formula-tv) simulates the joint distribution of the counterfactuals $(Y^{\trtvalfullhist}, \covfullhist^{\trtvalfullhist})$
 that would have been observed had everybody followed strategy $\trtvalfullhist$.
 On the tree graph (Figures 21.1-21.2), this means building a new tree in which
 everyone receives $a_0$ and $a_1$ with probability 1,
@@ -193,12 +193,13 @@ Two cautions [@hernan2020causal, p. 279]:
 
 With many confounders or time points, the components must be estimated, for example
 
-- a linear regression model for $\condE{Y}{\trtfullhist = \trtvalfullhist, \covfullhist = \covvalfullhist}$, and
+- a linear regression [model](11-why-model.qmd#def-model) for $\condE{Y}{\trtfullhist = \trtvalfullhist, \covfullhist = \covvalfullhist}$, and
 - logistic regression models for the discrete confounders $L_k$, $k \neq 0$
   (the distribution of $L_0$ can be estimated without a model, as in Section 13.3).
 
 Plugging the estimates into the formula gives the **plug-in g-formula**;
 when the estimates come from parametric models, the **parametric g-formula**.
+<!-- local-definition-ok: the time-varying g-formula of def-g-formula-tv; chapter 13's def-parametric-g-formula is the point-treatment version. -->
 :::
 
 ::: {.notes}
@@ -258,6 +259,7 @@ $$W^{\trtfullhist} = \prod_{k=0}^{K} \frac{1}{f\paren{A_k \given \trthist{k-1}, 
 
 and the **stabilized** IP weights are
 $SW^{\trtfullhist} = \prod_{k=0}^{K} f\paren{A_k \given \trthist{k-1}} / f\paren{A_k \given \trthist{k-1}, \covhist{k}}$.
+<!-- local-definition-ok: products over the times of a time-varying treatment; chapter 12's def-stabilized-weights is the point-treatment version. -->
 :::
 
 ::: {#exm-ipw-tv-two-times}
@@ -319,12 +321,12 @@ whether or not sequential exchangeability holds [@hernan2020causal, p. 282].
 In the pseudo-population, the probability of treatment at each $k$ is
 the constant $1/2$ (nonstabilized weights)
 or depends at most on past treatment (stabilized weights),
-so sequential *unconditional* exchangeability holds there.
+so sequential *unconditional* [exchangeability](02-randomized-experiments.qmd#def-exchangeability) holds there.
 The causal contrast then equals the pseudo-population contrast:
 $\E{Y^{\trtvalfullhist}} - \E{Y^{\trtvalfullhist'}} = \Expfc{ps}{Y \given \trtfullhist = \trtvalfullhist} - \Expfc{ps}{Y \given \trtfullhist = \trtvalfullhist'}$.
 In a true sequentially randomized trial the treatment probabilities are known by design,
-so nonstabilized-weight estimates are unbiased.
-In observational studies they must be estimated,
+so nonstabilized-weight [estimates](10-random-variability.qmd#def-estimate) are unbiased.
+In [observational studies](03-observational-studies.qmd#def-observational-study) they must be estimated,
 for example by a pooled logistic model for $\Pr[A_k = 1 \mid \trthist{k-1}, \covhist{k}]$
 that includes functions of time $k$.
 
@@ -402,7 +404,8 @@ so we pool information with a **marginal structural mean model**, for example
 $$\E{Y^{\trtvalfullhist}} = \beta_0 + \beta_1 \, \mathrm{cum}(\trtvalfullhist), \qquad \mathrm{cum}(\trtvalfullhist) = \sum_{k=0}^{K} a_k.$$ {#eq-msm-tv}
 
 This model is unsaturated: one unknown per strategy on the left, two parameters on the right.
-The average causal effect is $\E{Y^{\trtvalfullhist}} - \E{Y^{\trtvalfullhist = \bar{0}}} = \beta_1 \times \mathrm{cum}(\trtvalfullhist)$.
+The [average causal effect](01-introduction.qmd#def-average-causal-effect) is $\E{Y^{\trtvalfullhist}} - \E{Y^{\trtvalfullhist = \bar{0}}} = \beta_1 \times \mathrm{cum}(\trtvalfullhist)$.
+<!-- local-definition-ok: indexed by a treatment history; chapter 12's def-msm is the point-treatment model. -->
 :::
 
 ::: {#exr-msm-tv-unweighted}
@@ -436,9 +439,9 @@ as @prp-msm-tv-wls states.
 
 Suppose the marginal structural model of @def-msm-tv is correctly specified,
 and the identifiability conditions (sequential exchangeability, positivity, and consistency) hold.
-Let $\hb_1$ be the coefficient of $\mathrm{cum}(\trtfullhist)$ in the fit of the model
+Let $\hb_1$ be the coefficient of $\mathrm{cum}(\trtfullhist)$ in the fit of the [model](11-why-model.qmd#def-model)
 $\condE{Y}{\trtfullhist} = \theta_0 + \theta_1 \, \mathrm{cum}(\trtfullhist)$
-by weighted least squares with weights $SW^{\trtfullhist}$ or $W^{\trtfullhist}$ of @def-ipw-tv
+by [weighted least squares](12-ip-weighting-marginal-structural-models.qmd#def-weighted-least-squares) with weights $SW^{\trtfullhist}$ or $W^{\trtfullhist}$ of @def-ipw-tv
 (known, or estimated from a correctly specified treatment model).
 Then $\hb_1$ is consistent for the causal $\beta_1$,
 which in general differs from the associational $\theta_1$ of the unweighted data:
@@ -451,7 +454,7 @@ $$\hb_1 \inprob \beta_1.$$ {#eq-msm-tv-wls-consistent}
 ::: {.callout-tip title="Variance Estimation and Choice of Weights"}
 **Variance**: use the nonparametric bootstrap, the analytic variance,
 or a conservative 95% interval from the robust variance estimator.
-For a non-saturated model, intervals are typically narrower with $SW^{\trtfullhist}$ than with $W^{\trtfullhist}$,
+For a non-saturated [model](11-why-model.qmd#def-model), intervals are typically narrower with $SW^{\trtfullhist}$ than with $W^{\trtfullhist}$,
 so $SW^{\trtfullhist}$ is preferred [@hernan2020causal, p. 285].
 :::
 
@@ -475,7 +478,7 @@ a marginal structural model with effect modification by $V$ is
 $\condE{Y^{\trtvalfullhist}}{V} = \beta_0 + \beta_1 \mathrm{cum}(\trtvalfullhist) + \beta_2 V + \beta_3 \mathrm{cum}(\trtvalfullhist) V$.
 Its parameters are estimated by fitting the associational model
 $\condE{Y}{\trtfullhist, V} = \theta_0 + \theta_1 \mathrm{cum}(\trtfullhist) + \theta_2 V + \theta_3 \mathrm{cum}(\trtfullhist) V$
-by weighted least squares with $W^{\trtfullhist}$ or, better,
+by [weighted least squares](12-ip-weighting-marginal-structural-models.qmd#def-weighted-least-squares) with $W^{\trtfullhist}$ or, better,
 $SW^{\trtfullhist}(V) = \prod_{k=0}^{K} f(A_k \given \trthist{k-1}, V) / f(A_k \given \trthist{k-1}, \covhist{k})$.
 :::
 
@@ -514,10 +517,10 @@ the identifiability conditions (sequential exchangeability, positivity, and cons
 and $V$ is a baseline variable in $L_0$.
 Let $\hb_1$ and $\hb_3$ be the coefficients of $\mathrm{cum}(\trtfullhist)$ and $\mathrm{cum}(\trtfullhist) V$
 in the fit of the associational model of @def-msm-effect-modification-tv
-by weighted least squares with weights $SW^{\trtfullhist}(V)$ of @def-msm-effect-modification-tv
+by [weighted least squares](12-ip-weighting-marginal-structural-models.qmd#def-weighted-least-squares) with weights $SW^{\trtfullhist}(V)$ of @def-msm-effect-modification-tv
 or $W^{\trtfullhist}$ of @def-ipw-tv
 (known, or estimated from a correctly specified model for treatment in the denominator).
-Then $\hb_1$ and $\hb_3$ are consistent for the causal $\beta_1$ and $\beta_3$:
+Then $\hb_1$ and $\hb_3$ are [consistent](01-introduction.qmd#def-consistent-estimator) for the causal $\beta_1$ and $\beta_3$:
 
 $$\hb_1 \inprob \beta_1, \qquad \hb_3 \inprob \beta_3.$$ {#eq-msm-effect-modification-tv-wls-consistent}
 :::
@@ -525,7 +528,7 @@ $$\hb_1 \inprob \beta_1, \qquad \hb_3 \inprob \beta_3.$$ {#eq-msm-effect-modific
 ::: {.notes}
 
 ::: {.callout-warning title="Only Baseline Variables as Effect Modifiers"}
-With treatment-confounder feedback, $V$ may include only baseline variables.
+With [treatment-confounder feedback](20-treatment-confounder-feedback.qmd#def-treatment-confounder-feedback), $V$ may include only baseline variables.
 If $V$ included any $L_k$ with $k > 0$,
 the weighted-fit coefficients of $\mathrm{cum}(\trtfullhist)$ and $\mathrm{cum}(\trtfullhist) V$ could be non-null even though $\beta_1 = \beta_3 = 0$ under the null
 [@hernan2020causal, p. 285].
@@ -542,7 +545,7 @@ Stabilized weights cannot be used, because their numerator depends on $A$.
 ::: {.callout-note title="Technical Point 21.3: The g-null Paradox"}
 Under the sharp null with treatment-confounder feedback,
 the g-formula does not depend on $\trtvalfullhist$,
-but non-saturated parametric models for $\condE{Y}{\trtfullhist, \covfullhist}$ and $f(l_k \given \cdot)$
+but non-saturated parametric [models](11-why-model.qmd#def-model) for $\condE{Y}{\trtfullhist, \covfullhist}$ and $f(l_k \given \cdot)$
 with variation-independent parameters cannot all be correctly specified
 when $L_k$ has a discrete component (Robins and Wasserman 1997).
 The estimated g-formula may therefore falsely reject the null even in a sequentially randomized experiment.
@@ -588,7 +591,7 @@ is a doubly robust estimator of $\E{Y^{a=1}} - \E{Y^{a=0}}$.
 ::: {#alg-dr-time-varying}
 ## Doubly robust plug-in estimator for a time-varying treatment
 
-To estimate $\E{Y^{\trtvalfullhist = \bar{1}}}$ ("always treated"):
+To [estimate](10-random-variability.qmd#def-estimate) $\E{Y^{\trtvalfullhist = \bar{1}}}$ ("always treated"):
 
 1. **Treatment model**: fit a model $\pi_k(\covhist{k}; \alpha)$ for
    $\Pr[A_k = 1 \mid \trthist{k-1} = \bar{1}_{k-1}, \covhist{k}]$, pooled over persons and times,
@@ -604,7 +607,7 @@ To estimate $\E{Y^{\trtvalfullhist = \bar{1}}}$ ("always treated"):
 3. **Average**: estimate $\E{Y^{\trtvalfullhist = \bar{1}}}$ by the sample average of $\hat{B}_0$ over all individuals.
 
 Repeat with $\trtvalfullhist = \bar{0}$ for "never treated".
-The difference estimates the average causal effect.
+The difference estimates the [average causal effect](01-introduction.qmd#def-average-causal-effect).
 :::
 
 ::: {.notes}
@@ -659,7 +662,7 @@ is fit by solving the score equations of a generalized linear model with a canon
 When $Y$ is binary, the response $\hat{B}_{m+1}$ of each earlier time $m < K$ lies in $[0, 1]$ rather than $\{0, 1\}$,
 so the logistic fit is a quasi-likelihood fit.
 Suppose also that each $b_m$ includes the weight $\hat{W}^{\bar{1}_m}$ as a covariate.
-Suppose further that positivity holds for the strategy $\trtvalfullhist = \bar{1}$.
+Suppose further that [positivity](02-randomized-experiments.qmd#def-positivity-ch2) holds for the strategy $\trtvalfullhist = \bar{1}$.
 Then the estimator of @alg-dr-time-varying is consistent for the g-formula functional of @def-g-formula-tv
 at $\trtvalfullhist = \bar{1}$ if
 (i) the outcome models $b_m$ are correct for all $m$, or
