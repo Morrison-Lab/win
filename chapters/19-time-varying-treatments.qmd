@@ -176,10 +176,10 @@ The rules contrasted in @rem-effect-not-unique are treatment strategies.
 ::: {#exm-always-vs-never-treat}
 ## Always treat versus never treat
 
-The strategies "always treat", $\trtvalfullhist = \bar{1}$, and "never treat", $\trtvalfullhist = \bar{0}$,
+Two strategies, "always treat", $\trtvalfullhist = \bar{1}$, and "never treat", $\trtvalfullhist = \bar{0}$,
 define one average causal effect of $\trtfullhist$ on $Y$:
 
-$$\E{Y^{\trtvalfullhist = \bar{1}}} - \E{Y^{\trtvalfullhist = \bar{0}}}.$$
+$$\E{Y^{\trtvalfullhist = \bar{1}}} - \E{Y^{\trtvalfullhist = \bar{0}}}.$$ {#eq-always-vs-never-effect}
 :::
 
 ::: {.notes}
@@ -227,7 +227,11 @@ With last time $K = 2$, the count is $2^{K+1} = 8$.
 ## Number of fixed treatment sequences
 
 With a dichotomous treatment $a_k \in \{0, 1\}$ at each time $k = 0, 1, \ldots, K$,
-there are $2^{K+1}$ fixed treatment sequences $\trtvalfullhist = (a_0, a_1, \ldots, a_K) \in \{0, 1\}^{K+1}$.
+there are $2^{K+1}$ fixed treatment sequences.
+Each sequence $\trtvalfullhist = (a_0, a_1, \ldots, a_K)$ is an element of $\{0, 1\}^{K+1}$,
+so the number of sequences is
+
+$$\card{\{0, 1\}^{K+1}} = 2^{K+1}.$$ {#eq-number-static-strategies}
 :::
 
 ::: {.proof}
@@ -401,8 +405,11 @@ and with probability 1 to those treated the previous month ($A_{k-1} = 1$).
 ::: {.notes}
 
 ::: {.callout-warning title="The Equality Does Not Carry Over to Dynamic Strategies"}
-The equality $\E{Y^{\trtvalfullhist}} = \condE{Y}{\trtfullhist = \trtvalfullhist}$
-does **not** in general extend to dynamic strategies.
+In a sequentially randomized trial,
+the counterfactual mean under a static strategy $\trtvalfullhist$
+equals the mean outcome among those who followed it:
+$\E{Y^{\trtvalfullhist}} = \condE{Y}{\trtfullhist = \trtvalfullhist}$.
+That equality does **not** in general extend to dynamic strategies.
 Under a dynamic strategy $g$ that depends on $L$,
 generically, $\E{Y^g}$ equals the mean outcome among those who followed $g$
 only if the probability of $A_k = 1$ is exactly 0.5 at every time $k$
@@ -583,7 +590,7 @@ related to but different from the g-formula (e.g., the front door formula of Tec
 
 **Unconditional sequential exchangeability** holds for a static strategy $\trtvalfullhist$ if
 
-$$Y^{\trtvalfullhist} \ind A_k \given \trthist{k-1} = \trtvalhist{k-1}, \qquad k = 0, 1, \ldots, K.$$
+$$Y^{\trtvalfullhist} \ind A_k \given \trthist{k-1} = \trtvalhist{k-1}, \qquad k = 0, 1, \ldots, K.$$ {#eq-unconditional-seq-exchangeability}
 :::
 
 Under @fig-dag-19-1 (no arrows from $\covhist{k}$ or $\bar{U}_k$ into $A_k$; @tbl-ch19-diagrams-arrows),
@@ -625,12 +632,15 @@ and the answer is their observed mean, 7.
 ## Association is causation under unconditional sequential exchangeability
 
 Let $\trtvalfullhist$ be a static strategy.
-Suppose unconditional sequential exchangeability (@def-unconditional-seq-exchangeability) holds for $\trtvalfullhist$,
+Suppose [unconditional sequential exchangeability](#def-unconditional-seq-exchangeability) holds for $\trtvalfullhist$,
 positivity holds along $\trtvalfullhist$
 ($\Pr[A_k = a_k \given \trthist{k-1} = \trtvalhist{k-1}] > 0$ for $k = 0, 1, \ldots, K$),
 and consistency holds ($Y^{\trtvalfullhist} = Y$ whenever $\trtfullhist = \trtvalfullhist$).
 Suppose also that $\E{\abs{Y^{\trtvalfullhist}}} < \infty$.
-Then association is causation: $\E{Y^{\trtvalfullhist}} = \condE{Y}{\trtfullhist = \trtvalfullhist}$.
+Then association is causation:
+the counterfactual mean under $\trtvalfullhist$ equals the mean outcome among those who followed $\trtvalfullhist$,
+
+$$\E{Y^{\trtvalfullhist}} = \condE{Y}{\trtfullhist = \trtvalfullhist}.$$ {#eq-association-is-causation-sequential}
 :::
 
 ::: {.proof}
@@ -692,7 +702,7 @@ draw_dag(
 )
 ```
 
-- $\E{Y^{\trtvalfullhist}}$ is still identified for every **static** strategy $\trtvalfullhist$ (@def-dynamic-static),
+- $\E{Y^{\trtvalfullhist}}$ is still identified for every [**static** strategy](#def-dynamic-static) $\trtvalfullhist$,
   provided that each treatment level in $\trtvalfullhist$ has positive probability
   given each history compatible with $\trtvalfullhist$ that occurs with positive probability,
   and under consistency.
@@ -732,8 +742,8 @@ i.e., $a_k = g(\trtvalhist{k-1}, \covvalhist{k})$ for each $k$.
 
 $$Y^{\trtvalfullhist} = Y^{\trtvalfullhist^*} \text{ if } \trtvalfullhist^* = \trtvalfullhist;
 \quad Y^{\trtvalfullhist} = Y \text{ if } \trtfullhist = \trtvalfullhist;
-\quad \covhist{k}^{\trtvalfullhist} = \covhist{k}^{\trtvalfullhist^*} \text{ if } \trtvalfullhist^*_{k-1} = \trtvalhist{k-1};
-\quad \covhist{k}^{\trtvalfullhist} = \covhist{k} \text{ if } \trthist{k-1} = \trtvalhist{k-1},$$
+\quad \covhist{k}^{\trtvalfullhist} = \covhist{k}^{\trtvalfullhist^*} \text{ if } \bar{a}^*_{k-1} = \trtvalhist{k-1};
+\quad \covhist{k}^{\trtvalfullhist} = \covhist{k} \text{ if } \trthist{k-1} = \trtvalhist{k-1},$$ {#eq-sequential-consistency}
 
 where $\covhist{k}^{\trtvalfullhist}$ is the counterfactual covariate history through $k$ under $\trtvalfullhist$.
 Weaker conditions suffice for identification
@@ -937,13 +947,13 @@ then $Y^{a_0, a_1} \ind A_1 \mid A_0 = a_0, L_1$.
 **Static sequential exchangeability** holds for a given static strategy $\trtvalfullhist$ if
 
 $$Y^{\trtvalfullhist} \ind A_k \given \trthist{k-1} = \trtvalhist{k-1}, \covhist{k}
-\quad \text{for } k = 0, 1, \ldots, K.$$
+\quad \text{for } k = 0, 1, \ldots, K.$$ {#eq-static-seq-exchangeability}
 :::
 
 ::: {#rem-static-seq-exchangeability-weaker}
 ## Static sequential exchangeability is weaker
 
-- Static sequential exchangeability (@def-static-seq-exchangeability) is **weaker**
+- [Static sequential exchangeability](#def-static-seq-exchangeability) is **weaker**
   than sequential exchangeability for $Y^g$ (@def-seq-exchangeability):
   it concerns only counterfactual outcomes indexed by static strategies $g = \trtvalfullhist$.
 - When it holds for every static $\trtvalfullhist$,
@@ -980,21 +990,21 @@ For a sequentially randomized experiment with times $k = 0, 1, \ldots, K$
 (a longer version of the book's Figure 19.7), the [SWIG](07-confounders-adjustment.qmd#def-swig) gives
 
 $$\paren{Y^{\trtvalfullhist}, \underline{L}_{k+1}^{\trtvalfullhist}} \ind A_k^{\trtvalhist{k-1}}
-\mid \trthist{k-1}^{\trtvalhist{k-2}}, \covhist{k}^{\trtvalhist{k-1}},$$
+\given \trthist{k-1}^{\trtvalhist{k-2}}, \covhist{k}^{\trtvalhist{k-1}},$$ {#eq-swig-seq-exchangeability}
 
 where $\underline{L}_{k+1}^{\trtvalfullhist}$ is the counterfactual covariate history
 from $k + 1$ to the end of follow-up.
 Restricting to $\trthist{k-1}^{\trtvalhist{k-2}} = \trtvalhist{k-1}$ and applying consistency gives
 
-$$\paren{Y^{\trtvalfullhist}, \underline{L}_{k+1}^{\trtvalfullhist}} \ind A_k \given \trthist{k-1} = \trtvalhist{k-1}, \covhist{k}.$$
+$$\paren{Y^{\trtvalfullhist}, \underline{L}_{k+1}^{\trtvalfullhist}} \ind A_k \given \trthist{k-1} = \trtvalhist{k-1}, \covhist{k}.$$ {#eq-joint-seq-exchangeability}
 
-When this holds for all $\trtvalfullhist$, the book calls it sequential exchangeability;
+When this independence holds for all $\trtvalfullhist$, the book calls it sequential exchangeability;
 these notes call it **joint sequential exchangeability**,
 to keep it distinct from @def-seq-exchangeability, which it implies.
 Although it mentions only static strategies, it is equivalent to
 
 $$\paren{Y^{g}, \underline{L}_{k+1}^{g}} \ind A_k \given \trthist{k-1} = g(\trthist{k-2}, \covhist{k-1}), \covhist{k}
-\quad \text{for all } g,$$
+\quad \text{for all } g,$$ {#eq-joint-seq-exchangeability-dynamic}
 
 and so, with positivity and consistency, it identifies the outcome and covariate distributions
 under every static and dynamic strategy (Robins 1986).
