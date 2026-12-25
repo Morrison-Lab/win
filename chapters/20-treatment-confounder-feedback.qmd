@@ -345,8 +345,8 @@ The trial is built so that all three identifiability conditions hold
 - **positivity**:
   each of the eight rows of the table contains individuals;
 - **consistency**:
-  each treatment history $\bar{a} = (a_0, a_1)$ is a well-defined intervention,
-  and a person whose observed history is $\bar{a}$ has observed outcome $Y = Y^{\bar{a}}$;
+  each treatment history $\trtvalfullhist = (a_0, a_1)$ is a well-defined intervention,
+  and a person whose observed history is $\trtvalfullhist$ has observed outcome $Y = Y^{\trtvalfullhist}$;
   in this ideal trial the recorded history is the treatment actually received.
 
 Had the trial run past month 1, with each month's treatment assigned using that month's CD4 count,
@@ -688,7 +688,7 @@ In @fig-dag-20-7, by contrast, $L_1$ is a confounder for $A_1$
 *and* lies on the causal pathway $A_0 \to L_1 \to Y$.
 Even if $U_1$ were not a common cause of $L_1$ and $Y$ (no selection bias),
 the $A$-$Y$ associations within strata of $L_1$ would estimate only the direct effect of $A_0$
-not through $L_1$, not the overall effect of $\bar{A}$ on $Y$.
+not through $L_1$, not the overall effect of $\trtfullhist$ on $Y$.
 
 The common rule that variables on a causal pathway cannot be confounders
 is inaccurate for time-varying treatments:
@@ -710,7 +710,7 @@ where a simple stratified analysis is impossible.
 ::: {#exm-counting-strategies}
 ## Counting Static Strategies
 
-- With two time points there are $2^2 = 4$ static strategies $\bar{a}$.
+- With two time points there are $2^2 = 4$ static strategies $\trtvalfullhist$.
 - With about 100 time points (not unusual in practice),
   there are about $2^{100}$ static strategies,
   far more than the sample size of any study,
@@ -732,7 +732,7 @@ because several confounders $L_k$ are measured at each time point.
 ## Many Strategies Require Modeling
 
 As argued since Chapter 11, many possible strategies require **modeling**:
-a dose-response function for the effect of treatment history $\bar{a}$ on the mean outcome.
+a dose-response function for the effect of treatment history $\trtvalfullhist$ on the mean outcome.
 For example, assume the effect is linear in **cumulative treatment**,
 so every strategy with exactly three months of treatment has the same effect,
 whenever those three months occur.
@@ -761,19 +761,19 @@ instead of reading the effect off the coefficients.
 ::: {#exm-cumulative-treatment-regression}
 ## A Cumulative-Treatment Regression
 
-For data generated under @fig-dag-20-5, define $\text{cum}(\bar{A}) = A_0 + A_1 \in \{0, 1, 2\}$.
-"Always treat" is $\text{cum}(\bar{a}) = 2$ and "never treat" is $\text{cum}(\bar{a}) = 0$;
-the target is $\E{Y^{\text{cum}(\bar{a})=2}} - \E{Y^{\text{cum}(\bar{a})=0}}$, whose true value is 0.
+For data generated under @fig-dag-20-5, define $\text{cum}(\trtfullhist) = A_0 + A_1 \in \{0, 1, 2\}$.
+"Always treat" is $\text{cum}(\trtvalfullhist) = 2$ and "never treat" is $\text{cum}(\trtvalfullhist) = 0$;
+the target is $\E{Y^{\text{cum}(\trtvalfullhist)=2}} - \E{Y^{\text{cum}(\trtvalfullhist)=0}}$, whose true value is 0.
 
 Fit the outcome regression model
 
-$$\E{Y \mid \bar{A}, L_1} = \theta_0 + \theta_1 \, \text{cum}(\bar{A}) + \theta_2 L_1.$$
+$$\E{Y \mid \trtfullhist, L_1} = \theta_0 + \theta_1 \, \text{cum}(\trtfullhist) + \theta_2 L_1.$$
 
 Within either level $l$ of $L_1$,
 
 $$
 \begin{aligned}
-&\E{Y \mid \text{cum}(\bar{A}) = 2, L_1 = l} - \E{Y \mid \text{cum}(\bar{A}) = 0, L_1 = l} \\
+&\E{Y \mid \text{cum}(\trtfullhist) = 2, L_1 = l} - \E{Y \mid \text{cum}(\trtfullhist) = 0, L_1 = l} \\
 &\quad = (\theta_0 + 2\theta_1 + \theta_2 l) - (\theta_0 + 0 \cdot \theta_1 + \theta_2 l)
  = 2\theta_1 .
 \end{aligned}
@@ -783,7 +783,7 @@ $$
 
 ::: {.callout-warning title="Do Not Read $2\theta_1$ as the Causal Effect"}
 It is tempting to read $2\theta_1$ as the effect of "always treat" versus "never treat" within levels of $L_1$.
-But conditioning on $L_1$ generically induces an association between $A_0$ (a component of $\text{cum}(\bar{A})$) and $Y$,
+But conditioning on $L_1$ generically induces an association between $A_0$ (a component of $\text{cum}(\trtfullhist)$) and $Y$,
 so, generically, $\theta_1 \neq 0$ even though the true effect is zero [@hernan2020causal, p. 274].
 The bias comes from conditioning on the collider $L_1$,
 not from the form of the model or from the sample size:
@@ -800,12 +800,12 @@ in the presence of treatment-confounder feedback [@hernan2020causal, p. 274].
 ## A Correctly Specified Outcome Model for the Trial Data
 
 The book states that $\theta_1$ is non-zero
-"even if the true causal effect is zero and the regression model for $\E{Y \mid \bar{A}, L_1}$ is correct"
+"even if the true causal effect is zero and the regression model for $\E{Y \mid \trtfullhist, L_1}$ is correct"
 [@hernan2020causal, p. 274].
 Under @fig-dag-20-5, the cumulative-treatment model itself generically cannot be the correct one.
 $Y$ is independent of $A_1$ given $(A_0, L_1)$,
 so a correct model for $\E{Y \mid A_0, A_1, L_1}$ has no $A_1$ term,
-whereas $\text{cum}(\bar{A})$ forces $A_0$ and $A_1$ to share the coefficient $\theta_1$.
+whereas $\text{cum}(\trtfullhist)$ forces $A_0$ and $A_1$ to share the coefficient $\theta_1$.
 The data in @tbl-hiv-feedback-trial illustrate this.
 Their cell means depend on $(A_0, L_1)$ only, and they are fit exactly by
 
@@ -905,7 +905,7 @@ conditions on treatment history.
 ::: {#def-short-term-effect}
 ## Short-Term Effect
 
-In a two-time-point treatment $\bar{A} = (A_0, A_1)$,
+In a two-time-point treatment $\trtfullhist = (A_0, A_1)$,
 the **short-term effect** of $A_1$ is the contrast
 $$\E{Y^{a_1=1}} - \E{Y^{a_1=0}},$$
 in which only $A_1$ is set by intervention
