@@ -401,10 +401,10 @@ if they differ substantially by a prespecified criterion, revisiting the models
 There are far more strategies $\trtvalfullhist$ than can be estimated one at a time,
 so we pool information with a **marginal structural mean model**, for example
 
-$$\E{Y^{\trtvalfullhist}} = \beta_0 + \beta_1 \, \mathrm{cum}(\trtvalfullhist), \qquad \mathrm{cum}(\trtvalfullhist) = \sum_{k=0}^{K} a_k.$$ {#eq-msm-tv}
+$$\E{Y^{\trtvalfullhist}} = \coef{0} + \coef{1} \, \mathrm{cum}(\trtvalfullhist), \qquad \mathrm{cum}(\trtvalfullhist) = \sum_{k=0}^{K} a_k.$$ {#eq-msm-tv}
 
 This model is unsaturated: one unknown per strategy on the left, two parameters on the right.
-The [average causal effect](01-introduction.qmd#def-average-causal-effect) is $\E{Y^{\trtvalfullhist}} - \E{Y^{\trtvalfullhist = \bar{0}}} = \beta_1 \times \mathrm{cum}(\trtvalfullhist)$.
+The [average causal effect](01-introduction.qmd#def-average-causal-effect) is $\E{Y^{\trtvalfullhist}} - \E{Y^{\trtvalfullhist = \bar{0}}} = \coef{1} \times \mathrm{cum}(\trtvalfullhist)$.
 <!-- local-definition-ok: indexed by a treatment history; chapter 12's def-msm is the point-treatment model. -->
 :::
 
@@ -414,21 +414,21 @@ The [average causal effect](01-introduction.qmd#def-average-causal-effect) is $\
 In an [observational study](03-observational-studies.qmd#def-observational-study) with [treatment-confounder feedback](20-treatment-confounder-feedback.qmd#def-treatment-confounder-feedback),
 each covariate $L_k$ affects later treatment and the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome),
 and is itself affected by earlier treatment.
-The [marginal structural model](#def-msm-tv) $\E{Y^{\trtvalfullhist}} = \beta_0 + \beta_1 \mathrm{cum}(\trtvalfullhist)$ is correct.
+The [marginal structural model](#def-msm-tv) $\E{Y^{\trtvalfullhist}} = \coef{0} + \coef{1} \mathrm{cum}(\trtvalfullhist)$ is correct.
 An analyst fits $\condE{Y}{\trtfullhist} = \theta_0 + \theta_1 \mathrm{cum}(\trtfullhist)$ by ordinary least squares, without weights.
 
-Is the unweighted [estimate](10-random-variability.qmd#def-estimate) of $\theta_1$ [consistent](01-introduction.qmd#def-consistent-estimator) for the causal $\beta_1$?
+Is the unweighted [estimate](10-random-variability.qmd#def-estimate) of $\theta_1$ [consistent](01-introduction.qmd#def-consistent-estimator) for the causal $\coef{1}$?
 :::
 
 ---
 
 ::: {#sol-msm-tv-unweighted .solution}
-No: in general the unweighted [estimate](10-random-variability.qmd#def-estimate) is not [consistent](01-introduction.qmd#def-consistent-estimator) for $\beta_1$.
+No: in general the unweighted [estimate](10-random-variability.qmd#def-estimate) is not [consistent](01-introduction.qmd#def-consistent-estimator) for $\coef{1}$.
 The unweighted fit estimates the associational $\theta_1$,
 which mixes the effect of treatment with the [confounding](07-confounding.qmd#def-confounding) by $L_k$ of later treatment and the [outcome](https://morrison-lab.github.io/pds/loss-risk.html#def-outcome).
 Weighting each person by $SW^{\trtfullhist}$ or $W^{\trtfullhist}$ creates a [pseudo-population](02-randomized-experiments.qmd#def-pseudo-population-ch2)
 in which treatment at each time no longer depends on $L_k$.
-Under the [identifiability conditions](03-observational-studies.qmd#def-identifiability-conditions), the [weighted least squares](12-ip-weighting-marginal-structural-models.qmd#def-weighted-least-squares) fit in that pseudo-population is consistent for $\beta_1$,
+Under the [identifiability conditions](03-observational-studies.qmd#def-identifiability-conditions), the [weighted least squares](12-ip-weighting-marginal-structural-models.qmd#def-weighted-least-squares) fit in that pseudo-population is consistent for $\coef{1}$,
 as @prp-msm-tv-wls states.
 :::
 
@@ -439,14 +439,14 @@ as @prp-msm-tv-wls states.
 
 Suppose the marginal structural model of @def-msm-tv is correctly specified,
 and the identifiability conditions (sequential exchangeability, positivity, and consistency) hold.
-Let $\hb_1$ be the coefficient of $\mathrm{cum}(\trtfullhist)$ in the fit of the [model](11-why-model.qmd#def-model)
+Let $\hcoef{1}$ be the coefficient of $\mathrm{cum}(\trtfullhist)$ in the fit of the [model](11-why-model.qmd#def-model)
 $\condE{Y}{\trtfullhist} = \theta_0 + \theta_1 \, \mathrm{cum}(\trtfullhist)$
 by [weighted least squares](12-ip-weighting-marginal-structural-models.qmd#def-weighted-least-squares) with weights $SW^{\trtfullhist}$ or $W^{\trtfullhist}$ of @def-ipw-tv
 (known, or estimated from a correctly specified treatment model).
-Then $\hb_1$ is consistent for the causal $\beta_1$,
+Then $\hcoef{1}$ is consistent for the causal $\coef{1}$,
 which in general differs from the associational $\theta_1$ of the unweighted data:
 
-$$\hb_1 \inprob \beta_1.$$ {#eq-msm-tv-wls-consistent}
+$$\hcoef{1} \inprob \coef{1}.$$ {#eq-msm-tv-wls-consistent}
 :::
 
 ::: {.notes}
@@ -475,7 +475,7 @@ In practice one may use other summaries of treatment history and flexible functi
 
 **Effect modification**: for a dichotomous *baseline* variable $V$ in $L_0$,
 a marginal structural model with effect modification by $V$ is
-$\condE{Y^{\trtvalfullhist}}{V} = \beta_0 + \beta_1 \mathrm{cum}(\trtvalfullhist) + \beta_2 V + \beta_3 \mathrm{cum}(\trtvalfullhist) V$.
+$\condE{Y^{\trtvalfullhist}}{V} = \coef{0} + \coef{1} \mathrm{cum}(\trtvalfullhist) + \coef{2} V + \coef{3} \mathrm{cum}(\trtvalfullhist) V$.
 Its parameters are estimated by fitting the associational model
 $\condE{Y}{\trtfullhist, V} = \theta_0 + \theta_1 \mathrm{cum}(\trtfullhist) + \theta_2 V + \theta_3 \mathrm{cum}(\trtfullhist) V$
 by [weighted least squares](12-ip-weighting-marginal-structural-models.qmd#def-weighted-least-squares) with $W^{\trtfullhist}$ or, better,
@@ -491,13 +491,13 @@ and [sequential exchangeability](19-time-varying-treatments.qmd#def-seq-exchange
 The analyst fits the associational [model](11-why-model.qmd#def-model) with the same terms by [weighted least squares](12-ip-weighting-marginal-structural-models.qmd#def-weighted-least-squares),
 with weights $SW^{\trtfullhist}(V)$ from a correct treatment model.
 
-Is the weighted-fit coefficient of $\mathrm{cum}(\trtfullhist) V$ [consistent](01-introduction.qmd#def-consistent-estimator) for the causal $\beta_3$?
+Is the weighted-fit coefficient of $\mathrm{cum}(\trtfullhist) V$ [consistent](01-introduction.qmd#def-consistent-estimator) for the causal $\coef{3}$?
 :::
 
 ---
 
 ::: {#sol-msm-effect-modification-tv .solution}
-Yes: the weighted-fit coefficient is [consistent](01-introduction.qmd#def-consistent-estimator) for $\beta_3$.
+Yes: the weighted-fit coefficient is [consistent](01-introduction.qmd#def-consistent-estimator) for $\coef{3}$.
 The numerator of $SW^{\trtfullhist}(V)$ depends only on past treatment and $V$,
 so the weights still remove the dependence of treatment on the rest of $\covhist{k}$.
 In the resulting [pseudo-population](02-randomized-experiments.qmd#def-pseudo-population-ch2),
@@ -515,14 +515,14 @@ as @prp-msm-effect-modification-tv-wls states.
 Suppose the marginal structural model of @def-msm-effect-modification-tv is correctly specified,
 the identifiability conditions (sequential exchangeability, positivity, and consistency) hold,
 and $V$ is a baseline variable in $L_0$.
-Let $\hb_1$ and $\hb_3$ be the coefficients of $\mathrm{cum}(\trtfullhist)$ and $\mathrm{cum}(\trtfullhist) V$
+Let $\hcoef{1}$ and $\hcoef{3}$ be the coefficients of $\mathrm{cum}(\trtfullhist)$ and $\mathrm{cum}(\trtfullhist) V$
 in the fit of the associational model of @def-msm-effect-modification-tv
 by [weighted least squares](12-ip-weighting-marginal-structural-models.qmd#def-weighted-least-squares) with weights $SW^{\trtfullhist}(V)$ of @def-msm-effect-modification-tv
 or $W^{\trtfullhist}$ of @def-ipw-tv
 (known, or estimated from a correctly specified model for treatment in the denominator).
-Then $\hb_1$ and $\hb_3$ are [consistent](01-introduction.qmd#def-consistent-estimator) for the causal $\beta_1$ and $\beta_3$:
+Then $\hcoef{1}$ and $\hcoef{3}$ are [consistent](01-introduction.qmd#def-consistent-estimator) for the causal $\coef{1}$ and $\coef{3}$:
 
-$$\hb_1 \inprob \beta_1, \qquad \hb_3 \inprob \beta_3.$$ {#eq-msm-effect-modification-tv-wls-consistent}
+$$\hcoef{1} \inprob \coef{1}, \qquad \hcoef{3} \inprob \coef{3}.$$ {#eq-msm-effect-modification-tv-wls-consistent}
 :::
 
 ::: {.notes}
@@ -530,7 +530,7 @@ $$\hb_1 \inprob \beta_1, \qquad \hb_3 \inprob \beta_3.$$ {#eq-msm-effect-modific
 ::: {.callout-warning title="Only Baseline Variables as Effect Modifiers"}
 With [treatment-confounder feedback](20-treatment-confounder-feedback.qmd#def-treatment-confounder-feedback), $V$ may include only baseline variables.
 If $V$ included any $L_k$ with $k > 0$,
-the weighted-fit coefficients of $\mathrm{cum}(\trtfullhist)$ and $\mathrm{cum}(\trtfullhist) V$ could be non-null even though $\beta_1 = \beta_3 = 0$ under the null
+the weighted-fit coefficients of $\mathrm{cum}(\trtfullhist)$ and $\mathrm{cum}(\trtfullhist) V$ could be non-null even though $\coef{1} = \coef{3} = 0$ under the null
 [@hernan2020causal, p. 285].
 :::
 :::
