@@ -98,7 +98,7 @@ where treatment and confounders are measured at a single time.
 
 ::: {.callout-warning title="Positivity Is Needed to Compute the G-Formula"}
 **Positivity**: the g-formula is computable only if,
-for every $l_1$ with $f(l_1 \mid a_0) \neq 0$,
+for every $l_1$ with $f(l_1 \given a_0) \neq 0$,
 some individuals have $(A_0 = a_0, A_1 = a_1, L_1 = l_1)$
 (the definition of positivity in Technical Point 19.2).
 :::
@@ -121,7 +121,7 @@ and adjusting for some past variables can create M-bias (Figure 7.4)
 **Never treat**, $(a_0, a_1) = (0, 0)$.
 Among the 16,000 individuals with $A_0 = 0$,
 $2400 + 1600 = 4000$ have $L_1 = 0$ and $2400 + 9600 = 12000$ have $L_1 = 1$, so
-$f(L_1 = 0 \mid A_0 = 0) = 0.25$ and $f(L_1 = 1 \mid A_0 = 0) = 0.75$.
+$f(L_1 = 0 \given A_0 = 0) = 0.25$ and $f(L_1 = 1 \given A_0 = 0) = 0.75$.
 Then
 
 $$
@@ -159,7 +159,7 @@ the g-formula simulates the joint distribution of the counterfactuals $(Y^{\trtv
 that would have been observed had everybody followed strategy $\trtvalfullhist$.
 On the tree graph (Figures 21.1-21.2), this means building a new tree in which
 everyone receives $a_0$ and $a_1$ with probability 1,
-while $\Pr[L_1 = l_1 \mid A_0 = a_0]$ and $\E{Y \mid A_0 = a_0, A_1 = a_1, L_1 = l_1}$
+while $\Pr[L_1 = l_1 \given A_0 = a_0]$ and $\condE{Y}{A_0 = a_0, A_1 = a_1, L_1 = l_1}$
 keep their observed values.
 :::
 
@@ -170,17 +170,17 @@ Two cautions [@hernan2020causal, p. 279]:
 
 1. **The value of the g-formula depends on what is in $L$.**
    If we wrongly omit $L_1$ (believing it is not a confounder),
-   the g-formula reduces to $\E{Y \mid A_0 = a_0, A_1 = a_1}$,
+   the g-formula reduces to $\condE{Y}{A_0 = a_0, A_1 = a_1}$,
    which has no causal interpretation when $L_1$ affects $A_1$ (Figure 20.8).
 2. **The g-formula can be causal even when its components are not.**
    Under Figure 20.9, where only static sequential exchangeability holds,
    the g-formula including $L_1$ still identifies $\E{Y^{\trtvalfullhist}}$,
-   yet neither $\Pr[L_1 = l_1 \mid A_0 = a_0]$ nor $\E{Y \mid A_0 = a_0, A_1 = a_1, L_1 = l_1}$
+   yet neither $\Pr[L_1 = l_1 \given A_0 = a_0]$ nor $\condE{Y}{A_0 = a_0, A_1 = a_1, L_1 = l_1}$
    equals its counterfactual analogue.
    In a sequentially randomized trial (Figures 20.1 and 20.2)
    the components are causal as well:
-   $\Pr[L_1 = l_1 \mid A_0 = a_0] = \Pr[L_1^{a_0} = l_1]$ and
-   $\E{Y \mid A_0 = a_0, A_1 = a_1, L_1 = l_1} = \E{Y^{a_0, a_1} \mid L_1^{a_0} = l_1}$,
+   $\Pr[L_1 = l_1 \given A_0 = a_0] = \Pr[L_1^{a_0} = l_1]$ and
+   $\condE{Y}{A_0 = a_0, A_1 = a_1, L_1 = l_1} = \condE{Y^{a_0, a_1}}{L_1^{a_0} = l_1}$,
    so the g-formula is $\sum_{l_1 \in \rangef{L_1}} \condE{Y^{a_0, a_1}}{L_1^{a_0} = l_1} \Pr[L_1^{a_0} = l_1] = \E{Y^{a_0, a_1}}$.
 
 :::
@@ -193,7 +193,7 @@ Two cautions [@hernan2020causal, p. 279]:
 
 With many confounders or time points, the components must be estimated, for example
 
-- a linear regression model for $\E{Y \mid \trtfullhist = \trtvalfullhist, \covfullhist = \covvalfullhist}$, and
+- a linear regression model for $\condE{Y}{\trtfullhist = \trtvalfullhist, \covfullhist = \covvalfullhist}$, and
 - logistic regression models for the discrete confounders $L_k$, $k \neq 0$
   (the distribution of $L_0$ can be estimated without a model, as in Section 13.3).
 
@@ -208,7 +208,7 @@ when the estimates come from parametric models, the **parametric g-formula**.
 
 **Random strategies**: under sequential exchangeability the g-formula also handles a random strategy $f^{int}$,
 such as "at each $k$, independently treat with probability 0.3"
-(so $f^{int}(1 \mid \trtvalhist{k-1}, \covvalhist{k}) = 0.3$).
+(so $f^{int}(1 \given \trtvalhist{k-1}, \covvalhist{k}) = 0.3$).
 The general expression is the following,
 where $\rangef{\trtfullhist}$ and $\rangef{\covfullhist}$ are the sets of treatment and covariate histories that occur in the population:
 
@@ -254,13 +254,13 @@ given their treatment and covariate history.
 
 With $A_{-1} \equiv 0$ by definition, the **nonstabilized** IP weights are
 
-$$W^{\trtfullhist} = \prod_{k=0}^{K} \frac{1}{f\paren{A_k \mid \trthist{k-1}, \covhist{k}}},$$
+$$W^{\trtfullhist} = \prod_{k=0}^{K} \frac{1}{f\paren{A_k \given \trthist{k-1}, \covhist{k}}},$$
 
 and the **stabilized** IP weights are
 
-$$SW^{\trtfullhist} = \prod_{k=0}^{K} \frac{f\paren{A_k \mid \trthist{k-1}}}{f\paren{A_k \mid \trthist{k-1}, \covhist{k}}}.$$
+$$SW^{\trtfullhist} = \prod_{k=0}^{K} \frac{f\paren{A_k \given \trthist{k-1}}}{f\paren{A_k \given \trthist{k-1}, \covhist{k}}}.$$
 
-For $K = 1$: $W^{\trtfullhist} = \dfrac{1}{f(A_0 \mid L_0)} \times \dfrac{1}{f(A_1 \mid A_0, L_0, L_1)}$.
+For $K = 1$: $W^{\trtfullhist} = \dfrac{1}{f(A_0 \given L_0)} \times \dfrac{1}{f(A_1 \given A_0, L_0, L_1)}$.
 :::
 
 ::: {#exr-ipw-tv-identification}
@@ -316,7 +316,7 @@ In the pseudo-population, the probability of treatment at each $k$ is
 the constant $1/2$ (nonstabilized weights)
 or depends at most on past treatment (stabilized weights),
 so sequential *unconditional* exchangeability holds there,
-and $\E{Y^{\trtvalfullhist}} - \E{Y^{\trtvalfullhist'}} = \Expfc{ps}{Y \mid \trtfullhist = \trtvalfullhist} - \Expfc{ps}{Y \mid \trtfullhist = \trtvalfullhist'}$.
+and $\E{Y^{\trtvalfullhist}} - \E{Y^{\trtvalfullhist'}} = \Expfc{ps}{Y \given \trtfullhist = \trtvalfullhist} - \Expfc{ps}{Y \given \trtfullhist = \trtvalfullhist'}$.
 In a true sequentially randomized trial the treatment probabilities are known by design,
 so nonstabilized-weight estimates are unbiased;
 in observational studies they must be estimated,
@@ -432,7 +432,7 @@ as @prp-msm-tv-wls states.
 Suppose the marginal structural model of @def-msm-tv is correctly specified,
 and the identifiability conditions (sequential exchangeability, positivity, and consistency) hold.
 Let $\hb_1$ be the coefficient of $\mathrm{cum}(\trtfullhist)$ in the fit of the model
-$\E{Y \mid \trtfullhist} = \theta_0 + \theta_1 \, \mathrm{cum}(\trtfullhist)$
+$\condE{Y}{\trtfullhist} = \theta_0 + \theta_1 \, \mathrm{cum}(\trtfullhist)$
 by weighted least squares with weights $SW^{\trtfullhist}$ or $W^{\trtfullhist}$ of @def-ipw-tv
 (known, or estimated from a correctly specified treatment model).
 Then $\hb_1$ is consistent for the causal $\beta_1$,
@@ -451,7 +451,7 @@ so $SW^{\trtfullhist}$ is preferred [@hernan2020causal, p. 285].
 ::: {.callout-tip title="Checking the Marginal Structural Model"}
 **Checking the MSM**: fitting
 
-$$\E{Y \mid \trtfullhist} = \theta_0 + \theta_1 \mathrm{cum}(\trtfullhist) + \theta_2 \mathrm{cum}_{-5}(\trtfullhist) + \theta_3 \mathrm{cum}(\trtfullhist)^2$$
+$$\condE{Y}{\trtfullhist} = \theta_0 + \theta_1 \mathrm{cum}(\trtfullhist) + \theta_2 \mathrm{cum}_{-5}(\trtfullhist) + \theta_3 \mathrm{cum}(\trtfullhist)^2$$
 
 with the same weights, where $\mathrm{cum}_{-5}$ is cumulative treatment in the final 5 months,
 gives a 2-degree-of-freedom Wald test of $\theta_2 = \theta_3 = 0$,
@@ -465,11 +465,11 @@ In practice one may use other summaries of treatment history and flexible functi
 
 **Effect modification**: for a dichotomous *baseline* variable $V$ in $L_0$,
 a marginal structural model with effect modification by $V$ is
-$\E{Y^{\trtvalfullhist} \mid V} = \beta_0 + \beta_1 \mathrm{cum}(\trtvalfullhist) + \beta_2 V + \beta_3 \mathrm{cum}(\trtvalfullhist) V$.
+$\condE{Y^{\trtvalfullhist}}{V} = \beta_0 + \beta_1 \mathrm{cum}(\trtvalfullhist) + \beta_2 V + \beta_3 \mathrm{cum}(\trtvalfullhist) V$.
 Its parameters are estimated by fitting the associational model
-$\E{Y \mid \trtfullhist, V} = \theta_0 + \theta_1 \mathrm{cum}(\trtfullhist) + \theta_2 V + \theta_3 \mathrm{cum}(\trtfullhist) V$
+$\condE{Y}{\trtfullhist, V} = \theta_0 + \theta_1 \mathrm{cum}(\trtfullhist) + \theta_2 V + \theta_3 \mathrm{cum}(\trtfullhist) V$
 by weighted least squares with $W^{\trtfullhist}$ or, better,
-$SW^{\trtfullhist}(V) = \prod_{k=0}^{K} f(A_k \mid \trthist{k-1}, V) / f(A_k \mid \trthist{k-1}, \covhist{k})$.
+$SW^{\trtfullhist}(V) = \prod_{k=0}^{K} f(A_k \given \trthist{k-1}, V) / f(A_k \given \trthist{k-1}, \covhist{k})$.
 :::
 
 ::: {#exr-msm-effect-modification-tv}
@@ -533,7 +533,7 @@ Stabilized weights cannot be used, because their numerator depends on $A$.
 ::: {.callout-note title="Technical Point 21.3: The g-null Paradox"}
 Under the sharp null with treatment-confounder feedback,
 the g-formula does not depend on $\trtvalfullhist$,
-but non-saturated parametric models for $\E{Y \mid \trtfullhist, \covfullhist}$ and $f(l_k \mid \cdot)$
+but non-saturated parametric models for $\condE{Y}{\trtfullhist, \covfullhist}$ and $f(l_k \given \cdot)$
 with variation-independent parameters cannot all be correctly specified
 when $L_k$ has a discrete component (Robins and Wasserman 1997).
 The estimated g-formula may therefore falsely reject the null even in a sequentially randomized experiment.
