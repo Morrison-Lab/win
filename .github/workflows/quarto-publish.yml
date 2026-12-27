@@ -30,6 +30,14 @@ jobs:
       setup-r: true
       use-renv: true
       tinytex: true
+      # One process that renders every page in every format runs Deno out of
+      # memory (a 12 GB heap, exit 133; run 52105046665), so each format has a
+      # job of its own, and html, the slides, and the PDFs render one page per
+      # process. html comes first, because its files win where two jobs write
+      # the same one. lads publishes the same way.
+      formats: 'html revealjs docx'
+      per-file-formats: html revealjs pdf
+      parallel-formats: true
       checkout-submodules: true
       # System libs the renv.lock packages compile against (curl, openssl,
       # xml2, gert, V8, igraph, ragg, textshaping).
