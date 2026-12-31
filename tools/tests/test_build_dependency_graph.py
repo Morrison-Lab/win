@@ -37,6 +37,25 @@ See @exm-skipped.
 Example syntax: @def-late and {{< include _subfiles/a/_missing.qmd >}}
 ```
 
+~~~markdown
+A tilde block: @def-late and {{< include _subfiles/a/_missing.qmd >}}
+~~~
+
+````markdown
+```r
+# A block shown inside a longer fence: @def-late
+```
+Still in the outer block: @def-late
+````
+
+~~~~ {.markdown}
+~~~
+A shorter run does not close the block, and backticks do not either: @def-late
+```
+~~~~
+
+```inline code``` that starts a line opens no block, so this counts: @def-early.
+
 ::: {.callout-note}
 A nested non-definition div.
 :::
@@ -45,6 +64,8 @@ After the callout, still in the div: [a vector](https://example.org/mds/vectors.
 :::
 
 ::: {#def-early}
+#### Early <!-- a comment that
+ends on the next line -->
 Uses @def-late.
 :::
 
@@ -52,7 +73,7 @@ Uses @def-late.
 Uses @def-early.
 :::
 """
-SUB = "::: {#def-one}\n\n#### One\n\nNo references.\n\n:::\n"
+SUB = "::: {#def-one}\n\n#### One <!-- some-check: allow -->\n\nNo references.\n\n:::\n"
 PAGE_B = "::: {#thm-b}\nUses [one](a.qmd#def-one), @def-early on page a, [late](#def-late) on page a, and @def-nowhere.\n:::\n"
 
 # Pages b and a in module M1 (a through a nested section), c in M2; "Home" and "Notes" are not modules.
@@ -181,6 +202,8 @@ def main() -> int:
         mods = bdg.modules(root, "chapters")
         (root / "chapters" / "ruled.qmd").write_text("Text.\n\n---\n\ntitle: Not a title\n\n---\n")
         ruled_title = bdg.page_title(root / "chapters" / "ruled.qmd")
+        (root / "chapters" / "ruled.qmd").write_bytes(b"---\ntitle: Page \xe9\n---\n")
+        bad_byte_title = bdg.page_title(root / "chapters" / "ruled.qmd")
         (root / "chapters" / "ruled.qmd").unlink()
         tagged = SIDEBAR.replace("website:", "execute:\n  freeze: !expr 'auto'\nwebsite:", 1)
         (root / "_quarto-website.yml").write_text(tagged)
@@ -189,6 +212,8 @@ def main() -> int:
         bad_mods = bdg.modules(root, "chapters")
         (root / "_quarto-website.yml").write_text(SOLO_SIDEBAR)
         solo_mods = bdg.modules(root, "chapters")
+        (root / "_quarto-website.yml").write_bytes(SOLO_SIDEBAR.encode() + b"# \xe9\n")
+        bad_byte_mods = bdg.modules(root, "chapters")
         (root / "_quarto-website.yml").write_text(OWN_PAGE_SIDEBAR)
         own_mods = bdg.modules(root, "chapters")
         (root / "_quarto-website.yml").write_text(OWN_PAGE_NESTED_SIDEBAR)
@@ -243,7 +268,11 @@ def main() -> int:
           own_nested_mods == [{"title": "Part", "pages": [{"page": "a", "title": "A"}]},
                               {"title": "M1", "pages": [{"page": "b", "title": "b"}, {"page": "c", "title": "c"}]}])
     check("a horizontal rule is not front matter", ruled_title == "ruled")
-    check("subfile div found with its title", nodes["t/a#def-one"]["title"] == "One")
+    check("a byte that is not UTF-8 stops neither a page title nor the modules",
+          bad_byte_title == "Page \ufffd" and bad_byte_mods == solo_mods)
+    check("a comment that starts on the heading line and ends later is not in the title",
+          nodes["t/a#def-early"]["title"] == "Early")
+    check("subfile div found with its title, without the comment on its heading line", nodes["t/a#def-one"]["title"] == "One")
     check("@id edge", ("t/a#def-two", "t/a#def-one") in edge_set)
     check("an @id or #id defined on another page of the site resolves to that page, as cross-page-refs.lua links it",
           ("t/b#thm-b", "t/a#def-early") in edge_set and ("t/b#thm-b", "t/a#def-late") in edge_set)
@@ -264,7 +293,8 @@ def main() -> int:
           not any(a == "t/c#thm-f" for a, _ in edge_set))
     check("a brace-form .proof div is a proof", ("t/c#thm-g", "t/a#def-one") in edge_set)
     check("example reference adds no edge", not any("exm" in b for _, b in edge_set))
-    check("syntax shown in a code block is not a reference", ("t/a#def-two", "t/a#def-late") not in edge_set)
+    check("syntax shown in a code block of any fence is not a reference", ("t/a#def-two", "t/a#def-late") not in edge_set)
+    check("inline code that starts a line opens no code block", ("t/a#def-two", "t/a#def-early") in edge_set)
     check("forward reference", ("t/a#def-early", "t/a#def-late") in forward)
     check("cycle", cycles == [["t/a#def-early", "t/a#def-late"]])
     check("pages at the root with --pages .", set(root_nodes) == set(nodes))
