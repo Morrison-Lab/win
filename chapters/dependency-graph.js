@@ -76,7 +76,9 @@
     var cols = Math.max.apply(null, rows.map(function (r) { return r.length; }));
     var w = cols * (W + GX) - GX, h = rows.length * (H + GY) - GY;
     var uid = "dg-arrow-" + (draw.n = (draw.n || 0) + 1);
-    var svg = el("svg", { viewBox: "0 0 " + w + " " + h, width: w, role: "img",
+    /* A group, not an image, in every layout: ARIA lets a browser hide what is inside role="img",
+       and the boxes are links (gha#3212). */
+    var svg = el("svg", { viewBox: "0 0 " + w + " " + h, width: w, role: "group",
       "aria-label": "Prerequisites above, postrequisites below" }), pos = {};
     marker(svg, uid, compact);
     rows.forEach(function (r, i) {
@@ -206,7 +208,7 @@
     });
     var h = y - P.GAP;
     var uid = "dg-arrow-" + (draw.n = (draw.n || 0) + 1);
-    var svg = el("svg", { viewBox: "0 0 " + width + " " + h, width: width, role: "img",
+    var svg = el("svg", { viewBox: "0 0 " + width + " " + h, width: width, role: "group",
       "aria-label": "Definitions and results in groups; prerequisites above, postrequisites below" });
     marker(svg, uid, true);
     var pos = {}, leafOf = {};
@@ -426,7 +428,7 @@
         "L" + p2.x + " " + p2.y + "A" + r0 + " " + r0 + " 0 " + big + " 0 " + p3.x + " " + p3.y + "Z";
     }
     var uid = "dg-arrow-" + (draw.n = (draw.n || 0) + 1);
-    var svg = el("svg", { viewBox: "0 0 " + 2 * half + " " + 2 * half, width: 2 * half, role: "img",
+    var svg = el("svg", { viewBox: "0 0 " + 2 * half + " " + 2 * half, width: 2 * half, role: "group",
       "aria-label": ringMode && groups.length > 1 ?
         "Definitions and results in rings by group, each group outside the groups it uses, the ones most others build on nearest the center of their ring and biggest" :
         "Definitions and results on rings, the ones most others build on at the center and biggest, in wedges by group" });
@@ -855,6 +857,14 @@
     none: ""
   };
 
+  /* The texts above say "module" for a sidebar section; a site that calls it something else
+     sets the graph's groupNoun (build_dependency_graph.py --group-noun, gha#3311). */
+  function namedGroups(text, g) {
+    var noun = g.groupNoun || "module";
+    return text.replace(/\bmodule\b/g, noun)
+      .replace(/\bModule\b/g, noun.charAt(0).toUpperCase() + noun.slice(1));
+  }
+
   function menu(label, options, names, value, onChange) {
     var lab = document.createElement("label");
     lab.style.cssText = "margin-right:1.2em;font-size:0.9em";
@@ -933,7 +943,7 @@
         HOW[state.layout === "rings" && state.group === "none" ? "radial" : state.layout];  // one ring: drawn as radial
       var ringGroup = state.layout === "rings" && state.group === "module" && bands.length === 1 &&
         bands[0].leaves.length > 1 ? "page" : state.group;  // one module: its pages are the rings' groups
-      how.textContent = how0 + (state.layout === "rings" ? RINGS[ringGroup] : GROUPED[state.group]) +
+      how.textContent = how0 + namedGroups(state.layout === "rings" ? RINGS[ringGroup] : GROUPED[state.group], g) +
         (state.group === "none" ? "" : "Arrows between groups are fainter than arrows within one.");
       frame.classList.toggle("dg-square", state.layout !== "layered");  // radial and rings: square, so fit them on the page too
       s.textContent = "";
@@ -941,7 +951,9 @@
     }
     controls.appendChild(menu("Layout", ["radial", "rings", "layered"], LAYOUT_NAME, state.layout,
       function (v) { state.layout = v; redraw(); }));
-    controls.appendChild(menu("Group by", groups, GROUP_NAME, state.group,
+    var groupNames = {};
+    Object.keys(GROUP_NAME).forEach(function (k) { groupNames[k] = namedGroups(GROUP_NAME[k], g); });
+    controls.appendChild(menu("Group by", groups, groupNames, state.group,
       function (v) { state.group = v; redraw(); }));
     controls.appendChild(slider("Curvature", state.bend, function (v) { state.bend = v; redraw(); }));
     controls.appendChild(directBox());
