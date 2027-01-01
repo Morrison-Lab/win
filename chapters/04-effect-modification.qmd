@@ -124,6 +124,54 @@ the risk differences are $0.2$ and $-0.2$,
 and the risk ratios are $1.5$ and $2/3$.
 :::
 
+---
+
+@fig-sex-qualitative-ch4 draws the [risks](01-introduction.qmd#def-counterfactual-risk) of @exm-sex-specific-effects.
+The lines for women and men cross,
+because transplant would raise the risk in one group and lower it in the other.
+The line for everyone is flat.
+
+```{r}
+#| label: fig-sex-qualitative-ch4
+#| fig-cap: "Risk of death in Table 4.1, had nobody or everybody received a transplant."
+#| fig-alt: "Line plot of the risk of death with no transplant and with a transplant. The line for women rises from 0.4 to 0.6, the line for men falls from 0.6 to 0.4, and the line for everyone stays at 0.5."
+#| fig-height: 3
+# The counterfactual outcomes of Table 4.1, in the order of its rows.
+table_4_1 <- data.frame(
+  sex = rep(c("women", "men"), each = 10),
+  untreated = c(0, 0, 0, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0, 0, 1, 1),
+  treated = c(1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 0)
+)
+everyone <- transform(table_4_1, sex = "everyone")
+risks <- aggregate(
+  cbind(untreated, treated) ~ sex,
+  data = rbind(table_4_1, everyone),
+  FUN = mean
+)
+risk_lines <- data.frame(
+  sex = factor(rep(risks$sex, times = 2), c("women", "men", "everyone")),
+  world = factor(
+    rep(c("no transplant", "transplant"), each = nrow(risks)),
+    c("no transplant", "transplant")
+  ),
+  risk = c(risks$untreated, risks$treated)
+)
+
+ggplot2::ggplot(
+  risk_lines,
+  ggplot2::aes(x = world, y = risk, color = sex, linetype = sex, group = sex)
+) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::geom_point(size = 2) +
+  ggplot2::scale_color_manual(
+    values = c(women = "#D55E00", men = "#0072B2", everyone = "gray40")
+  ) +
+  ggplot2::scale_y_continuous(limits = c(0, 1)) +
+  ggplot2::labs(x = NULL, y = "Risk of death", color = NULL, linetype = NULL) +
+  ggplot2::theme_minimal() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
 ::: {.notes}
 The book does not consider effect modification on the odds ratio scale, because the odds ratio is rarely, if ever, the parameter of interest for causal inference (see also Fine Point 4.3).
 Section 6.6 gives a structural classification of effect modifiers.
