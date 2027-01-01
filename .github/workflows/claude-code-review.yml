@@ -26,7 +26,8 @@ jobs:
   # `/review` at the start of a PR comment (from an OWNER/MEMBER/COLLABORATOR)
   # dispatches an on-demand review of that PR. It's a slash command, not an
   # `@claude ...` mention, on purpose: any `@claude` also wakes claude.yml.
-  # This job is gha's examples/claude-code-review.yml dispatch job, unchanged.
+  # This job is gha's examples/claude-code-review.yml dispatch job, unchanged
+  # except that `read -ra` splits REF_ARG, as shellcheck asks.
   # It dispatches on the PR's own branch, so the review's checks attach to the
   # PR instead of main (Morrison-Lab/ai-config#1369).
   dispatch-on-comment:
@@ -148,7 +149,7 @@ jobs:
           fi
           REF_ARGS=()
           if [ -n "$REF_ARG" ]; then
-            REF_ARGS=($REF_ARG)
+            read -ra REF_ARGS <<< "$REF_ARG"
           elif [ "$PR_HEAD_REPO" != "$REPO" ]; then
             echo "::notice::PR #$PR_NUMBER is from a fork ($PR_HEAD_REPO); dispatching $WF_FILE from the default branch."
             REF_ARGS=("${DEFAULT_REF_ARGS[@]}")
