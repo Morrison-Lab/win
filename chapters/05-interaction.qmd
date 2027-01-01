@@ -379,6 +379,60 @@ $p_{11}/p_{00} = 4$ while $(p_{10}/p_{00}) \times (p_{01}/p_{00}) = 2 \times 3 =
 so the interaction is submultiplicative.
 :::
 
+---
+
+@fig-scale-dependence-ch5 draws the four [risks](01-introduction.qmd#def-counterfactual-risk) of @exm-scale-dependence on two vertical axes.
+Equal distances show equal [risk differences](01-introduction.qmd#def-causal-risk-difference) on the left
+and equal [risk ratios](01-introduction.qmd#def-causal-risk-ratio) on the right.
+The lines are parallel on the left,
+where there is no interaction,
+and they come closer together on the right.
+Both axes have ticks at the four risks,
+so that each risk can be found on both.
+
+```{r}
+#| label: fig-scale-dependence-ch5
+#| fig-cap: "The same four risks on an additive axis (left) and a multiplicative axis (right)."
+#| fig-alt: "Two line plots of the same four risks. Without vitamins the risk is 0.1 with no transplant and 0.2 with a transplant. With vitamins it is 0.3 with no transplant and 0.4 with a transplant. On the additive axis the two lines are parallel. On the multiplicative axis the line without vitamins is steeper, so the gap between the lines narrows."
+#| fig-height: 3
+four_risks <- data.frame(
+  transplant = rep(c("no transplant", "transplant"), times = 2),
+  vitamins = rep(c("no vitamins", "vitamins"), each = 2),
+  risk = c(0.1, 0.2, 0.3, 0.4)
+)
+# Plot log risks on the right, and label every tick with the risk itself.
+scales <- c("Additive axis", "Multiplicative axis")
+panels <- rbind(
+  data.frame(four_risks, axis = scales[1], height = four_risks$risk),
+  data.frame(four_risks, axis = scales[2], height = log(four_risks$risk))
+)
+ticks <- c(0.1, 0.2, 0.3, 0.4)
+
+ggplot2::ggplot(
+  panels,
+  ggplot2::aes(
+    x = transplant,
+    y = height,
+    color = vitamins,
+    linetype = vitamins,
+    group = vitamins
+  )
+) +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::geom_point(size = 2) +
+  ggplot2::facet_wrap(ggplot2::vars(axis), scales = "free_y") +
+  ggplot2::scale_y_continuous(
+    breaks = function(limits) if (limits[1] < 0) log(ticks) else ticks,
+    labels = function(at) if (any(at < 0, na.rm = TRUE)) exp(at) else at
+  ) +
+  ggplot2::scale_color_manual(
+    values = c("no vitamins" = "#0072B2", vitamins = "#D55E00")
+  ) +
+  ggplot2::labs(x = NULL, y = "Risk of death", color = NULL, linetype = NULL) +
+  ggplot2::theme_minimal() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
 ::: {.callout-warning title="Name the Scale"}
 "$A$ and $E$ interact" is incomplete without a scale:
 as @exm-scale-dependence shows, the same four risks can show no interaction on one scale and interaction on another.

@@ -1379,6 +1379,60 @@ Half of each stratum is treated, so $L$ and $A$ are independent in the pseudo-po
 
 ---
 
+@fig-pseudo-population-ch2 compares the two populations of @exm-pseudo-population-table-2-2.
+In the study, more of the individuals in critical condition were treated than untreated.
+After weighting, the treated and untreated bars have the same height in each [stratum](#def-stratification-ch2).
+The vertical axis counts in fours
+because every bar of the [pseudo-population](#def-pseudo-population-ch2) holds 8 or 12 individuals.
+
+```{r}
+#| label: fig-pseudo-population-ch2
+#| fig-cap: "Number of individuals in each group of Table 2.2, before and after IP weighting."
+#| fig-alt: "Two panels of stacked bars that count deaths and survivors among the untreated and the treated. In the study panel, the noncritical bars are 4 untreated and 4 treated, with 1 death each, and the critical bars are 3 untreated with 2 deaths and 9 treated with 6 deaths. In the pseudo-population panel, both noncritical bars reach 8 with 2 deaths, and both critical bars reach 12 with 8 deaths."
+#| fig-height: 3
+# One row per group of Table 2.2.
+groups <- data.frame(
+  condition = rep(c("noncritical", "critical"), each = 2),
+  treatment = rep(c("untreated", "treated"), times = 2),
+  size = c(4, 4, 3, 9),
+  deaths = c(1, 1, 2, 6)
+)
+stratum_size <- ave(groups$size, groups$condition, FUN = sum)
+groups$weight <- stratum_size / groups$size
+
+counts <- rbind(
+  data.frame(groups, population = "Study", multiplier = 1),
+  data.frame(
+    groups,
+    population = "Pseudo-population",
+    multiplier = groups$weight
+  )
+)
+bars <- rbind(
+  data.frame(counts, outcome = "died", n = counts$deaths),
+  data.frame(counts, outcome = "survived", n = counts$size - counts$deaths)
+)
+bars$n <- bars$n * bars$multiplier
+bars$population <- factor(bars$population, c("Study", "Pseudo-population"))
+bars$condition <- factor(bars$condition, unique(groups$condition))
+bars$treatment <- factor(bars$treatment, c("untreated", "treated"))
+bars$outcome <- factor(bars$outcome, c("survived", "died"))
+
+# The pseudo-population is twice the study, as the example says.
+stopifnot(all.equal(sum(groups$size * groups$weight), 40))
+
+ggplot2::ggplot(bars, ggplot2::aes(x = treatment, y = n, fill = outcome)) +
+  ggplot2::geom_col(width = 0.7) +
+  ggplot2::facet_grid(ggplot2::vars(condition), ggplot2::vars(population)) +
+  ggplot2::scale_fill_manual(values = c(survived = "gray75", died = "#D55E00")) +
+  ggplot2::scale_y_continuous(breaks = seq(0, 12, by = 4)) +
+  ggplot2::labs(x = NULL, y = "Individuals", fill = NULL) +
+  ggplot2::theme_bw() +
+  ggplot2::theme(legend.position = "bottom")
+```
+
+---
+
 ::: {#def-ip-weighted-mean}
 ## IP weighted mean
 
